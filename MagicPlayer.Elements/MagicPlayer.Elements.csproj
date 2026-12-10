@@ -11,4 +11,9 @@
 		<PackageReference Include="SkiaSharp" Version="4.157.0" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Folder Include="Models\" />
+		<Folder Include="Rendering\" />
+	</ItemGroup>
+
 </Project>
