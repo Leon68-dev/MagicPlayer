@@ -1,4 +1,4 @@
-﻿namespace MagicPlayer.Models;
+﻿namespace MagicPlayer.Elements.Models;
 
 /// <summary>
 /// Immutable state snapshot passed to all deck widgets during rendering.
