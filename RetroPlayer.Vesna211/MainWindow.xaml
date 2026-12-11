@@ -1,0 +1,28 @@
+﻿<Window x:Class="RetroPlayer.Vesna211.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="RetroPlayer • Весна-211 Стерео"
+        Width="820" Height="580"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        AllowDrop="True"
+        Drop="OnWindowDrop"
+        DragOver="OnWindowDragOver"
+        KeyDown="OnWindowKeyDown">
+
+    <Grid Background="Transparent">
+        <Image x:Name="DeckDisplayImage"
+               Stretch="Uniform"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"
+               MouseDown="OnDeckMouseDown"
+               MouseMove="OnDeckMouseMove"
+               MouseUp="OnDeckMouseUp"
+               MouseLeave="OnDeckMouseLeave"/>
+    </Grid>
+</Window>
