@@ -275,6 +275,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             case DeckButtonAction.ToggleNoiseReduction:
                 _audioService.IsNoiseReductionEnabled = !_audioService.IsNoiseReductionEnabled;
                 break;
+            case DeckButtonAction.SetStereo:
+                _audioService.IsMono = false;
+                break;
+            case DeckButtonAction.SetMono:
+                _audioService.IsMono = true;
+                break;
+            case DeckButtonAction.ToggleMute:
+                _audioService.IsMuted = !_audioService.IsMuted;
+                break;
             case DeckButtonAction.RotateDeck:
                 CycleRotation();
                 break;
@@ -382,7 +391,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Bass = _audioService.Bass,
             Treble = _audioService.Treble,
             NoiseReduction = _audioService.NoiseReductionAmount,
-            IsNoiseReductionEnabled = _audioService.IsNoiseReductionEnabled
+            IsNoiseReductionEnabled = _audioService.IsNoiseReductionEnabled,
+            IsMono = _audioService.IsMono,
+            IsMuted = _audioService.IsMuted
         };
     }
+
 }

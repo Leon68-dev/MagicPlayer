@@ -26,7 +26,8 @@ public sealed class NAudioPlayerService : IAudioPlayerService
     private float _treble = 0.5f;
     private bool _isNoiseReductionEnabled;
     private float _noiseReductionAmount = 0.6f;
-
+    private bool _isMono;
+    private bool _isMuted;
     public event EventHandler? PlaybackEnded;
     public event EventHandler<AudioPlaybackStatus>? StatusChanged;
 
@@ -133,14 +134,33 @@ public sealed class NAudioPlayerService : IAudioPlayerService
         }
     }
 
+    public bool IsMono
+    {
+        get => _isMono;
+        set
+        {
+            _isMono = value;
+            if (_dsp is not null)
+                _dsp.IsMono = value;
+        }
+    }
+
+    public bool IsMuted
+    {
+        get => _isMuted;
+        set
+        {
+            _isMuted = value;
+            if (_dsp is not null)
+                _dsp.IsMuted = value;
+        }
+    }
+
     public float VuLeft => _status == AudioPlaybackStatus.Playing ? (_dsp?.VuLeft ?? 0.0f) : 0.0f;
     public float VuRight => _status == AudioPlaybackStatus.Playing ? (_dsp?.VuRight ?? 0.0f) : 0.0f;
     public bool PeakLeft => _status == AudioPlaybackStatus.Playing && (_dsp?.PeakLeft ?? false);
     public bool PeakRight => _status == AudioPlaybackStatus.Playing && (_dsp?.PeakRight ?? false);
 
-    /// <summary>
-    /// Loads an audio file into the playback pipeline and prepares the DSP chain.
-    /// </summary>
     /// <summary>
     /// Loads an audio file into the playback pipeline and prepares the DSP chain.
     /// </summary>
@@ -160,7 +180,9 @@ public sealed class NAudioPlayerService : IAudioPlayerService
             Bass = _bass,
             Treble = _treble,
             IsNoiseReductionEnabled = _isNoiseReductionEnabled,
-            NoiseReductionAmount = _noiseReductionAmount
+            NoiseReductionAmount = _noiseReductionAmount,
+            IsMono = _isMono,
+            IsMuted = _isMuted
         };
 
         _waveOut = new WaveOut { BufferMilliseconds = 40 };

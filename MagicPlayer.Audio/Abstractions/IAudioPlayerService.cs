@@ -23,7 +23,8 @@ public interface IAudioPlayerService : IDisposable
     float Treble { get; set; }
     bool IsNoiseReductionEnabled { get; set; }
     float NoiseReductionAmount { get; set; }
-
+    bool IsMono { get; set; }
+    bool IsMuted { get; set; }
     float VuLeft { get; }
     float VuRight { get; }
     bool PeakLeft { get; }

@@ -30,7 +30,8 @@ public sealed class TapeDspSampleProvider : ISampleProvider
     private volatile float _treble = 0.5f;
     private volatile bool _noiseReductionEnabled;
     private volatile float _noiseReductionAmount = 0.6f;
-
+    private volatile bool _isMono;
+    private volatile bool _isMuted;
     private volatile float _vuLeft;
     private volatile float _vuRight;
     private volatile float _peakHoldLeft;
@@ -84,6 +85,9 @@ public sealed class TapeDspSampleProvider : ISampleProvider
         }
     }
 
+    public bool IsMono { get => _isMono; set => _isMono = value; }
+    public bool IsMuted { get => _isMuted; set => _isMuted = value; }
+
     public float VuLeft => _vuLeft;
     public float VuRight => _vuRight;
     public bool PeakLeft => _peakHoldLeft > 0.0f;
@@ -112,9 +116,6 @@ public sealed class TapeDspSampleProvider : ISampleProvider
     /// <summary>
     /// Reads audio samples, applies tone/noise filters and channel gain, and updates VU/peak telemetry.
     /// </summary>
-    /// <summary>
-    /// Reads audio samples, applies tone/noise filters and channel gain, and updates VU/peak telemetry.
-    /// </summary>
     public int Read(Span<float> buffer)
     {
         int samplesRead = _source.Read(buffer);
@@ -136,6 +137,7 @@ public sealed class TapeDspSampleProvider : ISampleProvider
         bool applyBass = MathF.Abs(_bass - 0.5f) > 0.01f;
         bool applyTreble = MathF.Abs(_treble - 0.5f) > 0.01f;
         bool applyNoise = _noiseReductionEnabled;
+        bool isMono = _isMono;
 
         float peakL = 0.0f;
         float peakR = 0.0f;
@@ -144,7 +146,7 @@ public sealed class TapeDspSampleProvider : ISampleProvider
         {
             if (channels == 1)
             {
-                float monoGain = (gainL + gainR) * 0.5f;
+                float monoGain = isMono ? gainL : (gainL + gainR) * 0.5f;
                 for (int i = 0; i < span.Length; i++)
                 {
                     float s = span[i];
@@ -189,6 +191,13 @@ public sealed class TapeDspSampleProvider : ISampleProvider
                         r = _noiseRight.Transform(r);
                     }
 
+                    if (isMono)
+                    {
+                        float mono = (l + r) * 0.5f;
+                        l = mono;
+                        r = mono;
+                    }
+
                     l = Math.Clamp(l * gainL, -1.0f, 1.0f);
                     r = Math.Clamp(r * gainR, -1.0f, 1.0f);
                     span[i] = l;
@@ -210,8 +219,23 @@ public sealed class TapeDspSampleProvider : ISampleProvider
 
     private void ComputeChannelGains(out float gainL, out float gainR)
     {
+        if (_isMuted)
+        {
+            gainL = 0.0f;
+            gainR = 0.0f;
+            return;
+        }
+
         if (_volumeMode == AudioVolumeMode.DualChannels)
         {
+            if (_isMono)
+            {
+                float monoGain = MathF.Pow(_volumeLeft, 1.5f);
+                gainL = monoGain;
+                gainR = monoGain;
+                return;
+            }
+
             gainL = MathF.Pow(_volumeLeft, 1.5f);
             gainR = MathF.Pow(_volumeRight, 1.5f);
             return;

@@ -32,6 +32,8 @@ public sealed record DeckRenderState
     public float Treble { get; init; } = 0.5f;
     public float NoiseReduction { get; init; }
     public bool IsNoiseReductionEnabled { get; init; }
+    public bool IsMono { get; init; }
+    public bool IsMuted { get; init; }
 
     /// <summary>
     /// Resolves a normalized control value (0..1) for the specified target.
@@ -92,8 +94,12 @@ public sealed record DeckRenderState
         DeckButtonAction.PlayPause => Status == PlaybackStatus.Playing,
         DeckButtonAction.Stop => Status == PlaybackStatus.Stopped,
         DeckButtonAction.ToggleNoiseReduction => IsNoiseReductionEnabled,
+        DeckButtonAction.SetStereo => !IsMono,
+        DeckButtonAction.SetMono => IsMono,
+        DeckButtonAction.ToggleMute => IsMuted,
         DeckButtonAction.TogglePower => IsPowered,
         DeckButtonAction.OpenPlaylist => IsPlaylistOpen,
         _ => false
     };
+
 }
