@@ -75,11 +75,17 @@ public sealed class Vesna211DeckDefinition : DeckDefinition
             new PanelLine(48.0f, 17.5f, 60.0f, 8.0f, 0.85f),
             new PanelLine(142.0f, 17.5f, 130.0f, 8.0f, 0.85f),
 
+            // Vertical extensions of ТЕМБР ВЧ border lines down to ГРОМКОСТЬ and УРОВ ЗАПИСИ
+            new PanelLine(83.5f, 180.5f, 83.5f, 194.5f, 1.0f),
+            new PanelLine(83.5f, 204.0f, 83.5f, 221.0f, 1.0f),
+            new PanelLine(106.5f, 180.5f, 106.5f, 194.5f, 1.0f),
+            new PanelLine(106.5f, 204.0f, 106.5f, 221.0f, 1.0f),
+
             // Double horizontal framing lines for ГРОМКОСТЬ and УРОВ ЗАПИСИ
-            new PanelLine(12.0f, 207.5f, 78.0f, 207.5f, 0.85f),
-            new PanelLine(12.0f, 221.0f, 78.0f, 221.0f, 0.85f),
-            new PanelLine(112.0f, 207.5f, 178.0f, 207.5f, 0.85f),
-            new PanelLine(112.0f, 221.0f, 178.0f, 221.0f, 0.85f)
+            new PanelLine(12.0f, 207.5f, 83.5f, 207.5f, 0.9f),
+            new PanelLine(12.0f, 221.0f, 83.5f, 221.0f, 0.9f),
+            new PanelLine(106.5f, 207.5f, 178.0f, 207.5f, 0.9f),
+            new PanelLine(106.5f, 221.0f, 178.0f, 221.0f, 0.9f)
         };
 
         // Four individual rectangular frames around push buttons
@@ -113,29 +119,44 @@ public sealed class Vesna211DeckDefinition : DeckDefinition
             Captions = new[]
             {
                 new PanelCaption(95.0f, 15.0f, "ЛЕВ  ПИК  ПРАВ", 5.8f, true, SKTextAlign.Center),
-                new PanelCaption(45.0f, 216.8f, "ГРОМКОСТЬ", 5.8f, false, SKTextAlign.Center),
-                new PanelCaption(145.0f, 216.8f, "УРОВ ЗАПИСИ", 5.8f, false, SKTextAlign.Center)
+                new PanelCaption(47.75f, 216.8f, "ГРОМКОСТЬ", 5.8f, false, SKTextAlign.Center),
+                new PanelCaption(142.25f, 216.8f, "УРОВ ЗАПИСИ", 5.8f, false, SKTextAlign.Center)
             }
         });
 
         // 3. Dual horizontal edgewise VU meters and peak LEDs
-        Add(new VuMeterElement
+        VesnaVuMeterMode meterMode = new();
+
+        Add(new VesnaVuMeterElement
         {
             Id = "vu_left",
-            Bounds = new SKRect(64.0f, 84.0f, 136.0f, 114.0f),
+            Bounds = new SKRect(62.0f, 84.0f, 138.0f, 114.0f),
             Source = DeckIndicatorSource.LeftChannel,
             Style = VuMeterStyle.EdgewiseSlot,
             IsVertical = false,
+            MeterMode = meterMode,
+            IsBatteryMeter = true,
+            EnableDualModeOnClick = false,
+            BatteryLevel = 0.60f,
+            BezelColor = new SKColor(18, 20, 24),
+            NeedleColor = new SKColor(26, 26, 28),
+            OverloadColor = new SKColor(210, 44, 34),
             ZIndex = 3
         });
 
-        Add(new VuMeterElement
+        Add(new VesnaVuMeterElement
         {
             Id = "vu_right",
-            Bounds = new SKRect(154.0f, 84.0f, 226.0f, 114.0f),
+            Bounds = new SKRect(152.0f, 84.0f, 228.0f, 114.0f),
             Source = DeckIndicatorSource.RightChannel,
             Style = VuMeterStyle.EdgewiseSlot,
             IsVertical = false,
+            MeterMode = meterMode,
+            IsBatteryMeter = false,
+            EnableDualModeOnClick = true,
+            BezelColor = new SKColor(18, 20, 24),
+            NeedleColor = new SKColor(26, 26, 28),
+            OverloadColor = new SKColor(210, 44, 34),
             ZIndex = 3
         });
 

@@ -153,22 +153,6 @@ public class VesnaCassetteBayElement : CassetteBayElement
         }
 
         float stripH = MathF.Max(10.0f, windowRect.Height * 0.24f);
-        SKRect labelStrip = new(windowRect.Left + 5.0f, windowRect.Top + 4.0f, windowRect.Right - 5.0f, windowRect.Top + 4.0f + stripH);
-        using (SKPaint labelBg = new() { Color = new SKColor(226, 221, 206), IsAntialias = true })
-        {
-            canvas.DrawRoundRect(labelStrip, 1.5f, 1.5f, labelBg);
-        }
-
-        string caption = !string.IsNullOrWhiteSpace(state.CurrentTrackTitle) ? state.CurrentTrackTitle : EmptyText;
-        SKFont labelFont = DeckFonts.GetSans(Math.Clamp(stripH * 0.58f, 6.5f, 9.5f), true);
-        SKFontMetrics metrics = labelFont.Metrics;
-        float baselineY = labelStrip.MidY - (metrics.Ascent + metrics.Descent) * 0.5f;
-
-        canvas.Save();
-        canvas.ClipRect(labelStrip);
-        DeckFonts.DrawText(canvas, caption, labelStrip.Left + 4.0f, baselineY, labelFont, new SKColor(32, 34, 38), SKTextAlign.Left);
-        canvas.Restore();
-
         float hubOffset = windowRect.Width * 0.26f;
         float spoolCenterY = windowRect.MidY + stripH * 0.24f;
         float maxTapeRadius = MathF.Min(windowRect.Width * 0.21f, windowRect.Height * 0.34f);
@@ -187,8 +171,26 @@ public class VesnaCassetteBayElement : CassetteBayElement
             canvas.DrawRoundRect(tapeWindow, 2.0f, 2.0f, tapeWindowBg);
         }
 
-        using SKPaint tapeStrip = new() { Color = TapeColor, StrokeWidth = 2.5f };
-        canvas.DrawLine(tapeWindow.Left + 2.0f, tapeWindow.MidY, tapeWindow.Right - 2.0f, tapeWindow.MidY, tapeStrip);
+        using (SKPaint tapeStrip = new() { Color = TapeColor, StrokeWidth = 2.5f })
+        {
+            canvas.DrawLine(tapeWindow.Left + 2.0f, tapeWindow.MidY, tapeWindow.Right - 2.0f, tapeWindow.MidY, tapeStrip);
+        }
+
+        SKRect labelStrip = new(windowRect.Left + 5.0f, windowRect.Top + 4.0f, windowRect.Right - 5.0f, windowRect.Top + 4.0f + stripH);
+        using (SKPaint labelBg = new() { Color = new SKColor(226, 221, 206), IsAntialias = true })
+        {
+            canvas.DrawRoundRect(labelStrip, 1.5f, 1.5f, labelBg);
+        }
+
+        string caption = !string.IsNullOrWhiteSpace(state.CurrentTrackTitle) ? state.CurrentTrackTitle : EmptyText;
+        SKFont labelFont = DeckFonts.GetSans(Math.Clamp(stripH * 0.58f, 6.5f, 9.5f), true);
+        SKFontMetrics metrics = labelFont.Metrics;
+        float baselineY = labelStrip.MidY - (metrics.Ascent + metrics.Descent) * 0.5f;
+
+        canvas.Save();
+        canvas.ClipRect(labelStrip);
+        DeckFonts.DrawText(canvas, caption, labelStrip.Left + 4.0f, baselineY, labelFont, new SKColor(32, 34, 38), SKTextAlign.Left);
+        canvas.Restore();
     }
 
     private static void RenderReelSpindle(SKCanvas canvas, float cx, float cy, float angleDeg)
