@@ -181,6 +181,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService
             return;
         }
 
+        _suppressPlaybackEnded = false;
         _waveOut.Play();
         SetStatus(AudioPlaybackStatus.Playing);
     }
@@ -214,12 +215,11 @@ public sealed class NAudioPlayerService : IAudioPlayerService
         }
 
         _suppressPlaybackEnded = true;
+        SetStatus(AudioPlaybackStatus.Stopped);
         _waveOut.Stop();
-        _suppressPlaybackEnded = false;
 
         _audioReader.Position = 0;
         _dsp?.ResetMeters();
-        SetStatus(AudioPlaybackStatus.Stopped);
     }
 
     /// <summary>
@@ -290,7 +290,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService
 
     private void OnWaveOutPlaybackStopped(object? sender, StoppedEventArgs e)
     {
-        if (_suppressPlaybackEnded || _disposed)
+        if (_suppressPlaybackEnded || _disposed || _status != AudioPlaybackStatus.Playing || _waveOut?.PlaybackState != PlaybackState.Stopped)
         {
             return;
         }

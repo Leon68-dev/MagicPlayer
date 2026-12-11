@@ -227,7 +227,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 Play();
                 break;
             case DeckButtonAction.Pause:
-                Pause();
+                if (_audioService.Status == AudioPlaybackStatus.Paused)
+                    Play();
+                else if (_audioService.Status == AudioPlaybackStatus.Playing)
+                    Pause();
                 break;
             case DeckButtonAction.PlayPause:
                 if (_audioService.Status == AudioPlaybackStatus.Playing)
@@ -251,10 +254,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                     PlayNextTrack();
                 break;
             case DeckButtonAction.Rewind:
-                SeekRelative(-5.0);
+                if (isRightButton)
+                    SeekRelative(-5.0);
+                else
+                    PlayPreviousTrack();
                 break;
             case DeckButtonAction.FastForward:
-                SeekRelative(5.0);
+                if (isRightButton)
+                    SeekRelative(5.0);
+                else
+                    PlayNextTrack();
                 break;
             case DeckButtonAction.Eject:
             case DeckButtonAction.OpenPlaylist:
@@ -330,7 +339,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (_audioService.Status == AudioPlaybackStatus.Playing)
         {
-            _reelAngle = (_reelAngle + 3.2f) % 360.0f;
+            _reelAngle = (_reelAngle - 3.2f + 360.0f) % 360.0f;
         }
 
         RenderState = BuildRenderState();
