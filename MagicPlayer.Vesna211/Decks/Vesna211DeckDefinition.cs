@@ -75,17 +75,15 @@ public sealed class Vesna211DeckDefinition : DeckDefinition
             new PanelLine(48.0f, 17.5f, 60.0f, 8.0f, 0.85f),
             new PanelLine(142.0f, 17.5f, 130.0f, 8.0f, 0.85f),
 
-            // Vertical extensions of ТЕМБР ВЧ border lines down to ГРОМКОСТЬ and УРОВ ЗАПИСИ
-            new PanelLine(83.5f, 180.5f, 83.5f, 194.5f, 1.0f),
-            new PanelLine(83.5f, 204.0f, 83.5f, 221.0f, 1.0f),
-            new PanelLine(106.5f, 180.5f, 106.5f, 194.5f, 1.0f),
-            new PanelLine(106.5f, 204.0f, 106.5f, 221.0f, 1.0f),
+            // Continuous vertical extensions of ТЕМБР ВЧ border lines down to ГРОМКОСТЬ and УРОВ ЗАПИСИ
+            new PanelLine(79.5f, 180.5f, 79.5f, 221.0f, 1.0f),
+            new PanelLine(110.5f, 180.5f, 110.5f, 221.0f, 1.0f),
 
             // Double horizontal framing lines for ГРОМКОСТЬ and УРОВ ЗАПИСИ
-            new PanelLine(12.0f, 207.5f, 83.5f, 207.5f, 0.9f),
-            new PanelLine(12.0f, 221.0f, 83.5f, 221.0f, 0.9f),
-            new PanelLine(106.5f, 207.5f, 178.0f, 207.5f, 0.9f),
-            new PanelLine(106.5f, 221.0f, 178.0f, 221.0f, 0.9f)
+            new PanelLine(12.0f, 207.5f, 79.5f, 207.5f, 0.9f),
+            new PanelLine(12.0f, 221.0f, 79.5f, 221.0f, 0.9f),
+            new PanelLine(110.5f, 207.5f, 178.0f, 207.5f, 0.9f),
+            new PanelLine(110.5f, 221.0f, 178.0f, 221.0f, 0.9f)
         };
 
         // Four individual rectangular frames around push buttons
@@ -119,8 +117,8 @@ public sealed class Vesna211DeckDefinition : DeckDefinition
             Captions = new[]
             {
                 new PanelCaption(95.0f, 15.0f, "ЛЕВ  ПИК  ПРАВ", 5.8f, true, SKTextAlign.Center),
-                new PanelCaption(47.75f, 216.8f, "ГРОМКОСТЬ", 5.8f, false, SKTextAlign.Center),
-                new PanelCaption(142.25f, 216.8f, "УРОВ ЗАПИСИ", 5.8f, false, SKTextAlign.Center)
+                new PanelCaption(45.75f, 216.8f, "ГРОМКОСТЬ", 5.8f, false, SKTextAlign.Center),
+                new PanelCaption(144.25f, 216.8f, "УРОВ ЗАПИСИ", 5.8f, false, SKTextAlign.Center)
             }
         });
 
@@ -228,7 +226,7 @@ public sealed class Vesna211DeckDefinition : DeckDefinition
         Add(new VesnaSliderElement
         {
             Id = "slider_treble",
-            Bounds = new SKRect(130.0f, 152.0f, 160.0f, 322.0f),
+            Bounds = new SKRect(129.0f, 152.0f, 161.0f, 322.0f),
             Target = DeckControlTarget.Treble,
             DefaultValue = 0.5f,
             KnobWidth = 19.0f,
@@ -236,11 +234,13 @@ public sealed class Vesna211DeckDefinition : DeckDefinition
             ShowLeftTicks = true,
             ShowRightTicks = true,
             ShowOuterTickBorders = true,
+            MajorTickOuterOffset = 15.5f,
+            MinorTickOuterOffset = 11.5f,
             ShowScaleNumbers = false,
             Label = "ТЕМБР ВЧ",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 4.0f,
-            LabelFontSize = 5.5f,
+            LabelFontSize = 5.0f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ScaleColor = new SKColor(38, 40, 44),

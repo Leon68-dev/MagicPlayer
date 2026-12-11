@@ -15,6 +15,8 @@ public class VesnaSliderElement : SliderElement
     public bool ShowOuterTickBorders { get; init; }
     public float ScaleNumbersOffsetX { get; init; }
     public float ScaleFontSize { get; init; } = 6.2f;
+    public float MajorTickOuterOffset { get; init; } = 11.5f;
+    public float MinorTickOuterOffset { get; init; } = 8.5f;
 
     /// <summary>
     /// Renders the Vesna-211 recessed slot, custom scale markings, and tapered plastic cap.
@@ -61,24 +63,26 @@ public class VesnaSliderElement : SliderElement
         SKFontMetrics metrics = font.Metrics;
 
         float inner = 5.0f;
-        float minorOuter = 8.5f;
-        float majorOuter = 11.5f;
+        float minorOuter = MinorTickOuterOffset;
+        float majorOuter = MajorTickOuterOffset;
 
         for (int i = 0; i <= steps; i++)
         {
             float t = (float)i / steps;
             float y = bottomY - t * (bottomY - topY);
             bool isEven = i % 2 == 0;
-            float outer = isEven ? majorOuter : minorOuter;
+
+            float tickInner = ShowOuterTickBorders && !isEven ? MathF.Max(inner, majorOuter - 4.0f) : inner;
+            float tickOuter = ShowOuterTickBorders ? majorOuter : (isEven ? majorOuter : minorOuter);
 
             if (ShowLeftTicks)
             {
-                canvas.DrawLine(centerX - outer, y, centerX - inner, y, tickPaint);
+                canvas.DrawLine(centerX - tickOuter, y, centerX - tickInner, y, tickPaint);
             }
 
             if (ShowRightTicks)
             {
-                canvas.DrawLine(centerX + inner, y, centerX + outer, y, tickPaint);
+                canvas.DrawLine(centerX + tickInner, y, centerX + tickOuter, y, tickPaint);
             }
 
             if (ShowScaleNumbers && isEven)
