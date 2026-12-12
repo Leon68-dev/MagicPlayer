@@ -42,16 +42,16 @@ public class Vesna207VuMeterElement : VuMeterElement
         RenderDialBackdrop(canvas, faceRect, isLit);
 
         float pivotX = faceRect.MidX;
-        float pivotY = faceRect.Bottom + faceRect.Height * 0.24f;
-        float arcRadius = MathF.Min(faceRect.Width * 0.39f, faceRect.Height * 0.76f);
+        float pivotY = faceRect.Bottom + faceRect.Height * 0.28f;
+        float arcRadius = MathF.Min(faceRect.Width * 0.41f, faceRect.Height * 0.80f);
 
         RenderDbScale(canvas, pivotX, pivotY, arcRadius, faceRect, state.IsPowered, isLit);
         RenderNeedle(canvas, pivotX, pivotY, arcRadius, level, isLit);
 
-        SKRect capRect = new(faceRect.MidX - 11.0f, faceRect.Bottom - 6.5f, faceRect.MidX + 11.0f, faceRect.Bottom + 5.5f);
-        using (SKPaint capPaint = new() { Color = new SKColor(18, 20, 24), IsAntialias = true })
+        // Subtle inner recess shadow around the glass window
+        using (SKPaint innerShadow = new() { Color = new SKColor(0, 0, 0, 95), Style = SKPaintStyle.Stroke, StrokeWidth = 2.0f })
         {
-            canvas.DrawOval(capRect, capPaint);
+            canvas.DrawRect(faceRect, innerShadow);
         }
 
         RenderGlassGlare(canvas, faceRect);
@@ -80,81 +80,93 @@ public class Vesna207VuMeterElement : VuMeterElement
 
     private void RenderDbScale(SKCanvas canvas, float pivotX, float pivotY, float radius, SKRect faceRect, bool isPowered, bool isLit)
     {
-        SKColor normalColor = isPowered ? (isLit ? new SKColor(255, 242, 205) : new SKColor(225, 228, 232)) : new SKColor(135, 138, 142);
+        SKColor normalColor = isPowered ? (isLit ? new SKColor(255, 242, 205) : new SKColor(225, 228, 232)) : new SKColor(145, 148, 152);
         SKColor hotColor = isPowered ? OverloadColor : new SKColor(150, 68, 62);
 
-        const float startDeg = -132.0f;
-        const float normalSweep = 64.0f;
-        const float hotSweep = 20.0f;
+        const float startDeg = -128.0f;
+        const float totalSweep = 76.0f;
+        const float normalSweep = 53.0f;
+        const float hotStartDeg = -73.2f;
+        const float hotSweep = 21.2f;
 
-        SKRect outerArcRect = new(pivotX - radius, pivotY - radius, pivotX + radius, pivotY + radius);
-        SKRect innerArcRect = new(pivotX - (radius - 4.0f), pivotY - (radius - 4.0f), pivotX + (radius - 4.0f), pivotY + (radius - 4.0f));
-
-        using (SKPaint normalArc = new() { Color = normalColor, Style = SKPaintStyle.Stroke, StrokeWidth = 1.15f, IsAntialias = true })
+        SKRect mainArcRect = new(pivotX - radius, pivotY - radius, pivotX + radius, pivotY + radius);
+        using (SKPaint whiteArc = new() { Color = normalColor, Style = SKPaintStyle.Stroke, StrokeWidth = 2.0f, StrokeCap = SKStrokeCap.Butt, IsAntialias = true })
         {
-            canvas.DrawArc(outerArcRect, startDeg, normalSweep, false, normalArc);
-            canvas.DrawArc(innerArcRect, startDeg, normalSweep, false, normalArc);
+            canvas.DrawArc(mainArcRect, startDeg, normalSweep, false, whiteArc);
         }
 
-        using (SKPaint hotArc = new() { Color = hotColor, Style = SKPaintStyle.Stroke, StrokeWidth = 1.8f, IsAntialias = true })
+        using (SKPaint redArc = new() { Color = hotColor, Style = SKPaintStyle.Stroke, StrokeWidth = 2.4f, StrokeCap = SKStrokeCap.Butt, IsAntialias = true })
         {
-            canvas.DrawArc(outerArcRect, startDeg + normalSweep, hotSweep, false, hotArc);
-            canvas.DrawArc(innerArcRect, startDeg + normalSweep, hotSweep, false, hotArc);
+            canvas.DrawArc(mainArcRect, hotStartDeg, hotSweep, false, redArc);
         }
 
-        (float Ratio, string Label, bool IsHot)[] majorMarks =
+        // White comb baseline above the red 0..3 overload zone
+        float combBaseR = radius + 2.8f;
+        SKRect combBaseRect = new(pivotX - combBaseR, pivotY - combBaseR, pivotX + combBaseR, pivotY + combBaseR);
+        using (SKPaint combLine = new() { Color = normalColor, Style = SKPaintStyle.Stroke, StrokeWidth = 0.85f, IsAntialias = true })
         {
-            (0.00f, "20", false),
-            (0.22f, "10", false),
-            (0.38f, "7", false),
-            (0.50f, "5", false),
-            (0.62f, "3", false),
-            (0.76f, "0", false),
-            (1.00f, "3", true)
+            canvas.DrawArc(combBaseRect, hotStartDeg, hotSweep, false, combLine);
+        }
+
+        (float Ratio, string Label)[] majorMarks =
+        {
+            (0.00f, "20"),
+            (0.21f, "10"),
+            (0.36f, "7"),
+            (0.47f, "5"),
+            (0.58f, "3"),
+            (0.72f, "0"),
+            (1.00f, "3")
         };
 
-        float labelFontSize = Math.Clamp(faceRect.Height * 0.145f, 4.8f, 6.8f);
+        float labelFontSize = Math.Clamp(faceRect.Height * 0.135f, 4.8f, 6.6f);
         SKFont labelFont = DeckFonts.GetSans(labelFontSize, true);
         SKFontMetrics metrics = labelFont.Metrics;
 
-        foreach ((float ratio, string text, bool isHot) in majorMarks)
+        using SKPaint tickPaint = new() { Color = normalColor, StrokeWidth = 0.9f, IsAntialias = true };
+
+        foreach ((float ratio, string text) in majorMarks)
         {
-            float deg = startDeg + ratio * (normalSweep + hotSweep);
+            float deg = startDeg + ratio * totalSweep;
             float rad = deg * (MathF.PI / 180.0f);
             float cos = MathF.Cos(rad);
             float sin = MathF.Sin(rad);
-            SKColor markColor = isHot ? hotColor : normalColor;
 
-            using SKPaint tickPaint = new() { Color = markColor, StrokeWidth = 1.0f, IsAntialias = true };
-            canvas.DrawLine(pivotX + cos * (radius - 4.5f), pivotY + sin * (radius - 4.5f), pivotX + cos * (radius + 2.2f), pivotY + sin * (radius + 2.2f), tickPaint);
+            canvas.DrawLine(pivotX + cos * (radius + 2.6f), pivotY + sin * (radius + 2.6f), pivotX + cos * (radius + 6.8f), pivotY + sin * (radius + 6.8f), tickPaint);
 
-            float textR = radius + 6.5f;
+            float textR = radius + 11.6f;
             float textX = pivotX + cos * textR;
             float textY = pivotY + sin * textR - (metrics.Ascent + metrics.Descent) * 0.5f;
-            DeckFonts.DrawText(canvas, text, textX, textY, labelFont, markColor, SKTextAlign.Center);
+            DeckFonts.DrawText(canvas, text, textX, textY, labelFont, normalColor, SKTextAlign.Center);
         }
 
-        // Minor intermediate graduation ticks
-        using (SKPaint minorPaint = new() { Color = normalColor.WithAlpha(180), StrokeWidth = 0.7f, IsAntialias = true })
+        // Intermediate comb ticks inside the 0..3 overload zone
+        float[] overloadSubTicks = { 0.81f, 0.90f };
+        foreach (float ratio in overloadSubTicks)
         {
-            for (int i = 1; i < 16; i++)
-            {
-                float ratio = i / 16.0f;
-                float deg = startDeg + ratio * (normalSweep + hotSweep);
-                float rad = deg * (MathF.PI / 180.0f);
-                canvas.DrawLine(pivotX + MathF.Cos(rad) * (radius - 4.0f), pivotY + MathF.Sin(rad) * (radius - 4.0f), pivotX + MathF.Cos(rad) * radius, pivotY + MathF.Sin(rad) * radius, minorPaint);
-            }
+            float rad = (startDeg + ratio * totalSweep) * (MathF.PI / 180.0f);
+            canvas.DrawLine(pivotX + MathF.Cos(rad) * (radius + 2.8f), pivotY + MathF.Sin(rad) * (radius + 2.8f), pivotX + MathF.Cos(rad) * (radius + 6.4f), pivotY + MathF.Sin(rad) * (radius + 6.4f), tickPaint);
         }
 
-        SKFont unitFont = DeckFonts.GetSans(Math.Clamp(faceRect.Height * 0.14f, 4.6f, 6.5f), false);
-        DeckFonts.DrawText(canvas, "дБ", faceRect.MidX, faceRect.Bottom - faceRect.Height * 0.22f, unitFont, normalColor, SKTextAlign.Center);
+        // Outer "-" and "+" polarity marks at the ends of the arc
+        SKFont signFont = DeckFonts.GetSans(Math.Clamp(faceRect.Height * 0.145f, 5.0f, 7.0f), true);
+        SKFontMetrics signMetrics = signFont.Metrics;
+        float minusRad = -135.5f * (MathF.PI / 180.0f);
+        float plusRad = -44.5f * (MathF.PI / 180.0f);
+        float signOffset = (signMetrics.Ascent + signMetrics.Descent) * 0.5f;
+
+        DeckFonts.DrawText(canvas, "-", pivotX + MathF.Cos(minusRad) * radius, pivotY + MathF.Sin(minusRad) * radius - signOffset, signFont, normalColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "+", pivotX + MathF.Cos(plusRad) * radius, pivotY + MathF.Sin(plusRad) * radius - signOffset, signFont, normalColor, SKTextAlign.Center);
+
+        SKFont unitFont = DeckFonts.GetSans(Math.Clamp(faceRect.Height * 0.14f, 4.8f, 6.5f), false);
+        DeckFonts.DrawText(canvas, "dB", faceRect.MidX, faceRect.Bottom - faceRect.Height * 0.16f, unitFont, normalColor, SKTextAlign.Center);
     }
 
     private void RenderNeedle(SKCanvas canvas, float pivotX, float pivotY, float radius, float level, bool isLit)
     {
-        float angleDeg = -132.0f + level * 84.0f;
+        float angleDeg = -128.0f + level * 76.0f;
         float angleRad = angleDeg * (MathF.PI / 180.0f);
-        float needleLen = radius * 1.06f;
+        float needleLen = radius * 1.15f;
         float tipX = pivotX + MathF.Cos(angleRad) * needleLen;
         float tipY = pivotY + MathF.Sin(angleRad) * needleLen;
 

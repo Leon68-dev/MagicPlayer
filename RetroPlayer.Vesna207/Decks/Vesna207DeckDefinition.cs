@@ -264,15 +264,15 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
             CornerRadius = 3.0f,
             Lines = new[]
             {
-                new PanelLine(14.0f, 75.0f, 132.0f, 75.0f, 1.0f),
-                new PanelLine(178.0f, 75.0f, 296.0f, 75.0f, 1.0f)
+                new PanelLine(12.0f, 75.0f, 138.0f, 75.0f, 1.0f),
+                new PanelLine(172.0f, 75.0f, 298.0f, 75.0f, 1.0f)
             },
             Captions = new[]
             {
-                new PanelCaption(126.5f, 48.0f, "ПИК", 5.8f, false, SKTextAlign.Center),
-                new PanelCaption(183.5f, 48.0f, "ПИК", 5.8f, false, SKTextAlign.Center),
-                new PanelCaption(73.0f, 88.5f, "ЛЕВЫЙ", 6.4f, false, SKTextAlign.Center),
-                new PanelCaption(237.0f, 88.5f, "ПРАВЫЙ", 6.4f, false, SKTextAlign.Center)
+                new PanelCaption(126.5f, 44.0f, "ПИК", 5.8f, false, SKTextAlign.Center),
+                new PanelCaption(183.5f, 44.0f, "ПИК", 5.8f, false, SKTextAlign.Center),
+                new PanelCaption(136.0f, 88.5f, "ЛЕВЫЙ", 6.4f, false, SKTextAlign.Right),
+                new PanelCaption(174.0f, 88.5f, "ПРАВЫЙ", 6.4f, false, SKTextAlign.Left)
             },
             ZIndex = 3
         });
@@ -306,7 +306,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new PeakLedElement
         {
             Id = "peak_left",
-            Bounds = new SKRect(478.0f, 146.0f, 487.0f, 155.0f),
+            Bounds = new SKRect(478.0f, 141.0f, 487.0f, 150.0f),
             Source = DeckIndicatorSource.PeakLeft,
             IsRectangular = false,
             LedColor = new SKColor(235, 45, 35),
@@ -316,7 +316,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new PeakLedElement
         {
             Id = "peak_right",
-            Bounds = new SKRect(535.0f, 146.0f, 544.0f, 155.0f),
+            Bounds = new SKRect(535.0f, 141.0f, 544.0f, 150.0f),
             Source = DeckIndicatorSource.PeakRight,
             IsRectangular = false,
             LedColor = new SKColor(235, 45, 35),

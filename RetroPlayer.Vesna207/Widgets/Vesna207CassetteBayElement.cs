@@ -17,21 +17,33 @@ public class Vesna207CassetteBayElement : CassetteBayElement
     {
         RenderBrushedDoor(canvas);
 
-        float bridgeW = Bounds.Width * 0.48f;
-        SKRect bridgeRect = new(Bounds.MidX - bridgeW * 0.5f, Bounds.Top - 1.5f, Bounds.MidX + bridgeW * 0.5f, Bounds.Bottom + 1.0f);
+        float bridgeW = Bounds.Width * 0.54f;
+        float bridgeBottom = Bounds.Top + Bounds.Height * 0.78f;
+        SKRect bridgeRect = new(Bounds.MidX - bridgeW * 0.5f, Bounds.Top - 1.0f, Bounds.MidX + bridgeW * 0.5f, bridgeBottom);
         RenderCenterBridge(canvas, bridgeRect);
 
-        float winW = bridgeW - 18.0f;
-        float winH = Bounds.Height * 0.55f;
-        float winTop = Bounds.Top + Bounds.Height * 0.25f;
-        SKRect windowRect = new(Bounds.MidX - winW * 0.5f, winTop, Bounds.MidX + winW * 0.5f, winTop + winH);
+        float winW = bridgeW - 22.0f;
+        float winTop = Bounds.Top + Bounds.Height * 0.27f;
+        float winBottom = bridgeBottom - 10.0f;
+        SKRect windowRect = new(Bounds.MidX - winW * 0.5f, winTop, Bounds.MidX + winW * 0.5f, winBottom);
         if (windowRect.Width <= 10.0f || windowRect.Height <= 10.0f)
         {
             return;
         }
 
+        // Stepped 3D chamfer frame around the viewing window inside the black insert
+        SKRect outerBevelRect = new(windowRect.Left - 5.0f, windowRect.Top - 5.0f, windowRect.Right + 5.0f, windowRect.Bottom + 5.0f);
+        using (SKPaint bevelPaint = new() { Color = new SKColor(52, 56, 62, 165), Style = SKPaintStyle.Stroke, StrokeWidth = 0.9f, IsAntialias = true })
+        {
+            canvas.DrawRect(outerBevelRect, bevelPaint);
+            canvas.DrawLine(outerBevelRect.Left, outerBevelRect.Top, windowRect.Left, windowRect.Top, bevelPaint);
+            canvas.DrawLine(outerBevelRect.Right, outerBevelRect.Top, windowRect.Right, windowRect.Top, bevelPaint);
+            canvas.DrawLine(outerBevelRect.Left, outerBevelRect.Bottom, windowRect.Left, windowRect.Bottom, bevelPaint);
+            canvas.DrawLine(outerBevelRect.Right, outerBevelRect.Bottom, windowRect.Right, windowRect.Bottom, bevelPaint);
+        }
+
         canvas.Save();
-        using (SKRoundRect clip = new(windowRect, 2.0f, 2.0f))
+        using (SKRoundRect clip = new(windowRect, 1.5f, 1.5f))
         {
             canvas.ClipRoundRect(clip);
         }
@@ -88,56 +100,59 @@ public class Vesna207CassetteBayElement : CassetteBayElement
         using (SKShader bridgeShader = SKShader.CreateLinearGradient(new SKPoint(bridgeRect.Left, bridgeRect.Top), new SKPoint(bridgeRect.Left, bridgeRect.Bottom), new[] { ShiftColor(WindowBezelColor, 14), WindowBezelColor, ShiftColor(WindowBezelColor, -8) }, new[] { 0.0f, 0.25f, 1.0f }, SKShaderTileMode.Clamp))
         using (SKPaint bridgePaint = new() { Shader = bridgeShader, IsAntialias = true })
         {
-            canvas.DrawRoundRect(bridgeRect, 2.5f, 2.5f, bridgePaint);
+            canvas.DrawRoundRect(bridgeRect, 2.0f, 2.0f, bridgePaint);
         }
 
         SKColor rimColor = IsHovered ? AccentColor : new SKColor(78, 82, 90);
-        using (SKPaint rimPaint = new() { Color = rimColor, Style = SKPaintStyle.Stroke, StrokeWidth = IsHovered ? 1.2f : 0.85f, IsAntialias = true })
+        using (SKPaint rimPaint = new() { Color = rimColor, Style = SKPaintStyle.Stroke, StrokeWidth = IsHovered ? 1.2f : 0.9f, IsAntialias = true })
         {
-            canvas.DrawRoundRect(bridgeRect, 2.5f, 2.5f, rimPaint);
+            canvas.DrawRoundRect(bridgeRect, 2.0f, 2.0f, rimPaint);
         }
 
-        // Top molded finger-lift recess on the black center bridge
-        float notchW = bridgeRect.Width * 0.42f;
-        SKRect notchRect = new(bridgeRect.MidX - notchW * 0.5f, bridgeRect.Top + 11.0f, bridgeRect.MidX + notchW * 0.5f, bridgeRect.Top + 15.0f);
+        // Molded horizontal grip bar near the top of the black insert
+        float notchW = bridgeRect.Width * 0.24f;
+        SKRect notchRect = new(bridgeRect.MidX - notchW * 0.5f, bridgeRect.Top + 12.0f, bridgeRect.MidX + notchW * 0.5f, bridgeRect.Top + 15.0f);
         using (SKPaint notchPaint = new() { Color = new SKColor(12, 13, 16), IsAntialias = true })
         {
-            canvas.DrawRoundRect(notchRect, 1.5f, 1.5f, notchPaint);
+            canvas.DrawRoundRect(notchRect, 1.2f, 1.2f, notchPaint);
         }
 
-        using SKPaint notchHighlight = new() { Color = new SKColor(255, 255, 255, 45), StrokeWidth = 0.8f, IsAntialias = true };
+        using SKPaint notchHighlight = new() { Color = new SKColor(255, 255, 255, 42), StrokeWidth = 0.8f, IsAntialias = true };
         canvas.DrawLine(notchRect.Left + 1.0f, notchRect.Bottom + 0.6f, notchRect.Right - 1.0f, notchRect.Bottom + 0.6f, notchHighlight);
     }
 
     private static void RenderEmptyMechanism(SKCanvas canvas, SKRect windowRect, float reelAngle)
     {
-        using (SKShader plateShader = SKShader.CreateLinearGradient(new SKPoint(windowRect.Left, windowRect.Top), new SKPoint(windowRect.Left, windowRect.Bottom), new[] { new SKColor(186, 190, 196), new SKColor(146, 150, 156) }, SKShaderTileMode.Clamp))
+        using (SKShader plateShader = SKShader.CreateLinearGradient(new SKPoint(windowRect.Left, windowRect.Top), new SKPoint(windowRect.Left, windowRect.Bottom), new[] { new SKColor(198, 200, 202), new SKColor(156, 158, 162) }, SKShaderTileMode.Clamp))
         using (SKPaint platePaint = new() { Shader = plateShader })
         {
             canvas.DrawRect(windowRect, platePaint);
         }
 
-        // Fine embossed grid texture inside the reflector plate like on real Vesna-207
-        using (SKPaint gridDark = new() { Color = new SKColor(65, 70, 76, 48), StrokeWidth = 0.8f })
+        // Embossed waffle reflector grid visible inside the empty Vesna-207 window
+        using (SKPaint gridDark = new() { Color = new SKColor(72, 74, 78, 64), StrokeWidth = 0.85f })
+        using (SKPaint gridLight = new() { Color = new SKColor(255, 255, 255, 62), StrokeWidth = 0.7f })
         {
-            for (float y = windowRect.Top + 2.5f; y < windowRect.Bottom; y += 3.5f)
+            for (float y = windowRect.Top + 3.0f; y < windowRect.Bottom; y += 4.2f)
             {
                 canvas.DrawLine(windowRect.Left, y, windowRect.Right, y, gridDark);
+                canvas.DrawLine(windowRect.Left, y + 0.9f, windowRect.Right, y + 0.9f, gridLight);
             }
 
-            for (float x = windowRect.Left + 2.5f; x < windowRect.Right; x += 3.5f)
+            for (float x = windowRect.Left + 3.0f; x < windowRect.Right; x += 4.2f)
             {
                 canvas.DrawLine(x, windowRect.Top, x, windowRect.Bottom, gridDark);
+                canvas.DrawLine(x + 0.9f, windowRect.Top, x + 0.9f, windowRect.Bottom, gridLight);
             }
         }
 
-        float hubOffset = windowRect.Width * 0.25f;
-        float spindleY = windowRect.MidY + windowRect.Height * 0.14f;
+        float hubOffset = windowRect.Width * 0.27f;
+        float spindleY = windowRect.Top + windowRect.Height * 0.66f;
         RenderReelSpindle(canvas, windowRect.MidX - hubOffset, spindleY, reelAngle);
         RenderReelSpindle(canvas, windowRect.MidX + hubOffset, spindleY, reelAngle);
 
-        using SKPaint topShadow = new() { Color = new SKColor(22, 24, 28, 125) };
-        canvas.DrawRect(windowRect.Left, windowRect.Top, windowRect.Width, 5.0f, topShadow);
+        using SKPaint topShadow = new() { Color = new SKColor(22, 24, 28, 115) };
+        canvas.DrawRect(windowRect.Left, windowRect.Top, windowRect.Width, 4.5f, topShadow);
     }
 
     private void RenderLoadedCassette(SKCanvas canvas, SKRect windowRect, DeckRenderState state)
