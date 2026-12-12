@@ -42,8 +42,8 @@ public class Vesna207VuMeterElement : VuMeterElement
         RenderDialBackdrop(canvas, faceRect, isLit);
 
         float pivotX = faceRect.MidX;
-        float pivotY = faceRect.Bottom + faceRect.Height * 0.28f;
-        float arcRadius = MathF.Min(faceRect.Width * 0.44f, faceRect.Height * 0.86f);
+        float pivotY = faceRect.Bottom + faceRect.Height * 0.24f;
+        float arcRadius = MathF.Min(faceRect.Width * 0.39f, faceRect.Height * 0.76f);
 
         RenderDbScale(canvas, pivotX, pivotY, arcRadius, faceRect, state.IsPowered, isLit);
         RenderNeedle(canvas, pivotX, pivotY, arcRadius, level, isLit);
@@ -57,7 +57,7 @@ public class Vesna207VuMeterElement : VuMeterElement
         RenderGlassGlare(canvas, faceRect);
         canvas.Restore();
     }
-
+    
     private static void RenderDialBackdrop(SKCanvas canvas, SKRect faceRect, bool isLit)
     {
         using (SKShader bgShader = SKShader.CreateLinearGradient(new SKPoint(faceRect.Left, faceRect.Top), new SKPoint(faceRect.Left, faceRect.Bottom), new[] { new SKColor(14, 16, 19), new SKColor(26, 28, 33) }, SKShaderTileMode.Clamp))
@@ -128,7 +128,7 @@ public class Vesna207VuMeterElement : VuMeterElement
             using SKPaint tickPaint = new() { Color = markColor, StrokeWidth = 1.0f, IsAntialias = true };
             canvas.DrawLine(pivotX + cos * (radius - 4.5f), pivotY + sin * (radius - 4.5f), pivotX + cos * (radius + 2.2f), pivotY + sin * (radius + 2.2f), tickPaint);
 
-            float textR = radius + 6.0f;
+            float textR = radius + 6.5f;
             float textX = pivotX + cos * textR;
             float textY = pivotY + sin * textR - (metrics.Ascent + metrics.Descent) * 0.5f;
             DeckFonts.DrawText(canvas, text, textX, textY, labelFont, markColor, SKTextAlign.Center);
@@ -147,7 +147,7 @@ public class Vesna207VuMeterElement : VuMeterElement
         }
 
         SKFont unitFont = DeckFonts.GetSans(Math.Clamp(faceRect.Height * 0.14f, 4.6f, 6.5f), false);
-        DeckFonts.DrawText(canvas, "дБ", faceRect.MidX, faceRect.Bottom - faceRect.Height * 0.25f, unitFont, normalColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "дБ", faceRect.MidX, faceRect.Bottom - faceRect.Height * 0.22f, unitFont, normalColor, SKTextAlign.Center);
     }
 
     private void RenderNeedle(SKCanvas canvas, float pivotX, float pivotY, float radius, float level, bool isLit)

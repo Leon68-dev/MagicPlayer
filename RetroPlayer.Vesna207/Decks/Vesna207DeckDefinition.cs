@@ -86,7 +86,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
             Label = "ТЕМБР НЧ",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 2.0f,
-            LabelFontSize = 5.8f,
+            LabelFontSize = 6.8f,
             LabelBold = false,
             LabelColor = new SKColor(206, 210, 216),
             ZIndex = 3
@@ -101,7 +101,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
             Label = "ТЕМБР ВЧ",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 2.0f,
-            LabelFontSize = 5.8f,
+            LabelFontSize = 6.8f,
             LabelBold = false,
             LabelColor = new SKColor(206, 210, 216),
             ZIndex = 3
@@ -116,7 +116,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
             Label = "ГРОМКОСТЬ",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 2.0f,
-            LabelFontSize = 5.8f,
+            LabelFontSize = 6.8f,
             LabelBold = false,
             LabelColor = new SKColor(206, 210, 216),
             ZIndex = 3
@@ -200,7 +200,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
             Label = "СШП/МК",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 2.0f,
-            LabelFontSize = 5.4f,
+            LabelFontSize = 6.4f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
@@ -209,13 +209,13 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new Vesna207PushToggleElement
         {
             Id = "btn_stereo_mono",
-            Bounds = new SKRect(424.0f, 95.0f, 434.0f, 105.0f),
+            Bounds = new SKRect(426.0f, 95.0f, 436.0f, 105.0f),
             SwitchKind = Vesna207SwitchKind.StereoMono,
             IsMetallicCap = true,
             Label = "СТЕРЕО/МОНО",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 2.0f,
-            LabelFontSize = 5.4f,
+            LabelFontSize = 6.4f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
@@ -224,14 +224,14 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new Vesna207PushToggleElement
         {
             Id = "btn_tape_type",
-            Bounds = new SKRect(484.0f, 95.0f, 494.0f, 105.0f),
+            Bounds = new SKRect(488.0f, 95.0f, 498.0f, 105.0f),
             SwitchKind = Vesna207SwitchKind.ChromeTape,
             AuxState = AuxState,
             IsMetallicCap = true,
             Label = "Fe2O3/CrO2",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 2.0f,
-            LabelFontSize = 5.4f,
+            LabelFontSize = 6.4f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
@@ -240,14 +240,14 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new Vesna207PushToggleElement
         {
             Id = "btn_aruz",
-            Bounds = new SKRect(538.0f, 95.0f, 548.0f, 105.0f),
+            Bounds = new SKRect(544.0f, 95.0f, 554.0f, 105.0f),
             SwitchKind = Vesna207SwitchKind.Aruz,
             AuxState = AuxState,
             IsMetallicCap = true,
             Label = "АРУЗ",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 2.0f,
-            LabelFontSize = 5.4f,
+            LabelFontSize = 6.4f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
@@ -345,7 +345,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
             InkColor = new SKColor(32, 34, 38),
             HasBrushedTexture = false,
             CornerRadius = 4.0f,
-            Captions = new[] { new PanelCaption(40.0f, 158.0f, "СЕТЬ", 6.4f, false, SKTextAlign.Left) },
+            Captions = new[] { new PanelCaption(40.0f, 158.0f, "СЕТЬ", 7.4f, false, SKTextAlign.Left) },
             ZIndex = 2
         });
 
@@ -367,7 +367,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
             Label = "СБРОС",
             LabelPlacement = LabelPlacement.Bottom,
             LabelOffset = 3.0f,
-            LabelFontSize = 5.8f,
+            LabelFontSize = 6.8f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
