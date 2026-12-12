@@ -151,56 +151,55 @@ public class VesnaVuMeterElement : VuMeterElement
         float x0 = scaleRect.Left;
         float y0 = scaleRect.Top;
 
+        float topY = y0 + h * 0.07f;
+        float midY = y0 + h * 0.50f;
+        float botY = y0 + h * 0.93f;
+        float splitX = x0 + w * 0.57f;
+        float rightEdgeX = x0 + w * 0.97f;
+
         SKColor redColor = isPowered ? OverloadColor : new SKColor(138, 62, 58);
         using SKPaint redFill = new() { Color = redColor, Style = SKPaintStyle.Fill, IsAntialias = true };
         using SKPaint redStroke = new() { Color = redColor, Style = SKPaintStyle.Stroke, StrokeWidth = 0.9f, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round, IsAntialias = true };
 
-        // Middle-left tapered red ribbon ending in a right-pointing tip
-        using (SKPath midRibbon = new())
-        {
-            midRibbon.MoveTo(x0, y0 + h * 0.45f);
-            midRibbon.LineTo(x0 + w * 0.44f, y0 + h * 0.37f);
-            midRibbon.LineTo(x0 + w * 0.58f, y0 + h * 0.50f);
-            midRibbon.LineTo(x0 + w * 0.44f, y0 + h * 0.64f);
-            midRibbon.LineTo(x0, y0 + h * 0.64f);
-            midRibbon.Close();
-            canvas.DrawPath(midRibbon, redFill);
-        }
+        // Bottom-left rectangular red block (~half height of the indicator)
+        SKRect bottomLeftBar = new(x0, midY, splitX, botY);
+        canvas.DrawRect(bottomLeftBar, redFill);
 
-        // Top-right red overload bar
-        SKRect overloadBar = new(x0 + w * 0.57f, y0 + h * 0.14f, x0 + w * 0.96f, y0 + h * 0.34f);
-        canvas.DrawRect(overloadBar, redFill);
+        // Top-right rectangular red overload block (~half height of the indicator)
+        SKRect topRightBar = new(splitX, topY, rightEdgeX, midY);
+        canvas.DrawRect(topRightBar, redFill);
 
         // Top-left "ЗАПИСЬ" and vector right chevron
         float fontSize = Math.Clamp(h * 0.23f, 4.4f, 7.0f);
         SKFont labelFont = DeckFonts.GetSans(fontSize, true);
         SKFontMetrics metrics = labelFont.Metrics;
 
-        float topTextCenterY = y0 + h * 0.25f;
+        float topTextCenterY = (topY + midY) * 0.5f;
         float topBaseline = topTextCenterY - (metrics.Ascent + metrics.Descent) * 0.5f;
         DeckFonts.DrawText(canvas, "ЗАПИСЬ", x0 + w * 0.05f, topBaseline, labelFont, redColor, SKTextAlign.Left);
 
-        float arrowRightTipX = x0 + w * 0.52f;
+        float arrowRightTipX = x0 + w * 0.53f;
         float arrowRightTailX = x0 + w * 0.43f;
         canvas.DrawLine(arrowRightTailX, topTextCenterY, arrowRightTipX, topTextCenterY, redStroke);
         canvas.DrawLine(arrowRightTipX - 2.6f, topTextCenterY - 1.8f, arrowRightTipX, topTextCenterY, redStroke);
         canvas.DrawLine(arrowRightTipX - 2.6f, topTextCenterY + 1.8f, arrowRightTipX, topTextCenterY, redStroke);
 
         // Bottom-right vector left chevron and "БАТ"
-        float botTextCenterY = y0 + h * 0.77f;
+        float botTextCenterY = (midY + botY) * 0.5f;
         float botBaseline = botTextCenterY - (metrics.Ascent + metrics.Descent) * 0.5f;
 
         float arrowLeftTipX = x0 + w * 0.60f;
-        float arrowLeftTailX = x0 + w * 0.69f;
+        float arrowLeftTailX = x0 + w * 0.70f;
         canvas.DrawLine(arrowLeftTipX, botTextCenterY, arrowLeftTailX, botTextCenterY, redStroke);
         canvas.DrawLine(arrowLeftTipX + 2.6f, botTextCenterY - 1.8f, arrowLeftTipX, botTextCenterY, redStroke);
         canvas.DrawLine(arrowLeftTipX + 2.6f, botTextCenterY + 1.8f, arrowLeftTipX, botTextCenterY, redStroke);
 
-        DeckFonts.DrawText(canvas, "БАТ", x0 + w * 0.71f, botBaseline, labelFont, redColor, SKTextAlign.Left);
+        DeckFonts.DrawText(canvas, "БАТ", x0 + w * 0.72f, botBaseline, labelFont, redColor, SKTextAlign.Left);
 
-        // Subtle thin red reference rule under "ЗАПИСЬ" and above bottom edge
+        // Subtle thin red reference rules along top-left and bottom-right boundaries
         using SKPaint rulePaint = new() { Color = redColor.WithAlpha(165), StrokeWidth = 0.7f, IsAntialias = true };
-        canvas.DrawLine(x0 + w * 0.57f, y0 + h * 0.89f, x0 + w * 0.96f, y0 + h * 0.89f, rulePaint);
+        canvas.DrawLine(x0, topY + 0.35f, splitX, topY + 0.35f, rulePaint);
+        canvas.DrawLine(splitX, botY - 0.35f, rightEdgeX, botY - 0.35f, rulePaint);
     }
 
     private void RenderVerticalNeedle(SKCanvas canvas, SKRect scaleRect, float level)
