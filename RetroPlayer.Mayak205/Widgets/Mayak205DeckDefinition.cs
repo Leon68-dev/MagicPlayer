@@ -20,7 +20,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Id = "mayak-205";
         DisplayName = "Маяк-205";
         LogicalWidth = 1400.0f;
-        LogicalHeight = 1030.0f;
+        LogicalHeight = 1136.0f;
         DefaultRotation = DeckRotation.Deg0;
         VolumeMode = DeckVolumeMode.MasterAndBalance;
 
@@ -33,10 +33,10 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakChassisElement
         {
             Id = "chassis",
-            Bounds = new SKRect(25.0f, 52.0f, 1375.0f, 1002.0f),
+            Bounds = new SKRect(25.0f, 44.0f, 1375.0f, 1108.0f),
             TopInset = 56.0f,
-            FoldY = 428.0f,
-            ControlBottomY = 905.0f,
+            FoldY = 534.0f,
+            ControlBottomY = 1011.0f,
             TopWoodWidth = 26.0f,
             BottomWoodWidth = 34.0f,
             WoodColor = new SKColor(124, 70, 38),
@@ -45,15 +45,15 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             ZIndex = 0
         });
 
-        // 2. Two identical 3-window translucent reels protruding slightly above top edge (empty turntables when no track)
+        // 2. Two identical 3-window translucent reels sized to match Photo 2 above the head block
         Add(new MayakReelElement
         {
             Id = "reel_left",
-            Bounds = new SKRect(210.0f, 14.0f, 660.0f, 464.0f),
+            Bounds = new SKRect(187.0f, 18.0f, 683.0f, 514.0f),
             ReelStyle = MayakReelStyle.ThreeSectorWindows,
             IsTakeUpReel = false,
-            TurntableRadius = 122.0f,
-            TapeGuidePoint = new SKPoint(515.0f, 476.0f),
+            TurntableRadius = 116.0f,
+            TapeGuidePoint = new SKPoint(496.0f, 621.0f),
             FlangeColor = new SKColor(152, 158, 166, 118),
             FlangeRimColor = new SKColor(228, 232, 238, 185),
             ZIndex = 1
@@ -62,11 +62,11 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakReelElement
         {
             Id = "reel_right",
-            Bounds = new SKRect(740.0f, 14.0f, 1190.0f, 464.0f),
+            Bounds = new SKRect(717.0f, 18.0f, 1213.0f, 514.0f),
             ReelStyle = MayakReelStyle.ThreeSectorWindows,
             IsTakeUpReel = true,
-            TurntableRadius = 122.0f,
-            TapeGuidePoint = new SKPoint(885.0f, 476.0f),
+            TurntableRadius = 116.0f,
+            TapeGuidePoint = new SKPoint(904.0f, 621.0f),
             FlangeColor = new SKColor(152, 158, 166, 118),
             FlangeRimColor = new SKColor(228, 232, 238, 185),
             ZIndex = 1
@@ -76,7 +76,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new PanelPlateElement
         {
             Id = "counter_bezel",
-            Bounds = new SKRect(1134.0f, 372.0f, 1252.0f, 412.0f),
+            Bounds = new SKRect(1134.0f, 478.0f, 1252.0f, 518.0f),
             PlateColor = new SKColor(16, 18, 20),
             BorderColor = new SKColor(68, 72, 78),
             CornerRadius = 2.0f,
@@ -86,7 +86,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MechanicalCounterElement
         {
             Id = "counter",
-            Bounds = new SKRect(1140.0f, 378.0f, 1218.0f, 406.0f),
+            Bounds = new SKRect(1140.0f, 484.0f, 1218.0f, 512.0f),
             Digits = 3,
             ZIndex = 3
         });
@@ -94,7 +94,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new PushButtonElement
         {
             Id = "btn_reset_counter",
-            Bounds = new SKRect(1224.0f, 380.0f, 1246.0f, 404.0f),
+            Bounds = new SKRect(1224.0f, 486.0f, 1246.0f, 510.0f),
             Shape = ButtonShape.Rectangle,
             CornerRadius = 2.0f,
             Action = DeckButtonAction.ResetCounter,
@@ -103,11 +103,11 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             ZIndex = 3
         });
 
-        // 4. Central raised head block with МАЯК МОДЕЛЬ 205 and warm pilot lamp
+        // 4. Central raised head block aligned with FoldY at top and УСИЛИТЕЛЬ caption at bottom
         Add(new MayakHeadBlockElement
         {
             Id = "head_block",
-            Bounds = new SKRect(492.0f, 392.0f, 908.0f, 708.0f),
+            Bounds = new SKRect(492.0f, 536.0f, 908.0f, 776.0f),
             ZIndex = 3
         });
 
@@ -115,7 +115,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakSilkscreenElement
         {
             Id = "silkscreen",
-            Bounds = new SKRect(0.0f, 0.0f, 1400.0f, 1030.0f),
+            Bounds = new SKRect(0.0f, 0.0f, 1400.0f, 1136.0f),
             ZIndex = 3
         });
 
@@ -123,7 +123,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new PushButtonElement
         {
             Id = "btn_playlist",
-            Bounds = new SKRect(142.0f, 482.0f, 168.0f, 508.0f),
+            Bounds = new SKRect(142.0f, 588.0f, 168.0f, 614.0f),
             Shape = ButtonShape.Rectangle,
             CornerRadius = 2.0f,
             Action = DeckButtonAction.OpenPlaylist,
@@ -135,7 +135,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new PushButtonElement
         {
             Id = "btn_mute",
-            Bounds = new SKRect(142.0f, 526.0f, 168.0f, 552.0f),
+            Bounds = new SKRect(142.0f, 632.0f, 168.0f, 658.0f),
             Shape = ButtonShape.Rectangle,
             CornerRadius = 2.0f,
             Action = DeckButtonAction.ToggleMute,
@@ -147,7 +147,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new PushButtonElement
         {
             Id = "btn_noise_reduction",
-            Bounds = new SKRect(142.0f, 570.0f, 168.0f, 596.0f),
+            Bounds = new SKRect(142.0f, 676.0f, 168.0f, 702.0f),
             Shape = ButtonShape.Rectangle,
             CornerRadius = 2.0f,
             Action = DeckButtonAction.ToggleNoiseReduction,
@@ -160,7 +160,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakLeverSwitchElement
         {
             Id = "lever_speed",
-            Bounds = new SKRect(226.0f, 464.0f, 448.0f, 692.0f),
+            Bounds = new SKRect(226.0f, 570.0f, 448.0f, 798.0f),
             Role = MayakLeverRole.SpeedSelector,
             SpeedState = SpeedState,
             ZIndex = 4
@@ -170,7 +170,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new PushButtonElement
         {
             Id = "btn_record",
-            Bounds = new SKRect(946.0f, 536.0f, 978.0f, 568.0f),
+            Bounds = new SKRect(946.0f, 642.0f, 978.0f, 674.0f),
             Shape = ButtonShape.Rectangle,
             CornerRadius = 2.0f,
             Action = DeckButtonAction.OpenPlaylist,
@@ -182,7 +182,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakLeverSwitchElement
         {
             Id = "lever_transport",
-            Bounds = new SKRect(984.0f, 464.0f, 1172.0f, 686.0f),
+            Bounds = new SKRect(984.0f, 570.0f, 1172.0f, 792.0f),
             Role = MayakLeverRole.TransportControl,
             Action = DeckButtonAction.PlayPause,
             ZIndex = 4
@@ -192,7 +192,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakVuMeterElement
         {
             Id = "vu_1",
-            Bounds = new SKRect(1178.0f, 488.0f, 1266.0f, 540.0f),
+            Bounds = new SKRect(1178.0f, 594.0f, 1266.0f, 646.0f),
             Source = DeckIndicatorSource.LeftChannel,
             Style = VuMeterStyle.EdgewiseSlot,
             BezelColor = new SKColor(18, 20, 24),
@@ -205,7 +205,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakVuMeterElement
         {
             Id = "vu_2",
-            Bounds = new SKRect(1178.0f, 558.0f, 1266.0f, 610.0f),
+            Bounds = new SKRect(1178.0f, 664.0f, 1266.0f, 716.0f),
             Source = DeckIndicatorSource.RightChannel,
             Style = VuMeterStyle.EdgewiseSlot,
             BezelColor = new SKColor(18, 20, 24),
@@ -219,7 +219,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakKnobElement
         {
             Id = "knob_bass",
-            Bounds = new SKRect(126.0f, 728.0f, 234.0f, 836.0f),
+            Bounds = new SKRect(126.0f, 834.0f, 234.0f, 942.0f),
             Target = DeckControlTarget.Bass,
             DefaultValue = 0.50f,
             ScaleColor = new SKColor(228, 230, 234),
@@ -229,7 +229,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakKnobElement
         {
             Id = "knob_volume",
-            Bounds = new SKRect(260.0f, 728.0f, 368.0f, 836.0f),
+            Bounds = new SKRect(260.0f, 834.0f, 368.0f, 942.0f),
             Target = DeckControlTarget.MasterVolume,
             DefaultValue = 0.70f,
             ScaleColor = new SKColor(228, 230, 234),
@@ -239,7 +239,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakKnobElement
         {
             Id = "knob_treble",
-            Bounds = new SKRect(387.0f, 728.0f, 495.0f, 836.0f),
+            Bounds = new SKRect(387.0f, 834.0f, 495.0f, 942.0f),
             Target = DeckControlTarget.Treble,
             DefaultValue = 0.50f,
             ScaleColor = new SKColor(228, 230, 234),
@@ -249,7 +249,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakKnobElement
         {
             Id = "knob_channel_1",
-            Bounds = new SKRect(898.0f, 728.0f, 1006.0f, 836.0f),
+            Bounds = new SKRect(898.0f, 834.0f, 1006.0f, 942.0f),
             Target = DeckControlTarget.VolumeLeft,
             DefaultValue = 0.75f,
             ScaleColor = new SKColor(228, 230, 234),
@@ -259,7 +259,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakKnobElement
         {
             Id = "knob_channel_2",
-            Bounds = new SKRect(1146.0f, 728.0f, 1254.0f, 836.0f),
+            Bounds = new SKRect(1146.0f, 834.0f, 1254.0f, 942.0f),
             Target = DeckControlTarget.VolumeRight,
             DefaultValue = 0.75f,
             ScaleColor = new SKColor(228, 230, 234),
@@ -270,7 +270,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakTrackButtonElement
         {
             Id = "btn_track_14",
-            Bounds = new SKRect(664.0f, 756.0f, 694.0f, 786.0f),
+            Bounds = new SKRect(664.0f, 862.0f, 694.0f, 892.0f),
             TrackState = TrackState,
             IsTrack14 = true,
             ZIndex = 4
@@ -279,7 +279,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new MayakTrackButtonElement
         {
             Id = "btn_track_32",
-            Bounds = new SKRect(706.0f, 756.0f, 736.0f, 786.0f),
+            Bounds = new SKRect(706.0f, 862.0f, 736.0f, 892.0f),
             TrackState = TrackState,
             IsTrack14 = false,
             ZIndex = 4
@@ -289,7 +289,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new PushButtonElement
         {
             Id = "btn_minimize",
-            Bounds = new SKRect(1204.0f, 62.0f, 1228.0f, 84.0f),
+            Bounds = new SKRect(1204.0f, 54.0f, 1228.0f, 76.0f),
             Action = DeckButtonAction.MinimizeWindow,
             Symbol = "-",
             SymbolFontSize = 11.0f,
@@ -302,7 +302,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         Add(new PushButtonElement
         {
             Id = "btn_close",
-            Bounds = new SKRect(1232.0f, 62.0f, 1256.0f, 84.0f),
+            Bounds = new SKRect(1232.0f, 54.0f, 1256.0f, 76.0f),
             Action = DeckButtonAction.CloseWindow,
             Symbol = "X",
             SymbolFontSize = 10.0f,

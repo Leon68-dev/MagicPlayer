@@ -126,14 +126,14 @@ public class MayakReelElement : ReelToReelElement
 
     private void RenderTapeRibbon(SKCanvas canvas, float cx, float cy, float tapeRadius)
     {
-        float sideSign = IsTakeUpReel ? -1.0f : 1.0f;
-        float exitX = cx + sideSign * tapeRadius * 0.64f;
-        float exitY = cy + tapeRadius * 0.76f;
+        float sideSign = IsTakeUpReel ? 1.0f : -1.0f;
+        float exitX = cx + sideSign * tapeRadius * 0.74f;
+        float exitY = cy + tapeRadius * 0.67f;
 
-        using SKPaint ribbonShadow = new() { Color = new SKColor(0, 0, 0, 90), StrokeWidth = 3.6f, IsAntialias = true };
+        using SKPaint ribbonShadow = new() { Color = new SKColor(0, 0, 0, 95), StrokeWidth = 3.8f, IsAntialias = true };
         canvas.DrawLine(exitX, exitY + 1.5f, TapeGuidePoint.X, TapeGuidePoint.Y + 1.5f, ribbonShadow);
 
-        using SKPaint ribbonPaint = new() { Color = new SKColor(78, 46, 28), StrokeWidth = 2.4f, IsAntialias = true };
+        using SKPaint ribbonPaint = new() { Color = new SKColor(82, 48, 28), StrokeWidth = 2.6f, IsAntialias = true };
         canvas.DrawLine(exitX, exitY, TapeGuidePoint.X, TapeGuidePoint.Y, ribbonPaint);
     }
 

@@ -29,20 +29,18 @@ public class MayakSilkscreenElement : DeckElementBase
         RenderBottomLeftBrackets(canvas, linePaint);
         RenderTrackSwitchBracket(canvas, linePaint);
         RenderBottomRightBrackets(canvas, linePaint);
-        RenderDin5Socket(canvas, 1076.0f, 796.0f, linePaint);
+        RenderDin5Socket(canvas, 1076.0f, 902.0f, linePaint);
         RenderVuLabels(canvas);
     }
 
     private void RenderLeftButtonIcons(SKCanvas canvas, SKPaint paint)
     {
-        // 1. Top icon: tape reel / playlist symbol (circle + hub + arrow leg)
         float x = 114.0f;
-        float y1 = 496.0f;
+        float y1 = 602.0f;
         canvas.DrawCircle(x, y1, 7.0f, paint);
         canvas.DrawCircle(x, y1, 2.0f, paint);
 
-        // 2. Middle icon: speaker cone symbol (trapezoid + front wave)
-        float y2 = 540.0f;
+        float y2 = 646.0f;
         using (SKPath speaker = new())
         {
             speaker.MoveTo(x - 6.0f, y2 - 3.0f);
@@ -55,28 +53,26 @@ public class MayakSilkscreenElement : DeckElementBase
             canvas.DrawPath(speaker, paint);
         }
 
-        // 3. Bottom icon: stereo headphones / monitor symbol (arc + two earcups)
-        float y3 = 584.0f;
+        float y3 = 690.0f;
         canvas.DrawArc(new SKRect(x - 6.5f, y3 - 6.5f, x + 6.5f, y3 + 6.5f), 180.0f, 180.0f, false, paint);
         canvas.DrawRect(x - 7.5f, y3 - 1.0f, 3.5f, 6.5f, paint);
         canvas.DrawRect(x + 4.0f, y3 - 1.0f, 3.5f, 6.5f, paint);
 
-        // Bracket and 1-4 / 3-2 caption underneath the 3 buttons
-        canvas.DrawLine(110.0f, 616.0f, 110.0f, 648.0f, paint);
-        canvas.DrawLine(110.0f, 648.0f, 132.0f, 648.0f, paint);
-        canvas.DrawLine(162.0f, 648.0f, 178.0f, 648.0f, paint);
-        canvas.DrawLine(178.0f, 616.0f, 178.0f, 648.0f, paint);
+        canvas.DrawLine(110.0f, 722.0f, 110.0f, 754.0f, paint);
+        canvas.DrawLine(110.0f, 754.0f, 132.0f, 754.0f, paint);
+        canvas.DrawLine(162.0f, 754.0f, 178.0f, 754.0f, paint);
+        canvas.DrawLine(178.0f, 722.0f, 178.0f, 754.0f, paint);
 
         SKFont smallFont = DeckFonts.GetSans(10.0f, true);
-        DeckFonts.DrawText(canvas, "1-4", 147.0f, 646.0f, smallFont, InkColor, SKTextAlign.Center);
-        canvas.DrawLine(134.0f, 651.0f, 160.0f, 651.0f, paint);
-        DeckFonts.DrawText(canvas, "3-2", 147.0f, 663.0f, smallFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "1-4", 147.0f, 752.0f, smallFont, InkColor, SKTextAlign.Center);
+        canvas.DrawLine(134.0f, 757.0f, 160.0f, 757.0f, paint);
+        DeckFonts.DrawText(canvas, "3-2", 147.0f, 769.0f, smallFont, InkColor, SKTextAlign.Center);
     }
 
     private void RenderRecordIcon(SKCanvas canvas, SKPaint paint)
     {
         float x = 928.0f;
-        float y = 552.0f;
+        float y = 658.0f;
         canvas.DrawRect(x - 8.0f, y - 6.0f, 16.0f, 10.0f, paint);
 
         using SKPath tri = new();
@@ -90,8 +86,8 @@ public class MayakSilkscreenElement : DeckElementBase
     private void RenderBottomLeftBrackets(SKCanvas canvas, SKPaint paint)
     {
         SKFont labelFont = DeckFonts.GetSans(10.5f, true);
-        float lineY = 858.0f;
-        float topTickY = 816.0f;
+        float lineY = 964.0f;
+        float topTickY = 922.0f;
 
         canvas.DrawLine(108.0f, topTickY, 108.0f, lineY, paint);
         canvas.DrawLine(108.0f, lineY, 134.0f, lineY, paint);
@@ -100,17 +96,17 @@ public class MayakSilkscreenElement : DeckElementBase
         canvas.DrawLine(484.0f, lineY, 510.0f, lineY, paint);
         canvas.DrawLine(510.0f, topTickY, 510.0f, lineY, paint);
 
-        DeckFonts.DrawText(canvas, "СЕТЬ", 180.0f, 854.0f, labelFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ТЕМБР Н.Ч.", 180.0f, 868.0f, labelFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ГРОМКОСТЬ", 314.0f, 862.0f, labelFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ТЕМБР В.Ч.", 441.0f, 862.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "СЕТЬ", 180.0f, 960.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ТЕМБР Н.Ч.", 180.0f, 974.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ГРОМКОСТЬ", 314.0f, 968.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ТЕМБР В.Ч.", 441.0f, 968.0f, labelFont, InkColor, SKTextAlign.Center);
     }
 
     private void RenderTrackSwitchBracket(SKCanvas canvas, SKPaint paint)
     {
         SKFont labelFont = DeckFonts.GetSans(10.5f, true);
-        float topY = 772.0f;
-        float botY = 858.0f;
+        float topY = 878.0f;
+        float botY = 964.0f;
 
         canvas.DrawLine(568.0f, topY, 620.0f, topY, paint);
         canvas.DrawLine(780.0f, topY, 832.0f, topY, paint);
@@ -119,16 +115,16 @@ public class MayakSilkscreenElement : DeckElementBase
         canvas.DrawLine(568.0f, botY, 608.0f, botY, paint);
         canvas.DrawLine(792.0f, botY, 832.0f, botY, paint);
 
-        DeckFonts.DrawText(canvas, "1-4", 636.0f, 776.0f, labelFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "3-2", 764.0f, 776.0f, labelFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ПЕРЕКЛЮЧЕНИЕ ДОРОЖЕК", 700.0f, 862.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "1-4", 636.0f, 882.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "3-2", 764.0f, 882.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ПЕРЕКЛЮЧЕНИЕ ДОРОЖЕК", 700.0f, 968.0f, labelFont, InkColor, SKTextAlign.Center);
     }
 
     private void RenderBottomRightBrackets(SKCanvas canvas, SKPaint paint)
     {
         SKFont labelFont = DeckFonts.GetSans(10.5f, true);
-        float lineY = 858.0f;
-        float topTickY = 816.0f;
+        float lineY = 964.0f;
+        float topTickY = 922.0f;
 
         canvas.DrawLine(890.0f, topTickY, 890.0f, lineY, paint);
         canvas.DrawLine(890.0f, lineY, 916.0f, lineY, paint);
@@ -137,14 +133,13 @@ public class MayakSilkscreenElement : DeckElementBase
         canvas.DrawLine(1236.0f, lineY, 1264.0f, lineY, paint);
         canvas.DrawLine(1264.0f, topTickY, 1264.0f, lineY, paint);
 
-        DeckFonts.DrawText(canvas, "КАНАЛ 1", 952.0f, 862.0f, labelFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "УРОВЕНЬ ЗАПИСИ", 1077.0f, 862.0f, labelFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "КАНАЛ 2", 1200.0f, 862.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "КАНАЛ 1", 952.0f, 968.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "УРОВЕНЬ ЗАПИСИ", 1077.0f, 968.0f, labelFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "КАНАЛ 2", 1200.0f, 968.0f, labelFont, InkColor, SKTextAlign.Center);
     }
 
     private void RenderDin5Socket(SKCanvas canvas, float cx, float cy, SKPaint paint)
     {
-        // Small vector square jack symbol above DIN-5 socket
         canvas.DrawRect(cx - 7.0f, cy - 38.0f, 14.0f, 11.0f, paint);
         canvas.DrawCircle(cx, cy - 32.5f, 2.0f, paint);
 
@@ -174,8 +169,8 @@ public class MayakSilkscreenElement : DeckElementBase
         SKFont numFont = DeckFonts.GetSans(11.0f, true);
         SKFont capFont = DeckFonts.GetSans(10.5f, true);
 
-        DeckFonts.DrawText(canvas, "1", 1278.0f, 520.0f, numFont, InkColor, SKTextAlign.Left);
-        DeckFonts.DrawText(canvas, "2", 1278.0f, 590.0f, numFont, InkColor, SKTextAlign.Left);
-        DeckFonts.DrawText(canvas, "КАНАЛЫ", 1216.0f, 650.0f, capFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "1", 1278.0f, 626.0f, numFont, InkColor, SKTextAlign.Left);
+        DeckFonts.DrawText(canvas, "2", 1278.0f, 696.0f, numFont, InkColor, SKTextAlign.Left);
+        DeckFonts.DrawText(canvas, "КАНАЛЫ", 1216.0f, 756.0f, capFont, InkColor, SKTextAlign.Center);
     }
 }

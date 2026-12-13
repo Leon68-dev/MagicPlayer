@@ -20,20 +20,20 @@ public class MayakHeadBlockElement : DeckElementBase
     /// </summary>
     protected override void RenderCore(SKCanvas canvas, DeckRenderState state)
     {
-        SKRect dropRect = new(Bounds.Left + 3.0f, Bounds.Top + 6.0f, Bounds.Right + 3.0f, Bounds.Bottom + 8.0f);
+        SKRect dropRect = new(Bounds.Left + 3.0f, Bounds.Top + 6.0f, Bounds.Right + 3.0f, Bounds.Bottom + 7.0f);
         using (SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, 125), MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 5.0f), IsAntialias = true })
         {
             canvas.DrawRoundRect(dropRect, 4.0f, 4.0f, shadowPaint);
         }
 
-        float splitTopY = Bounds.Top + Bounds.Height * 0.25f;
-        float slitHeight = 18.0f;
+        float splitTopY = Bounds.Top + Bounds.Height * 0.34f;
+        float slitHeight = 14.0f;
         float splitBottomY = splitTopY + slitHeight;
 
         SKRect topPlate = new(Bounds.Left + 6.0f, Bounds.Top, Bounds.Right - 6.0f, splitTopY);
         SKRect slitRect = new(Bounds.Left + 4.0f, splitTopY, Bounds.Right - 4.0f, splitBottomY);
-        SKRect lowerCover = new(Bounds.Left, splitBottomY, Bounds.Right, Bounds.Bottom - 10.0f);
-        SKRect bottomBevel = new(Bounds.Left + 2.0f, Bounds.Bottom - 12.0f, Bounds.Right - 2.0f, Bounds.Bottom);
+        SKRect lowerCover = new(Bounds.Left, splitBottomY, Bounds.Right, Bounds.Bottom - 6.0f);
+        SKRect bottomBevel = new(Bounds.Left + 2.0f, Bounds.Bottom - 7.0f, Bounds.Right - 2.0f, Bounds.Bottom);
 
         RenderBottomLip(canvas, bottomBevel);
         RenderTopNameplate(canvas, topPlate);
@@ -118,9 +118,9 @@ public class MayakHeadBlockElement : DeckElementBase
 
     private void RenderPilotLamp(SKCanvas canvas, SKRect coverRect, bool isPowered)
     {
-        float size = 34.0f;
+        float size = 30.0f;
         float lx = coverRect.Left + 46.0f;
-        float ly = coverRect.Top + coverRect.Height * 0.34f;
+        float ly = coverRect.MidY - size * 0.5f;
         SKRect bezelRect = new(lx, ly, lx + size, ly + size);
         SKRect jewelRect = new(lx + 4.0f, ly + 4.0f, lx + size - 4.0f, ly + size - 4.0f);
 

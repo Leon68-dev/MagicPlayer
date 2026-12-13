@@ -112,24 +112,35 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
             return;
         }
 
-        float dx = point.X - Bounds.MidX;
-        if (dx < -Bounds.Width * 0.18f)
+        SKPoint center = new(Bounds.MidX, Bounds.Top + Bounds.Height * 0.44f);
+        float dialRadius = MathF.Min(Bounds.Width, Bounds.Height) * 0.30f;
+        float dx = point.X - center.X;
+        float dy = point.Y - center.Y;
+
+        if (dy < -dialRadius * 0.40f && MathF.Abs(dx) <= dialRadius * 1.15f)
+        {
+            SpeedState.TapeSpeed = 9;
+            return;
+        }
+
+        if (dx < -dialRadius * 0.45f)
         {
             SpeedState.TapeSpeed = 4;
+            return;
         }
-        else if (dx > Bounds.Width * 0.18f)
+
+        if (dx > dialRadius * 0.45f)
         {
             SpeedState.TapeSpeed = 19;
+            return;
         }
-        else
+
+        SpeedState.TapeSpeed = SpeedState.TapeSpeed switch
         {
-            SpeedState.TapeSpeed = SpeedState.TapeSpeed switch
-            {
-                4 => 9,
-                9 => 19,
-                _ => 4
-            };
-        }
+            4 => 9,
+            9 => 19,
+            _ => 4
+        };
     }
 
     private DeckButtonAction ResolveZoneAction(SKPoint point)
@@ -139,26 +150,38 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
             return DeckButtonAction.None;
         }
 
+        SKRect box = new(Bounds.Left + 8.0f, Bounds.Top + 10.0f, Bounds.Right - 8.0f, Bounds.Bottom - 28.0f);
         SKPoint center = new(Bounds.MidX, Bounds.Top + Bounds.Height * 0.44f);
+        float dialRadius = MathF.Min(Bounds.Width, Bounds.Height) * 0.30f;
         float dx = point.X - center.X;
         float dy = point.Y - center.Y;
 
-        if (dy > 16.0f && dx > 12.0f)
+        // Bottom play icon leg (◎ —► ◇) below the bottom bracket line
+        if (point.Y > box.Bottom + 7.0f)
         {
             return DeckButtonAction.Play;
         }
 
-        if (dx < -34.0f)
+        // Left icon ◄◄ around bottom-left corner or left side of dial
+        if (dx < -dialRadius * 0.50f)
         {
             return DeckButtonAction.Rewind;
         }
 
-        if (dx > 34.0f && dy <= 16.0f)
+        // Right icon ►► around bottom-right corner or right side of dial
+        if (dx > dialRadius * 0.50f)
         {
             return DeckButtonAction.FastForward;
         }
 
-        if (dy < -30.0f)
+        // Bottom center ◎ icon
+        if (dy > dialRadius * 0.65f)
+        {
+            return DeckButtonAction.Play;
+        }
+
+        // Upper zone of dial/frame returns lever to center Stop
+        if (dy < -dialRadius * 0.35f)
         {
             return DeckButtonAction.Stop;
         }
@@ -173,15 +196,15 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
             int speed = SpeedState?.TapeSpeed ?? 9;
             return speed switch
             {
-                4 => -54.0f,
-                19 => 54.0f,
+                4 => -90.0f,
+                19 => 90.0f,
                 _ => 0.0f
             };
         }
 
         return state.Status switch
         {
-            PlaybackStatus.Playing => 136.0f,
+            PlaybackStatus.Playing => 138.0f,
             PlaybackStatus.Paused => 104.0f,
             _ => 0.0f
         };
@@ -224,15 +247,20 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
         SKRect box = new(Bounds.Left + 8.0f, Bounds.Top + 10.0f, Bounds.Right - 8.0f, Bounds.Bottom - 28.0f);
         using SKPaint linePaint = new() { Color = InkColor, Style = SKPaintStyle.Stroke, StrokeWidth = 1.4f, IsAntialias = true };
 
+        float leftIconX = box.Left + 22.0f;
+        float rightIconX = box.Right - 22.0f;
+
         canvas.DrawLine(box.Left, box.Top, box.Right, box.Top, linePaint);
         canvas.DrawLine(box.Left, box.Top, box.Left, box.Bottom, linePaint);
         canvas.DrawLine(box.Right, box.Top, box.Right, box.Bottom, linePaint);
-        canvas.DrawLine(box.Left, box.Bottom, box.Left + 26.0f, box.Bottom, linePaint);
-        canvas.DrawLine(box.Right - 26.0f, box.Bottom, box.Right, box.Bottom, linePaint);
 
-        float iconY = box.Bottom + 14.0f;
-        DrawDoubleArrowsVector(canvas, box.Left + 18.0f, iconY, 13.0f, pointingRight: false, InkColor);
-        DrawDoubleArrowsVector(canvas, box.Right - 18.0f, iconY, 13.0f, pointingRight: true, InkColor);
+        canvas.DrawLine(box.Left, box.Bottom, leftIconX - 13.0f, box.Bottom, linePaint);
+        canvas.DrawLine(leftIconX + 13.0f, box.Bottom, box.MidX - 12.0f, box.Bottom, linePaint);
+        canvas.DrawLine(box.MidX + 12.0f, box.Bottom, rightIconX - 13.0f, box.Bottom, linePaint);
+        canvas.DrawLine(rightIconX + 13.0f, box.Bottom, box.Right, box.Bottom, linePaint);
+
+        DrawDoubleArrowsVector(canvas, leftIconX, box.Bottom, 13.0f, pointingRight: false, InkColor);
+        DrawDoubleArrowsVector(canvas, rightIconX, box.Bottom, 13.0f, pointingRight: true, InkColor);
         DrawTransportPlaySymbolVector(canvas, box.MidX, box.Bottom, InkColor);
     }
 
@@ -260,8 +288,8 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
         canvas.RotateDegrees(angleDeg);
 
         float barW = radius * 0.34f;
-        float topLen = radius * 1.06f;
-        float botLen = radius * 0.86f;
+        float topLen = radius * 1.12f;
+        float botLen = radius * 0.72f;
 
         SKRect shadowBar = new(-barW * 0.5f + 3.0f, -topLen + 4.0f, barW * 0.5f + 3.0f, botLen + 4.0f);
         using (SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, 120), IsAntialias = true })
@@ -282,9 +310,9 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
             canvas.DrawRoundRect(silverCap, 2.0f, 2.0f, silverPaint);
         }
 
-        using (SKPaint pointerTick = new() { Color = new SKColor(26, 28, 32), StrokeWidth = 2.0f, IsAntialias = true })
+        using (SKPaint pointerTick = new() { Color = new SKColor(22, 24, 28), StrokeWidth = 2.6f, IsAntialias = true })
         {
-            canvas.DrawLine(0.0f, -topLen + 3.0f, 0.0f, -topLen + 14.0f, pointerTick);
+            canvas.DrawLine(0.0f, -topLen + 2.0f, 0.0f, -topLen + 16.0f, pointerTick);
         }
 
         canvas.Restore();
@@ -329,20 +357,19 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
     {
         using SKPaint paint = new() { Color = color, Style = SKPaintStyle.Stroke, StrokeWidth = 1.3f, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round, IsAntialias = true };
 
-        float reelY = bottomY + 3.0f;
-        canvas.DrawCircle(midX, reelY, 6.5f, paint);
-        canvas.DrawCircle(midX, reelY, 2.0f, paint);
+        canvas.DrawCircle(midX, bottomY, 6.2f, paint);
+        canvas.DrawCircle(midX, bottomY, 1.9f, paint);
 
-        float legY = reelY + 11.0f;
-        float arrowEndX = midX + 36.0f;
-        canvas.DrawLine(midX, reelY + 6.5f, midX, legY, paint);
+        float legY = bottomY + 14.0f;
+        float arrowEndX = midX + 32.0f;
+        canvas.DrawLine(midX, bottomY + 6.2f, midX, legY, paint);
         canvas.DrawLine(midX, legY, arrowEndX, legY, paint);
 
-        canvas.DrawLine(arrowEndX - 5.0f, legY - 3.5f, arrowEndX, legY, paint);
-        canvas.DrawLine(arrowEndX - 5.0f, legY + 3.5f, arrowEndX, legY, paint);
+        canvas.DrawLine(arrowEndX - 4.5f, legY - 3.2f, arrowEndX, legY, paint);
+        canvas.DrawLine(arrowEndX - 4.5f, legY + 3.2f, arrowEndX, legY, paint);
 
         float dCx = arrowEndX + 12.0f;
-        float dR = 6.5f;
+        float dR = 6.0f;
         using SKPath diamond = new();
         diamond.MoveTo(dCx, legY - dR);
         diamond.LineTo(dCx + dR, legY);
