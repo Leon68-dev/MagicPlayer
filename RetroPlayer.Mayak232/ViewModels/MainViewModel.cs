@@ -292,6 +292,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             case DeckButtonAction.ToggleNoiseReduction:
                 _audioService.IsNoiseReductionEnabled = !_audioService.IsNoiseReductionEnabled;
                 break;
+            case DeckButtonAction.ToggleMute:
+                _audioService.IsMuted = !_audioService.IsMuted;
+                break;
             case DeckButtonAction.TogglePower:
                 _mayak232Deck.AuxState.IsPowerOn = !_mayak232Deck.AuxState.IsPowerOn;
                 if (!_mayak232Deck.AuxState.IsPowerOn)
@@ -307,7 +310,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 break;
         }
     }
-
+    
     /// <summary>
     /// Handles continuous knob adjustments from the interactive deck canvas.
     /// </summary>

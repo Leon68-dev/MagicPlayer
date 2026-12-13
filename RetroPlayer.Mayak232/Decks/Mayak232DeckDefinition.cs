@@ -134,6 +134,7 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
         {
             Id = "btn_monitor",
             Bounds = new SKRect(startX, btnY, startX + btnSize, btnY + btnSize),
+            Action = DeckButtonAction.ToggleMute,
             TopIcon = Mayak232ButtonIcon.SpeakerMonitor,
             TopIconSize = 11.0f,
             TopIconOffset = 10.0f,
@@ -322,7 +323,7 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
         {
             Id = "btn_power",
             Bounds = new SKRect(1258.0f, 70.0f, 1282.0f, 94.0f),
-            IsPowerSwitch = true,
+            Action = DeckButtonAction.TogglePower,
             AuxState = AuxState,
             ZIndex = 3
         });
@@ -353,7 +354,7 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
             Bounds = new SKRect(1260.0f, 138.0f, 1278.0f, 156.0f),
             IsMemorySwitch = true,
             AuxState = AuxState,
-            TopIcon = Mayak232ButtonIcon.InputSource,
+            TopIcon = Mayak232ButtonIcon.MemoryMark,
             TopIconSize = 8.0f,
             TopIconOffset = 9.0f,
             ZIndex = 3
@@ -369,7 +370,7 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
             ZIndex = 3
         });
 
-        // 3. Six transport keys arranged in 2 vertical columns of 3 with pure vector icons above each button
+        // 3. Six transport keys arranged in 2 vertical columns of 3 with authentic Soviet GOST vector icons
         float btnSize = 24.0f;
         float col1X = 1184.0f;
         float col2X = 1258.0f;
@@ -377,13 +378,13 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
         float row2Y = 276.0f;
         float row3Y = 336.0f;
 
-        // Column 1: Pause (Record ring icon), Rewind, Stop
+        // Column 1: Stop (◎ with ▽), Rewind (◄◄), Record (▽/— decorative)
         Add(new Mayak232ButtonElement
         {
-            Id = "btn_pause",
+            Id = "btn_stop",
             Bounds = new SKRect(col1X, row1Y, col1X + btnSize, row1Y + btnSize),
-            Action = DeckButtonAction.Pause,
-            TopIcon = Mayak232ButtonIcon.RecordCircle,
+            Action = DeckButtonAction.Stop,
+            TopIcon = Mayak232ButtonIcon.CircleDownTriangle,
             TopIconSize = 11.5f,
             TopIconOffset = 10.0f,
             ZIndex = 3
@@ -394,7 +395,7 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
             Id = "btn_rewind",
             Bounds = new SKRect(col1X, row2Y, col1X + btnSize, row2Y + btnSize),
             Action = DeckButtonAction.Rewind,
-            TopIcon = Mayak232ButtonIcon.RewindArrows,
+            TopIcon = Mayak232ButtonIcon.DoubleLeftArrows,
             TopIconSize = 11.5f,
             TopIconOffset = 10.0f,
             ZIndex = 3
@@ -402,22 +403,22 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
 
         Add(new Mayak232ButtonElement
         {
-            Id = "btn_stop",
+            Id = "btn_record",
             Bounds = new SKRect(col1X, row3Y, col1X + btnSize, row3Y + btnSize),
-            Action = DeckButtonAction.Stop,
-            TopIcon = Mayak232ButtonIcon.DownTriangleBar,
+            Action = DeckButtonAction.None,
+            TopIcon = Mayak232ButtonIcon.DownTriangleOverBar,
             TopIconSize = 11.5f,
             TopIconOffset = 10.0f,
             ZIndex = 3
         });
 
-        // Column 2: Eject/Playlist, FastForward, Play
+        // Column 2: Play (⏏), FastForward (►►), Pause (○ with arcs)
         Add(new Mayak232ButtonElement
         {
-            Id = "btn_eject",
+            Id = "btn_play",
             Bounds = new SKRect(col2X, row1Y, col2X + btnSize, row1Y + btnSize),
-            Action = DeckButtonAction.OpenPlaylist,
-            TopIcon = Mayak232ButtonIcon.EjectTriangle,
+            Action = DeckButtonAction.Play,
+            TopIcon = Mayak232ButtonIcon.UpTriangleOverBar,
             TopIconSize = 11.5f,
             TopIconOffset = 10.0f,
             ZIndex = 3
@@ -428,7 +429,7 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
             Id = "btn_fast_forward",
             Bounds = new SKRect(col2X, row2Y, col2X + btnSize, row2Y + btnSize),
             Action = DeckButtonAction.FastForward,
-            TopIcon = Mayak232ButtonIcon.FastForwardArrows,
+            TopIcon = Mayak232ButtonIcon.DoubleRightArrows,
             TopIconSize = 11.5f,
             TopIconOffset = 10.0f,
             ZIndex = 3
@@ -436,10 +437,10 @@ public sealed class Mayak232DeckDefinition : DeckDefinition
 
         Add(new Mayak232ButtonElement
         {
-            Id = "btn_play",
+            Id = "btn_pause",
             Bounds = new SKRect(col2X, row3Y, col2X + btnSize, row3Y + btnSize),
-            Action = DeckButtonAction.Play,
-            TopIcon = Mayak232ButtonIcon.PlayCircle,
+            Action = DeckButtonAction.Pause,
+            TopIcon = Mayak232ButtonIcon.CircleTapeHead,
             TopIconSize = 11.5f,
             TopIconOffset = 10.0f,
             ZIndex = 3

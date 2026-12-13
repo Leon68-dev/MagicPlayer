@@ -6,21 +6,20 @@ using SkiaSharp;
 namespace RetroPlayer.Mayak232.Widgets;
 
 /// <summary>
-/// Pure vector silkscreen icon variants drawn above Mayak-232 push buttons.
+/// Pure vector silkscreen icon variants drawn above Mayak-232 push buttons without relying on fonts.
 /// </summary>
 public enum Mayak232ButtonIcon
 {
     None,
     SpeakerMonitor,
     InputSource,
-    RecordCircle,
-    EjectTriangle,
-    RewindArrows,
-    FastForwardArrows,
-    DownTriangleBar,
-    PlayCircle,
-    PauseBars,
-    StopSquare
+    MemoryMark,
+    CircleDownTriangle,
+    UpTriangleOverBar,
+    DoubleLeftArrows,
+    DoubleRightArrows,
+    DownTriangleOverBar,
+    CircleTapeHead
 }
 
 /// <summary>
@@ -54,7 +53,7 @@ public class Mayak232ButtonElement : DeckButtonBase
     }
 
     /// <summary>
-    /// Handles pointer release, toggling tape type, memory, power state, or executing the bound transport action.
+    /// Handles pointer release, toggling tape type or memory latches, or delegating standard deck actions to DeckButtonBase.
     /// </summary>
     public override bool OnPointerUp(SKPoint point, bool isRightButton)
     {
@@ -63,38 +62,37 @@ public class Mayak232ButtonElement : DeckButtonBase
             return false;
         }
 
-        IsPressed = false;
-        if (!HitTest(point))
-        {
-            return true;
-        }
-
         if (BoundTapeType.HasValue && AuxState is not null)
         {
-            AuxState.SelectedTapeType = BoundTapeType.Value;
+            IsPressed = false;
+            if (HitTest(point))
+            {
+                AuxState.SelectedTapeType = BoundTapeType.Value;
+            }
             return true;
         }
 
         if (IsMemorySwitch && AuxState is not null)
         {
-            AuxState.ToggleMemory();
+            IsPressed = false;
+            if (HitTest(point))
+            {
+                AuxState.ToggleMemory();
+            }
             return true;
         }
 
         if (IsExternalInputSwitch && AuxState is not null)
         {
-            AuxState.IsExternalInputSelected = !AuxState.IsExternalInputSelected;
+            IsPressed = false;
+            if (HitTest(point))
+            {
+                AuxState.IsExternalInputSelected = !AuxState.IsExternalInputSelected;
+            }
             return true;
         }
 
-        if (IsPowerSwitch && AuxState is not null)
-        {
-            AuxState.IsPowerOn = !AuxState.IsPowerOn;
-            return true;
-        }
-
-        base.OnPointerUp(point, isRightButton);
-        return true;
+        return base.OnPointerUp(point, isRightButton);
     }
 
     /// <summary>
@@ -212,7 +210,6 @@ public class Mayak232ButtonElement : DeckButtonBase
     {
         SKColor color = latched ? new SKColor(255, 255, 255) : TopIconColor;
         using SKPaint strokePaint = new() { Color = color, Style = SKPaintStyle.Stroke, StrokeWidth = 1.15f, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round, IsAntialias = true };
-        using SKPaint fillPaint = new() { Color = color, Style = SKPaintStyle.Fill, IsAntialias = true };
 
         float s = TopIconSize;
 
@@ -239,62 +236,68 @@ public class Mayak232ButtonElement : DeckButtonBase
                 canvas.DrawCircle(cx + s * 0.22f, cy, s * 0.18f, strokePaint);
                 break;
 
-            case Mayak232ButtonIcon.RecordCircle:
-                canvas.DrawCircle(cx, cy, s * 0.42f, strokePaint);
-                canvas.DrawCircle(cx, cy, s * 0.16f, fillPaint);
+            case Mayak232ButtonIcon.MemoryMark:
+                canvas.DrawLine(cx - s * 0.42f, cy - s * 0.32f, cx - s * 0.42f, cy + s * 0.32f, strokePaint);
+                canvas.DrawCircle(cx, cy, s * 0.24f, strokePaint);
+                canvas.DrawLine(cx + s * 0.42f, cy - s * 0.32f, cx + s * 0.42f, cy + s * 0.32f, strokePaint);
                 break;
 
-            case Mayak232ButtonIcon.EjectTriangle:
-                using (SKPath eject = new())
+            case Mayak232ButtonIcon.CircleDownTriangle:
+                float rStop = s * 0.44f;
+                canvas.DrawCircle(cx, cy, rStop, strokePaint);
+                using (SKPath stopTri = new())
                 {
-                    eject.MoveTo(cx, cy - s * 0.38f);
-                    eject.LineTo(cx + s * 0.34f, cy + s * 0.12f);
-                    eject.LineTo(cx - s * 0.34f, cy + s * 0.12f);
-                    eject.Close();
-                    canvas.DrawPath(eject, strokePaint);
-                    canvas.DrawLine(cx - s * 0.36f, cy + s * 0.34f, cx + s * 0.36f, cy + s * 0.34f, strokePaint);
+                    stopTri.MoveTo(cx - rStop * 0.85f, cy - rStop * 0.46f);
+                    stopTri.LineTo(cx + rStop * 0.85f, cy - rStop * 0.46f);
+                    stopTri.LineTo(cx, cy + rStop * 0.96f);
+                    stopTri.Close();
+                    canvas.DrawPath(stopTri, strokePaint);
                 }
                 break;
 
-            case Mayak232ButtonIcon.RewindArrows:
+            case Mayak232ButtonIcon.UpTriangleOverBar:
+                using (SKPath playUp = new())
+                {
+                    playUp.MoveTo(cx, cy - s * 0.38f);
+                    playUp.LineTo(cx + s * 0.34f, cy + s * 0.14f);
+                    playUp.LineTo(cx - s * 0.34f, cy + s * 0.14f);
+                    playUp.Close();
+                    canvas.DrawPath(playUp, strokePaint);
+                    canvas.DrawLine(cx - s * 0.42f, cy + s * 0.36f, cx + s * 0.42f, cy + s * 0.36f, strokePaint);
+                }
+                break;
+
+            case Mayak232ButtonIcon.DoubleLeftArrows:
                 DrawDoubleArrows(canvas, cx, cy, s, right: false, strokePaint);
                 break;
 
-            case Mayak232ButtonIcon.FastForwardArrows:
+            case Mayak232ButtonIcon.DoubleRightArrows:
                 DrawDoubleArrows(canvas, cx, cy, s, right: true, strokePaint);
                 break;
 
-            case Mayak232ButtonIcon.DownTriangleBar:
-                using (SKPath down = new())
+            case Mayak232ButtonIcon.DownTriangleOverBar:
+                using (SKPath recDown = new())
                 {
-                    down.MoveTo(cx - s * 0.34f, cy - s * 0.34f);
-                    down.LineTo(cx + s * 0.34f, cy - s * 0.34f);
-                    down.LineTo(cx, cy + s * 0.16f);
-                    down.Close();
-                    canvas.DrawPath(down, strokePaint);
-                    canvas.DrawLine(cx - s * 0.36f, cy + s * 0.34f, cx + s * 0.36f, cy + s * 0.34f, strokePaint);
+                    recDown.MoveTo(cx - s * 0.34f, cy - s * 0.38f);
+                    recDown.LineTo(cx + s * 0.34f, cy - s * 0.38f);
+                    recDown.LineTo(cx, cy + s * 0.14f);
+                    recDown.Close();
+                    canvas.DrawPath(recDown, strokePaint);
+                    canvas.DrawLine(cx - s * 0.42f, cy + s * 0.36f, cx + s * 0.42f, cy + s * 0.36f, strokePaint);
                 }
                 break;
 
-            case Mayak232ButtonIcon.PlayCircle:
-                canvas.DrawCircle(cx, cy, s * 0.42f, strokePaint);
-                using (SKPath playTri = new())
+            case Mayak232ButtonIcon.CircleTapeHead:
+                float rPause = s * 0.44f;
+                canvas.DrawCircle(cx, cy, rPause, strokePaint);
+                using (SKPath arcs = new())
                 {
-                    playTri.MoveTo(cx - s * 0.16f, cy - s * 0.22f);
-                    playTri.LineTo(cx + s * 0.24f, cy);
-                    playTri.LineTo(cx - s * 0.16f, cy + s * 0.22f);
-                    playTri.Close();
-                    canvas.DrawPath(playTri, strokePaint);
+                    arcs.MoveTo(cx - rPause * 0.36f, cy - rPause * 0.90f);
+                    arcs.QuadTo(cx, cy - rPause * 0.32f, cx + rPause * 0.36f, cy - rPause * 0.90f);
+                    arcs.MoveTo(cx - rPause * 0.74f, cy + rPause * 0.62f);
+                    arcs.QuadTo(cx, cy - rPause * 0.25f, cx + rPause * 0.74f, cy + rPause * 0.62f);
+                    canvas.DrawPath(arcs, strokePaint);
                 }
-                break;
-
-            case Mayak232ButtonIcon.PauseBars:
-                canvas.DrawLine(cx - s * 0.16f, cy - s * 0.32f, cx - s * 0.16f, cy + s * 0.32f, strokePaint);
-                canvas.DrawLine(cx + s * 0.16f, cy - s * 0.32f, cx + s * 0.16f, cy + s * 0.32f, strokePaint);
-                break;
-
-            case Mayak232ButtonIcon.StopSquare:
-                canvas.DrawRect(cx - s * 0.28f, cy - s * 0.28f, s * 0.56f, s * 0.56f, strokePaint);
                 break;
         }
     }
