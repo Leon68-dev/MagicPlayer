@@ -302,6 +302,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 break;
             case DeckButtonAction.SetStereo:
                 _audioService.IsMono = false;
+                if (_activeDeck is Mayak205DeckDefinition stereoDeck)
+                    stereoDeck.TrackState.EngageStereo();
                 break;
             case DeckButtonAction.SetMono:
                 _audioService.IsMono = true;

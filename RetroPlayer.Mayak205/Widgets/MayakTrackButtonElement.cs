@@ -1,6 +1,5 @@
 ﻿using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Abstractions;
-using RetroPlayer.Elements.Rendering.Widgets;
 using SkiaSharp;
 
 namespace RetroPlayer.Mayak205.Widgets;
@@ -25,27 +24,42 @@ public sealed class MayakTrackSwitchState
     }
 
     /// <summary>
-    /// Toggles the specified track button while ensuring at least one track button remains engaged.
+    /// Engages both 1-4 and 3-2 buttons when the left Stereo switch is activated.
     /// </summary>
-    public void ToggleTrack(bool isTrack14)
+    public void EngageStereo()
     {
-        if (isTrack14)
+        IsTrack14Pressed = true;
+        IsTrack32Pressed = true;
+    }
+
+    /// <summary>
+    /// Handles clicking 1-4 or 3-2: drops out of Stereo on click, ignores clicking the active Mono button, or switches Mono tracks.
+    /// </summary>
+    public bool PressTrackButton(bool isTrack14)
+    {
+        if (IsStereo)
         {
-            if (IsTrack14Pressed && !IsTrack32Pressed)
+            if (isTrack14)
             {
-                return;
+                IsTrack14Pressed = false;
+            }
+            else
+            {
+                IsTrack32Pressed = false;
             }
 
-            IsTrack14Pressed = !IsTrack14Pressed;
-            return;
+            return true;
         }
 
-        if (IsTrack32Pressed && !IsTrack14Pressed)
+        bool isClickedAlreadyPressed = isTrack14 ? IsTrack14Pressed : IsTrack32Pressed;
+        if (isClickedAlreadyPressed)
         {
-            return;
+            return false;
         }
 
-        IsTrack32Pressed = !IsTrack32Pressed;
+        IsTrack14Pressed = isTrack14;
+        IsTrack32Pressed = !isTrack14;
+        return true;
     }
 }
 
@@ -80,7 +94,7 @@ public class MayakTrackButtonElement : DeckElementBase, IActionDeckElement
     }
 
     /// <summary>
-    /// Toggles the shared track latch state and emits SetStereo or SetMono when released over the button.
+    /// Updates the shared track latch state and emits SetStereo or SetMono when released over the button.
     /// </summary>
     public override bool OnPointerUp(SKPoint point, bool isRightButton)
     {
@@ -90,9 +104,8 @@ public class MayakTrackButtonElement : DeckElementBase, IActionDeckElement
         }
 
         IsPressed = false;
-        if (HitTest(point) && TrackState is not null)
+        if (HitTest(point) && TrackState is not null && TrackState.PressTrackButton(IsTrack14))
         {
-            TrackState.ToggleTrack(IsTrack14);
             ActionTriggered?.Invoke(Action, isRightButton);
         }
 

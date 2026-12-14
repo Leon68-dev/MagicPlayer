@@ -15,7 +15,6 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
     public MayakTrackSwitchState TrackState { get; } = new();
     public MayakTransportState TransportState { get; } = new();
 
-
     public Mayak205DeckDefinition()
     {
         Id = "mayak-205";
@@ -120,7 +119,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             ZIndex = 3
         });
 
-        // 6. Left 3 small square buttons (Pause, Speaker Mute, Noise Reduction)
+        // 6. Left 3 small square buttons (Pause, Speaker Mute, Stereo 1-4/3-2 engage)
         Add(new PushButtonElement
         {
             Id = "btn_pause",
@@ -147,11 +146,11 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
 
         Add(new PushButtonElement
         {
-            Id = "btn_noise_reduction",
+            Id = "btn_stereo",
             Bounds = new SKRect(142.0f, 676.0f, 168.0f, 702.0f),
             Shape = ButtonShape.Rectangle,
             CornerRadius = 2.0f,
-            Action = DeckButtonAction.ToggleNoiseReduction,
+            Action = DeckButtonAction.SetStereo,
             Symbol = string.Empty,
             BodyColor = new SKColor(30, 32, 36),
             ZIndex = 4
@@ -268,7 +267,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             ZIndex = 4
         });
 
-        // 11. Track selector buttons (1-4 and 3-2: both pressed = Stereo, single pressed = Mono)
+        // 11. Track selector buttons (1-4 and 3-2: Stereo drop-out / Mono switch)
         Add(new MayakTrackButtonElement
         {
             Id = "btn_track_14",
@@ -314,5 +313,4 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             ZIndex = 5
         });
     }
-
 }
