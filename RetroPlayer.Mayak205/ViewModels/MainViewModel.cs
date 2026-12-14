@@ -6,6 +6,7 @@ using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Abstractions;
 using RetroPlayer.Mayak205.Decks;
 using RetroPlayer.Mayak205.Services;
+using RetroPlayer.Mayak205.Widgets;
 
 namespace RetroPlayer.Mayak205.ViewModels;
 
@@ -28,6 +29,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private int _counterOffset;
     private bool _isPlaylistOpen;
     private bool _isDisposed;
+    private DateTime _seekEndUtc;
 
     public ObservableCollection<TrackItem> Playlist { get; } = new();
 
@@ -101,6 +103,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     /// </summary>
     public void Play()
     {
+        ClearSeekMode();
+
         if (_currentTrack is null && Playlist.Count > 0)
         {
             PlayTrack(Playlist[0]);
@@ -119,9 +123,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public void Pause() => _audioService.Pause();
 
     /// <summary>
-    /// Stops playback and rewinds to the start of the current track.
+    /// Stops playback, cancels any active seek simulation, and returns the transport lever to Stop.
     /// </summary>
-    public void Stop() => _audioService.Stop();
+    public void Stop()
+    {
+        ClearSeekMode();
+        _audioService.Stop();
+    }
 
     /// <summary>
     /// Skips to the next track in the playlist.
@@ -152,6 +160,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (track is null)
             return;
+        ClearSeekMode();
         CurrentTrack = track;
         _audioService.Load(track.FilePath);
         _audioService.Play();
@@ -214,7 +223,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Toggles the visibility state of the external cassette playlist window.
+    /// Toggles the visibility state of the external reel playlist window.
     /// </summary>
     public void TogglePlaylist()
     {
@@ -273,13 +282,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 if (isRightButton)
                     SeekRelative(-5.0);
                 else
-                    PlayPreviousTrack();
+                    BeginSimulatedSeek(MayakSeekMode.Rewind);
                 break;
             case DeckButtonAction.FastForward:
                 if (isRightButton)
                     SeekRelative(5.0);
                 else
-                    PlayNextTrack();
+                    BeginSimulatedSeek(MayakSeekMode.FastForward);
                 break;
             case DeckButtonAction.Eject:
             case DeckButtonAction.OpenPlaylist:
@@ -343,6 +352,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Saves current deck controls, volume channels, treble, tone switches, speed, and orientation to persistent storage.
+    /// </summary>
     public void SaveSettings()
     {
         int speed = (_activeDeck as Mayak205DeckDefinition)?.SpeedState.TapeSpeed ?? 9;
@@ -379,13 +391,62 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _audioService.Dispose();
     }
 
+    private void BeginSimulatedSeek(MayakSeekMode mode)
+    {
+        if (Playlist.Count == 0)
+            return;
+
+        if (_activeDeck is not Mayak205DeckDefinition mayakDeck)
+        {
+            if (mode == MayakSeekMode.Rewind)
+                PlayPreviousTrack();
+            else
+                PlayNextTrack();
+            return;
+        }
+
+        if (_audioService.Status == AudioPlaybackStatus.Playing)
+        {
+            _audioService.Pause();
+        }
+
+        mayakDeck.TransportState.SeekMode = mode;
+        _seekEndUtc = DateTime.UtcNow.AddSeconds(3.0);
+    }
+
+    private void ClearSeekMode()
+    {
+        if (_activeDeck is Mayak205DeckDefinition mayakDeck)
+        {
+            mayakDeck.TransportState.SeekMode = MayakSeekMode.None;
+        }
+    }
+
     private void PickAndAddFiles() => AddFiles(_filePickerService.PickAudioFiles());
 
     private void OnPlaybackEnded(object? sender, EventArgs e) => PlayNextTrack();
 
     private void OnAnimationTick(object? sender, EventArgs e)
     {
-        if (_audioService.Status == AudioPlaybackStatus.Playing)
+        if (_activeDeck is Mayak205DeckDefinition mayakDeck && mayakDeck.TransportState.SeekMode != MayakSeekMode.None)
+        {
+            if (DateTime.UtcNow >= _seekEndUtc)
+            {
+                MayakSeekMode completedMode = mayakDeck.TransportState.SeekMode;
+                mayakDeck.TransportState.SeekMode = MayakSeekMode.None;
+
+                if (completedMode == MayakSeekMode.Rewind)
+                    PlayPreviousTrack();
+                else
+                    PlayNextTrack();
+            }
+            else
+            {
+                float seekStep = mayakDeck.TransportState.SeekMode == MayakSeekMode.Rewind ? 16.0f : -16.0f;
+                _reelAngle = (_reelAngle + seekStep + 360.0f) % 360.0f;
+            }
+        }
+        else if (_audioService.Status == AudioPlaybackStatus.Playing)
         {
             int speed = (_activeDeck as Mayak205DeckDefinition)?.SpeedState.TapeSpeed ?? 9;
             float angleStep = speed switch
@@ -442,5 +503,4 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             IsMuted = _audioService.IsMuted
         };
     }
-
 }

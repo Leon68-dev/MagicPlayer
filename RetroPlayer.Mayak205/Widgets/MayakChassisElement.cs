@@ -28,10 +28,18 @@ public class MayakChassisElement : ChassisElement
             return false;
         }
 
-        float t = Math.Clamp((point.Y - Bounds.Top) / MathF.Max(1.0f, ControlBottomY - Bounds.Top), 0.0f, 1.0f);
-        float leftEdge = Bounds.Left + TopInset * (1.0f - t);
-        float rightEdge = Bounds.Right - TopInset * (1.0f - t);
-        return point.X >= leftEdge && point.X <= rightEdge;
+        if (point.Y <= ControlBottomY)
+        {
+            float t = Math.Clamp((point.Y - Bounds.Top) / MathF.Max(1.0f, ControlBottomY - Bounds.Top), 0.0f, 1.0f);
+            float leftEdge = Bounds.Left + TopInset * (1.0f - t);
+            float rightEdge = Bounds.Right - TopInset * (1.0f - t);
+            return point.X >= leftEdge && point.X <= rightEdge;
+        }
+
+        float lowerT = Math.Clamp((point.Y - ControlBottomY) / MathF.Max(1.0f, Bounds.Bottom - ControlBottomY), 0.0f, 1.0f);
+        float lowerLeft = Bounds.Left + 14.0f * lowerT;
+        float lowerRight = Bounds.Right - 14.0f * lowerT;
+        return point.X >= lowerLeft && point.X <= lowerRight;
     }
 
     /// <summary>
@@ -46,10 +54,11 @@ public class MayakChassisElement : ChassisElement
         float rightFold = rightTop + TopInset * foldT;
         float leftBottom = Bounds.Left;
         float rightBottom = Bounds.Right;
+        float frontBottomY = Bounds.Bottom - 6.0f;
 
         if (HasDropShadow)
         {
-            RenderTrapezoidShadow(canvas, leftTop, rightTop, leftBottom, rightBottom);
+            RenderTrapezoidShadow(canvas, leftTop, rightTop, leftBottom, rightBottom, frontBottomY);
         }
 
         float innerLeftTop = leftTop + TopWoodWidth;
@@ -60,16 +69,29 @@ public class MayakChassisElement : ChassisElement
         float innerLeftBottom = leftBottom + BottomWoodWidth;
         float innerRightBottom = rightBottom - BottomWoodWidth;
 
-        RenderFrontSpeakerSection(canvas, innerLeftBottom, innerRightBottom);
+        float botOuterLeft = leftBottom + 14.0f;
+        float botOuterRight = rightBottom - 14.0f;
+        float botInnerLeft = innerLeftBottom + 8.0f;
+        float botInnerRight = innerRightBottom - 8.0f;
+
+        RenderFrontSpeakerSection(canvas, innerLeftBottom, innerRightBottom, botInnerLeft, botInnerRight, frontBottomY);
         RenderUpperDeck(canvas, innerLeftTop, innerRightTop, innerLeftFold, innerRightFold);
         RenderControlFace(canvas, innerLeftFold, innerRightFold, innerLeftBottom, innerRightBottom);
-        RenderWoodenCheeks(canvas, leftTop, rightTop, leftBottom, rightBottom, innerLeftTop, innerRightTop, innerLeftBottom, innerRightBottom);
+        RenderWoodenCheeks(canvas, leftTop, rightTop, leftBottom, rightBottom, innerLeftTop, innerRightTop, innerLeftBottom, innerRightBottom, botOuterLeft, botOuterRight, botInnerLeft, botInnerRight, frontBottomY);
         RenderPanelScrews(canvas, innerLeftTop, innerRightTop, innerLeftBottom, innerRightBottom);
     }
 
-    private void RenderTrapezoidShadow(SKCanvas canvas, float leftTop, float rightTop, float leftBottom, float rightBottom)
+    private void RenderTrapezoidShadow(SKCanvas canvas, float leftTop, float rightTop, float leftBottom, float rightBottom, float frontBottomY)
     {
-        using SKPath shadowPath = BuildQuad(leftTop + 6.0f, Bounds.Top + 10.0f, rightTop + 6.0f, Bounds.Top + 10.0f, rightBottom + 8.0f, Bounds.Bottom + 12.0f, leftBottom + 8.0f, Bounds.Bottom + 12.0f);
+        using SKPath shadowPath = new();
+        shadowPath.MoveTo(leftTop + 6.0f, Bounds.Top + 10.0f);
+        shadowPath.LineTo(rightTop + 6.0f, Bounds.Top + 10.0f);
+        shadowPath.LineTo(rightBottom + 8.0f, ControlBottomY + 6.0f);
+        shadowPath.LineTo(rightBottom - 6.0f, frontBottomY + 10.0f);
+        shadowPath.LineTo(leftBottom + 20.0f, frontBottomY + 10.0f);
+        shadowPath.LineTo(leftBottom + 8.0f, ControlBottomY + 6.0f);
+        shadowPath.Close();
+
         using SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, 110), MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 10.0f), IsAntialias = true };
         canvas.DrawPath(shadowPath, shadowPaint);
     }
@@ -114,28 +136,54 @@ public class MayakChassisElement : ChassisElement
         using SKPaint foldRim = new() { Color = new SKColor(125, 130, 140, 110), StrokeWidth = 1.2f, IsAntialias = true };
         canvas.DrawLine(leftFold, FoldY + 1.0f, rightFold, FoldY + 1.0f, foldRim);
 
-        using SKPaint bottomEdge = new() { Color = new SKColor(90, 94, 102, 130), StrokeWidth = 1.4f, IsAntialias = true };
+        using SKPaint bottomEdge = new() { Color = new SKColor(102, 106, 114, 150), StrokeWidth = 1.4f, IsAntialias = true };
         canvas.DrawLine(leftBottom, ControlBottomY, rightBottom, ControlBottomY, bottomEdge);
     }
 
-    private void RenderFrontSpeakerSection(SKCanvas canvas, float innerLeftBottom, float innerRightBottom)
+    private void RenderFrontSpeakerSection(SKCanvas canvas, float innerLeftBottom, float innerRightBottom, float botInnerLeft, float botInnerRight, float frontBottomY)
     {
-        float lipBottom = ControlBottomY + 18.0f;
-        float subLeft = innerLeftBottom + 10.0f;
-        float subRight = innerRightBottom - 10.0f;
-        float speakerBottom = Bounds.Bottom - 12.0f;
+        float lipBottom = ControlBottomY + 16.0f;
+        float lipT = (lipBottom - ControlBottomY) / MathF.Max(1.0f, frontBottomY - ControlBottomY);
+        float lipLeft = innerLeftBottom + (botInnerLeft - innerLeftBottom) * lipT;
+        float lipRight = innerRightBottom + (botInnerRight - innerRightBottom) * lipT;
 
-        using (SKPath lipPath = BuildQuad(innerLeftBottom, ControlBottomY, innerRightBottom, ControlBottomY, subRight, lipBottom, subLeft, lipBottom))
-        using (SKShader lipShader = SKShader.CreateLinearGradient(new SKPoint(Bounds.MidX, ControlBottomY), new SKPoint(Bounds.MidX, lipBottom), new[] { new SKColor(52, 55, 62), new SKColor(22, 24, 28) }, SKShaderTileMode.Clamp))
+        // Upper angled dark trim directly under the control face
+        using (SKPath lipPath = BuildQuad(innerLeftBottom, ControlBottomY, innerRightBottom, ControlBottomY, lipRight, lipBottom, lipLeft, lipBottom))
+        using (SKShader lipShader = SKShader.CreateLinearGradient(new SKPoint(Bounds.MidX, ControlBottomY), new SKPoint(Bounds.MidX, lipBottom), new[] { new SKColor(46, 49, 54), new SKColor(26, 28, 32) }, SKShaderTileMode.Clamp))
         using (SKPaint lipPaint = new() { Shader = lipShader, IsAntialias = true })
         {
             canvas.DrawPath(lipPath, lipPaint);
         }
 
-        SKRect grilleBox = new(subLeft + 14.0f, lipBottom + 3.0f, subRight - 14.0f, speakerBottom);
+        // Silver-grey outer metallic bezel framing the lower front speaker cavity flush to the wood cheeks
+        using (SKPath outerBezel = BuildQuad(lipLeft, lipBottom, lipRight, lipBottom, botInnerRight, frontBottomY, botInnerLeft, frontBottomY))
+        using (SKShader bezelShader = SKShader.CreateLinearGradient(new SKPoint(Bounds.MidX, lipBottom), new SKPoint(Bounds.MidX, frontBottomY), new[] { new SKColor(112, 116, 124), new SKColor(138, 142, 150), new SKColor(96, 100, 108) }, new[] { 0.0f, 0.85f, 1.0f }, SKShaderTileMode.Clamp))
+        using (SKPaint bezelPaint = new() { Shader = bezelShader, IsAntialias = true })
+        {
+            canvas.DrawPath(outerBezel, bezelPaint);
+        }
+
+        // Recessed speaker grille interior with beveled side jambs
+        float jambInset = 18.0f;
+        float topGap = 5.0f;
+        float botGap = 10.0f;
+        SKRect grilleBox = new(botInnerLeft + jambInset, lipBottom + topGap, botInnerRight - jambInset, frontBottomY - botGap);
+
+        using (SKPath leftJamb = BuildQuad(lipLeft, lipBottom, grilleBox.Left, grilleBox.Top, grilleBox.Left, grilleBox.Bottom, botInnerLeft, frontBottomY))
+        using (SKPaint leftJambPaint = new() { Color = new SKColor(126, 130, 138), IsAntialias = true })
+        {
+            canvas.DrawPath(leftJamb, leftJambPaint);
+        }
+
+        using (SKPath rightJamb = BuildQuad(grilleBox.Right, grilleBox.Top, lipRight, lipBottom, botInnerRight, frontBottomY, grilleBox.Right, grilleBox.Bottom))
+        using (SKPaint rightJambPaint = new() { Color = new SKColor(84, 88, 95), IsAntialias = true })
+        {
+            canvas.DrawPath(rightJamb, rightJambPaint);
+        }
+
         using (SKPaint boxPaint = new() { Color = GrilleColor, IsAntialias = true })
         {
-            canvas.DrawRoundRect(grilleBox, 2.0f, 2.0f, boxPaint);
+            canvas.DrawRect(grilleBox, boxPaint);
         }
 
         canvas.Save();
@@ -157,57 +205,57 @@ public class MayakChassisElement : ChassisElement
         }
         canvas.Restore();
 
-        using (SKPaint grilleBorder = new() { Color = new SKColor(68, 72, 78), Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f, IsAntialias = true })
+        using (SKPaint grilleBorder = new() { Color = new SKColor(52, 56, 62), Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f, IsAntialias = true })
         {
-            canvas.DrawRoundRect(grilleBox, 2.0f, 2.0f, grilleBorder);
+            canvas.DrawRect(grilleBox, grilleBorder);
         }
 
         SKRect miniBadge = new(grilleBox.Right - 96.0f, grilleBox.MidY - 9.0f, grilleBox.Right - 36.0f, grilleBox.MidY + 9.0f);
-        using (SKPaint badgeBg = new() { Color = new SKColor(120, 124, 130, 150), Style = SKPaintStyle.Stroke, StrokeWidth = 1.0f, IsAntialias = true })
+        using (SKPaint badgeBg = new() { Color = new SKColor(130, 134, 140, 150), Style = SKPaintStyle.Stroke, StrokeWidth = 1.0f, IsAntialias = true })
         {
             canvas.DrawRect(miniBadge, badgeBg);
         }
 
-        using (SKPaint badgeBar = new() { Color = new SKColor(150, 155, 162, 135), StrokeWidth = 2.0f })
+        using (SKPaint badgeBar = new() { Color = new SKColor(155, 160, 168, 135), StrokeWidth = 2.0f })
         {
             canvas.DrawLine(miniBadge.Left + 8.0f, miniBadge.MidY, miniBadge.Right - 8.0f, miniBadge.MidY, badgeBar);
         }
 
-        SKRect baseBar = new(subLeft + 10.0f, speakerBottom, subRight - 10.0f, Bounds.Bottom);
-        using SKPaint basePaint = new() { Color = new SKColor(22, 24, 27) };
-        canvas.DrawRect(baseBar, basePaint);
+        // Bottom chassis base edge flush with wooden cheeks
+        using SKPath baseFoot = BuildQuad(botInnerLeft, frontBottomY, botInnerRight, frontBottomY, botInnerRight - 4.0f, Bounds.Bottom, botInnerLeft + 4.0f, Bounds.Bottom);
+        using SKPaint basePaint = new() { Color = new SKColor(28, 30, 34), IsAntialias = true };
+        canvas.DrawPath(baseFoot, basePaint);
     }
 
-    private void RenderWoodenCheeks(SKCanvas canvas, float leftTop, float rightTop, float leftBottom, float rightBottom, float innerLeftTop, float innerRightTop, float innerLeftBottom, float innerRightBottom)
+    private void RenderWoodenCheeks(SKCanvas canvas, float leftTop, float rightTop, float leftBottom, float rightBottom, float innerLeftTop, float innerRightTop, float innerLeftBottom, float innerRightBottom, float botOuterLeft, float botOuterRight, float botInnerLeft, float botInnerRight, float frontBottomY)
     {
-        float woodBottom = Bounds.Bottom - 6.0f;
-        float sideThickness = 8.0f;
-
-        using (SKPath leftFace = BuildQuad(leftTop, Bounds.Top, innerLeftTop, Bounds.Top, innerLeftBottom, woodBottom, leftBottom, woodBottom))
-        using (SKPath rightFace = BuildQuad(innerRightTop, Bounds.Top, rightTop, Bounds.Top, rightBottom, woodBottom, innerRightBottom, woodBottom))
+        using (SKPath leftUpper = BuildQuad(leftTop, Bounds.Top, innerLeftTop, Bounds.Top, innerLeftBottom, ControlBottomY, leftBottom, ControlBottomY))
+        using (SKPath rightUpper = BuildQuad(innerRightTop, Bounds.Top, rightTop, Bounds.Top, rightBottom, ControlBottomY, innerRightBottom, ControlBottomY))
         {
-            DrawWoodPolygon(canvas, leftFace, leftTop, innerLeftBottom, isLeft: true);
-            DrawWoodPolygon(canvas, rightFace, innerRightTop, rightBottom, isLeft: false);
+            DrawWoodPolygon(canvas, leftUpper, leftTop, innerLeftBottom, isLeft: true);
+            DrawWoodPolygon(canvas, rightUpper, innerRightTop, rightBottom, isLeft: false);
         }
 
-        using (SKPath leftBevel = BuildQuad(leftTop - sideThickness * 0.4f, Bounds.Top + 4.0f, leftTop, Bounds.Top, leftBottom, woodBottom, leftBottom + 4.0f, woodBottom + 4.0f))
-        using (SKPaint bevelPaint = new() { Color = ShiftColor(WoodColor, -28), IsAntialias = true })
+        using (SKPath leftLower = BuildQuad(leftBottom, ControlBottomY, innerLeftBottom, ControlBottomY, botInnerLeft, frontBottomY, botOuterLeft, frontBottomY))
+        using (SKPath rightLower = BuildQuad(innerRightBottom, ControlBottomY, rightBottom, ControlBottomY, botOuterRight, frontBottomY, botInnerRight, frontBottomY))
         {
-            canvas.DrawPath(leftBevel, bevelPaint);
+            DrawWoodPolygon(canvas, leftLower, leftBottom, innerLeftBottom, isLeft: true, darkenDelta: -14);
+            DrawWoodPolygon(canvas, rightLower, innerRightBottom, rightBottom, isLeft: false, darkenDelta: -14);
         }
 
-        using (SKPath rightBevel = BuildQuad(rightTop, Bounds.Top, rightTop + sideThickness * 0.4f, Bounds.Top + 4.0f, rightBottom - 4.0f, woodBottom + 4.0f, rightBottom, woodBottom))
-        using (SKPaint bevelPaint = new() { Color = ShiftColor(WoodColor, -28), IsAntialias = true })
+        using (SKPaint foldSeam = new() { Color = new SKColor(0, 0, 0, 115), StrokeWidth = 1.2f, IsAntialias = true })
         {
-            canvas.DrawPath(rightBevel, bevelPaint);
+            canvas.DrawLine(leftBottom, ControlBottomY, innerLeftBottom, ControlBottomY, foldSeam);
+            canvas.DrawLine(innerRightBottom, ControlBottomY, rightBottom, ControlBottomY, foldSeam);
         }
     }
 
-    private void DrawWoodPolygon(SKCanvas canvas, SKPath woodPath, float x1, float x2, bool isLeft)
+    private void DrawWoodPolygon(SKCanvas canvas, SKPath woodPath, float x1, float x2, bool isLeft, int darkenDelta = 0)
     {
-        SKColor c1 = ShiftColor(WoodColor, 20);
-        SKColor c2 = ShiftColor(WoodColor, -22);
-        using (SKShader shader = SKShader.CreateLinearGradient(new SKPoint(x1, Bounds.Top), new SKPoint(x2, Bounds.Top), isLeft ? new[] { c1, WoodColor, c2 } : new[] { c2, WoodColor, c1 }, new[] { 0.0f, 0.5f, 1.0f }, SKShaderTileMode.Clamp))
+        SKColor baseWood = ShiftColor(WoodColor, darkenDelta);
+        SKColor c1 = ShiftColor(baseWood, 20);
+        SKColor c2 = ShiftColor(baseWood, -22);
+        using (SKShader shader = SKShader.CreateLinearGradient(new SKPoint(x1, Bounds.Top), new SKPoint(x2, Bounds.Top), isLeft ? new[] { c1, baseWood, c2 } : new[] { c2, baseWood, c1 }, new[] { 0.0f, 0.5f, 1.0f }, SKShaderTileMode.Clamp))
         using (SKPaint fillPaint = new() { Shader = shader, IsAntialias = true })
         {
             canvas.DrawPath(woodPath, fillPaint);

@@ -23,12 +23,31 @@ public enum MayakLeverRole
 }
 
 /// <summary>
+/// Active simulated tape transport seek direction for the Mayak-205 lever switch.
+/// </summary>
+public enum MayakSeekMode
+{
+    None,
+    Rewind,
+    FastForward
+}
+
+/// <summary>
+/// Shared transport seek state allowing the Mayak-205 lever to display 3-second rewind/fast-forward before returning to Play.
+/// </summary>
+public sealed class MayakTransportState
+{
+    public MayakSeekMode SeekMode { get; set; } = MayakSeekMode.None;
+}
+
+
+/// <summary>
 /// Authentic Mayak-205 large circular lever switch with bright metallic top bar, white silkscreen frame, and pure vector icons.
 /// </summary>
 public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
 {
     private DeckButtonAction _pendingAction = DeckButtonAction.None;
-
+    public MayakTransportState? TransportState { get; init; }
     public override bool IsInteractive => true;
     public DeckButtonAction Action { get; init; } = DeckButtonAction.PlayPause;
     public MayakLeverRole Role { get; init; } = MayakLeverRole.TransportControl;
@@ -89,8 +108,9 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
     /// </summary>
     protected override void RenderCore(SKCanvas canvas, DeckRenderState state)
     {
+        float ratio = Role == MayakLeverRole.TransportControl ? 0.35f : 0.30f;
         SKPoint dialCenter = new(Bounds.MidX, Bounds.Top + Bounds.Height * 0.44f);
-        float dialRadius = MathF.Min(Bounds.Width, Bounds.Height) * 0.30f;
+        float dialRadius = MathF.Min(Bounds.Width, Bounds.Height) * ratio;
 
         if (Role == MayakLeverRole.SpeedSelector)
         {
@@ -150,37 +170,37 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
             return DeckButtonAction.None;
         }
 
-        SKRect box = new(Bounds.Left + 8.0f, Bounds.Top + 10.0f, Bounds.Right - 8.0f, Bounds.Bottom - 28.0f);
         SKPoint center = new(Bounds.MidX, Bounds.Top + Bounds.Height * 0.44f);
-        float dialRadius = MathF.Min(Bounds.Width, Bounds.Height) * 0.30f;
+        float dialRadius = MathF.Min(Bounds.Width, Bounds.Height) * 0.35f;
+        float boxBottom = center.Y + dialRadius + 15.0f;
         float dx = point.X - center.X;
         float dy = point.Y - center.Y;
 
-        // Bottom play icon leg (◎ —► ◇) below the bottom bracket line
-        if (point.Y > box.Bottom + 7.0f)
+        // Bottom play arrow and diamond (—► ◇) below the bracket line
+        if (point.Y > boxBottom + 5.0f)
         {
             return DeckButtonAction.Play;
         }
 
-        // Left icon ◄◄ around bottom-left corner or left side of dial
-        if (dx < -dialRadius * 0.50f)
+        // Bottom-center ◎ icon triggers Stop
+        if (point.Y >= boxBottom - 10.0f && MathF.Abs(dx) <= 16.0f)
+        {
+            return DeckButtonAction.Stop;
+        }
+
+        // Left icon ◄◄ on the left vertical line or left side of dial
+        if (dx < -dialRadius * 0.45f)
         {
             return DeckButtonAction.Rewind;
         }
 
-        // Right icon ►► around bottom-right corner or right side of dial
-        if (dx > dialRadius * 0.50f)
+        // Right icon ►► on the right vertical line or right side of dial
+        if (dx > dialRadius * 0.45f)
         {
             return DeckButtonAction.FastForward;
         }
 
-        // Bottom center ◎ icon
-        if (dy > dialRadius * 0.65f)
-        {
-            return DeckButtonAction.Play;
-        }
-
-        // Upper zone of dial/frame returns lever to center Stop
+        // Upper zone of dial/frame triggers Stop
         if (dy < -dialRadius * 0.35f)
         {
             return DeckButtonAction.Stop;
@@ -202,11 +222,24 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
             };
         }
 
+        if (TransportState is not null)
+        {
+            if (TransportState.SeekMode == MayakSeekMode.Rewind)
+            {
+                return -124.0f;
+            }
+
+            if (TransportState.SeekMode == MayakSeekMode.FastForward)
+            {
+                return 124.0f;
+            }
+        }
+
         return state.Status switch
         {
-            PlaybackStatus.Playing => 138.0f,
-            PlaybackStatus.Paused => 104.0f,
-            _ => 0.0f
+            PlaybackStatus.Playing => 142.0f,
+            PlaybackStatus.Paused => 160.0f,
+            _ => 180.0f
         };
     }
 
@@ -244,23 +277,28 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
 
     private void RenderTransportFrame(SKCanvas canvas, SKPoint center, float dialRadius)
     {
-        SKRect box = new(Bounds.Left + 8.0f, Bounds.Top + 10.0f, Bounds.Right - 8.0f, Bounds.Bottom - 28.0f);
+        SKRect box = new(Bounds.Left + 8.0f, Bounds.Top + 10.0f, Bounds.Right - 8.0f, center.Y + dialRadius + 15.0f);
         using SKPaint linePaint = new() { Color = InkColor, Style = SKPaintStyle.Stroke, StrokeWidth = 1.4f, IsAntialias = true };
 
-        float leftIconX = box.Left + 22.0f;
-        float rightIconX = box.Right - 22.0f;
+        float sideIconY = box.Bottom - 20.0f;
 
+        // Top horizontal line
         canvas.DrawLine(box.Left, box.Top, box.Right, box.Top, linePaint);
-        canvas.DrawLine(box.Left, box.Top, box.Left, box.Bottom, linePaint);
-        canvas.DrawLine(box.Right, box.Top, box.Right, box.Bottom, linePaint);
 
-        canvas.DrawLine(box.Left, box.Bottom, leftIconX - 13.0f, box.Bottom, linePaint);
-        canvas.DrawLine(leftIconX + 13.0f, box.Bottom, box.MidX - 12.0f, box.Bottom, linePaint);
-        canvas.DrawLine(box.MidX + 12.0f, box.Bottom, rightIconX - 13.0f, box.Bottom, linePaint);
-        canvas.DrawLine(rightIconX + 13.0f, box.Bottom, box.Right, box.Bottom, linePaint);
+        // Left vertical line broken around ◄◄
+        canvas.DrawLine(box.Left, box.Top, box.Left, sideIconY - 12.0f, linePaint);
+        canvas.DrawLine(box.Left, sideIconY + 12.0f, box.Left, box.Bottom, linePaint);
 
-        DrawDoubleArrowsVector(canvas, leftIconX, box.Bottom, 13.0f, pointingRight: false, InkColor);
-        DrawDoubleArrowsVector(canvas, rightIconX, box.Bottom, 13.0f, pointingRight: true, InkColor);
+        // Right vertical line broken around ►►
+        canvas.DrawLine(box.Right, box.Top, box.Right, sideIconY - 12.0f, linePaint);
+        canvas.DrawLine(box.Right, sideIconY + 12.0f, box.Right, box.Bottom, linePaint);
+
+        // Bottom horizontal line broken only in center for ◎
+        canvas.DrawLine(box.Left, box.Bottom, box.MidX - 12.0f, box.Bottom, linePaint);
+        canvas.DrawLine(box.MidX + 12.0f, box.Bottom, box.Right, box.Bottom, linePaint);
+
+        DrawDoubleArrowsVector(canvas, box.Left, sideIconY, 13.0f, pointingRight: false, InkColor);
+        DrawDoubleArrowsVector(canvas, box.Right, sideIconY, 13.0f, pointingRight: true, InkColor);
         DrawTransportPlaySymbolVector(canvas, box.MidX, box.Bottom, InkColor);
     }
 

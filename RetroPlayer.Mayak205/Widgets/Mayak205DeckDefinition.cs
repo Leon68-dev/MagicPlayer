@@ -13,6 +13,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
 {
     public MayakSpeedState SpeedState { get; } = new();
     public MayakTrackSwitchState TrackState { get; } = new();
+    public MayakTransportState TransportState { get; } = new();
 
 
     public Mayak205DeckDefinition()
@@ -119,14 +120,14 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             ZIndex = 3
         });
 
-        // 6. Left 3 small square buttons (icons drawn in vector by MayakSilkscreenElement)
+        // 6. Left 3 small square buttons (Pause, Speaker Mute, Noise Reduction)
         Add(new PushButtonElement
         {
-            Id = "btn_playlist",
+            Id = "btn_pause",
             Bounds = new SKRect(142.0f, 588.0f, 168.0f, 614.0f),
             Shape = ButtonShape.Rectangle,
             CornerRadius = 2.0f,
-            Action = DeckButtonAction.OpenPlaylist,
+            Action = DeckButtonAction.Pause,
             Symbol = string.Empty,
             BodyColor = new SKColor(30, 32, 36),
             ZIndex = 4
@@ -184,6 +185,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             Id = "lever_transport",
             Bounds = new SKRect(984.0f, 570.0f, 1172.0f, 792.0f),
             Role = MayakLeverRole.TransportControl,
+            TransportState = TransportState,
             Action = DeckButtonAction.PlayPause,
             ZIndex = 4
         });
