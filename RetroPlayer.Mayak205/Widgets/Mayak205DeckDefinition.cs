@@ -34,7 +34,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
         {
             Id = "chassis",
             Bounds = new SKRect(25.0f, 44.0f, 1375.0f, 1108.0f),
-            TopInset = 56.0f,
+            TopInset = 20.0f,
             FoldY = 534.0f,
             ControlBottomY = 1011.0f,
             TopWoodWidth = 26.0f,

@@ -37,10 +37,25 @@ public class MayakHeadBlockElement : DeckElementBase
 
         RenderBottomLip(canvas, bottomBevel);
         RenderTopNameplate(canvas, topPlate);
-        RenderTapeSlit(canvas, slitRect, state.HasTrack);
+        RenderTapeSlit(canvas, slitRect);
         RenderLowerCover(canvas, lowerCover);
         RenderPilotLamp(canvas, lowerCover, state.IsPowered);
     }
+
+    private static void RenderTapeSlit(SKCanvas canvas, SKRect slitRect)
+    {
+        using (SKPaint cavityPaint = new() { Color = new SKColor(10, 11, 13) })
+        {
+            canvas.DrawRect(slitRect, cavityPaint);
+        }
+
+        using (SKPaint brassHead = new() { Color = new SKColor(168, 152, 118), IsAntialias = true })
+        {
+            canvas.DrawRoundRect(new SKRect(slitRect.MidX - 38.0f, slitRect.Top + 4.0f, slitRect.MidX - 12.0f, slitRect.Bottom - 3.0f), 2.0f, 2.0f, brassHead);
+            canvas.DrawRoundRect(new SKRect(slitRect.MidX + 12.0f, slitRect.Top + 4.0f, slitRect.MidX + 42.0f, slitRect.Bottom - 3.0f), 2.0f, 2.0f, brassHead);
+        }
+    }
+
 
     private void RenderBottomLip(SKCanvas canvas, SKRect lipRect)
     {
