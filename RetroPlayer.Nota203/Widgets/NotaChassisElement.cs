@@ -248,23 +248,38 @@ public class NotaChassisElement : ChassisElement
     private void RenderCounterBridge(SKCanvas canvas)
     {
         float midX = Bounds.MidX;
-        using SKPath bridge = new();
-        bridge.MoveTo(midX - 54.0f, 504.0f);
-        bridge.LineTo(midX + 54.0f, 504.0f);
-        bridge.QuadTo(midX + 74.0f, 558.0f, midX + 148.0f, 588.0f);
-        bridge.LineTo(midX - 148.0f, 588.0f);
-        bridge.QuadTo(midX - 74.0f, 558.0f, midX - 54.0f, 504.0f);
-        bridge.Close();
+        float leftHead = 371.0f;
+        float rightHead = 729.0f;
+        float botHead = 773.0f;
 
-        using (SKShader shader = SKShader.CreateLinearGradient(new SKPoint(midX, 504.0f), new SKPoint(midX, 588.0f), new[] { ShiftColor(BodyColor, 14), ShiftColor(BodyColor, -4) }, SKShaderTileMode.Clamp))
-        using (SKPaint fillPaint = new() { Shader = shader, IsAntialias = true })
+        using SKPath islandPath = new();
+        islandPath.MoveTo(midX - 46.0f, 502.0f);
+        islandPath.LineTo(midX + 46.0f, 502.0f);
+        islandPath.QuadTo(midX + 58.0f, 502.0f, midX + 66.0f, 516.0f);
+        islandPath.QuadTo(midX + 98.0f, 566.0f, rightHead, 592.0f);
+        islandPath.LineTo(rightHead, botHead);
+        islandPath.LineTo(leftHead, botHead);
+        islandPath.LineTo(leftHead, 592.0f);
+        islandPath.QuadTo(midX - 98.0f, 566.0f, midX - 66.0f, 516.0f);
+        islandPath.QuadTo(midX - 58.0f, 502.0f, midX - 46.0f, 502.0f);
+        islandPath.Close();
+
+        // Wide soft ambient shadow around the raised central island
+        using (SKPaint softOuterShadow = new() { Color = new SKColor(8, 9, 12, 145), Style = SKPaintStyle.Stroke, StrokeWidth = 16.0f, StrokeJoin = SKStrokeJoin.Round, MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 3.2f), IsAntialias = true })
         {
-            canvas.DrawPath(bridge, fillPaint);
+            canvas.DrawPath(islandPath, softOuterShadow);
         }
 
-        using (SKPaint rimPaint = new() { Color = new SKColor(90, 94, 102, 130), Style = SKPaintStyle.Stroke, StrokeWidth = 1.3f, IsAntialias = true })
+        // Smooth wide molded bevel rim matching the side chassis step
+        using (SKPaint softBevelRim = new() { Color = new SKColor(105, 110, 120, 78), Style = SKPaintStyle.Stroke, StrokeWidth = 10.0f, StrokeJoin = SKStrokeJoin.Round, MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 2.2f), IsAntialias = true })
         {
-            canvas.DrawPath(bridge, rimPaint);
+            canvas.DrawPath(islandPath, softBevelRim);
+        }
+
+        using (SKShader shader = SKShader.CreateLinearGradient(new SKPoint(midX, 502.0f), new SKPoint(midX, 600.0f), new[] { ShiftColor(BodyColor, 12), ShiftColor(BodyColor, 2) }, SKShaderTileMode.Clamp))
+        using (SKPaint fillPaint = new() { Shader = shader, IsAntialias = true })
+        {
+            canvas.DrawPath(islandPath, fillPaint);
         }
 
         SKRect pillWell = new(midX - 74.0f, 530.0f, midX + 74.0f, 574.0f);
