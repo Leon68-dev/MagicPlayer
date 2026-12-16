@@ -18,7 +18,7 @@ public enum JupiterModeDialPosition
 /// </summary>
 public sealed class JupiterModeDialState
 {
-    public JupiterModeDialPosition Position { get; set; } = JupiterModeDialPosition.Speed9;
+    public JupiterModeDialPosition Position { get; set; } = JupiterModeDialPosition.Speed19;
 }
 
 /// <summary>
