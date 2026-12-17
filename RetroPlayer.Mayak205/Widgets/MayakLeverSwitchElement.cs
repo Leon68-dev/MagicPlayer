@@ -1,4 +1,5 @@
-﻿using RetroPlayer.Elements.Models;
+﻿using RetroPlayer.Base.ViewModels;
+using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Abstractions;
 using RetroPlayer.Elements.Rendering.Core;
 using SkiaSharp;
@@ -23,23 +24,12 @@ public enum MayakLeverRole
 }
 
 /// <summary>
-/// Active simulated tape transport seek direction for the Mayak-205 lever switch.
-/// </summary>
-public enum MayakSeekMode
-{
-    None,
-    Rewind,
-    FastForward
-}
-
-/// <summary>
 /// Shared transport seek state allowing the Mayak-205 lever to display 3-second rewind/fast-forward before returning to Play.
 /// </summary>
 public sealed class MayakTransportState
 {
-    public MayakSeekMode SeekMode { get; set; } = MayakSeekMode.None;
+    public DeckSeekMode SeekMode { get; set; } = DeckSeekMode.None;
 }
-
 
 /// <summary>
 /// Authentic Mayak-205 large circular lever switch with bright metallic top bar, white silkscreen frame, and pure vector icons.
@@ -47,6 +37,7 @@ public sealed class MayakTransportState
 public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
 {
     private DeckButtonAction _pendingAction = DeckButtonAction.None;
+
     public MayakTransportState? TransportState { get; init; }
     public override bool IsInteractive => true;
     public DeckButtonAction Action { get; init; } = DeckButtonAction.PlayPause;
@@ -224,12 +215,12 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
 
         if (TransportState is not null)
         {
-            if (TransportState.SeekMode == MayakSeekMode.Rewind)
+            if (TransportState.SeekMode == DeckSeekMode.Rewind)
             {
                 return -124.0f;
             }
 
-            if (TransportState.SeekMode == MayakSeekMode.FastForward)
+            if (TransportState.SeekMode == DeckSeekMode.FastForward)
             {
                 return 124.0f;
             }

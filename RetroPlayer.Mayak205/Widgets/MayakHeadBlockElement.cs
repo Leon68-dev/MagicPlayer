@@ -42,21 +42,6 @@ public class MayakHeadBlockElement : DeckElementBase
         RenderPilotLamp(canvas, lowerCover, state.IsPowered);
     }
 
-    private static void RenderTapeSlit(SKCanvas canvas, SKRect slitRect)
-    {
-        using (SKPaint cavityPaint = new() { Color = new SKColor(10, 11, 13) })
-        {
-            canvas.DrawRect(slitRect, cavityPaint);
-        }
-
-        using (SKPaint brassHead = new() { Color = new SKColor(168, 152, 118), IsAntialias = true })
-        {
-            canvas.DrawRoundRect(new SKRect(slitRect.MidX - 38.0f, slitRect.Top + 4.0f, slitRect.MidX - 12.0f, slitRect.Bottom - 3.0f), 2.0f, 2.0f, brassHead);
-            canvas.DrawRoundRect(new SKRect(slitRect.MidX + 12.0f, slitRect.Top + 4.0f, slitRect.MidX + 42.0f, slitRect.Bottom - 3.0f), 2.0f, 2.0f, brassHead);
-        }
-    }
-
-
     private void RenderBottomLip(SKCanvas canvas, SKRect lipRect)
     {
         using SKShader shader = SKShader.CreateLinearGradient(new SKPoint(lipRect.Left, lipRect.Top), new SKPoint(lipRect.Left, lipRect.Bottom), new[] { ShiftColor(HousingColor, -14), ShiftColor(HousingColor, -24) }, SKShaderTileMode.Clamp);
@@ -93,25 +78,16 @@ public class MayakHeadBlockElement : DeckElementBase
         DeckFonts.DrawText(canvas, ModelText, startX + brandW + gap, brandY - 1.5f, modelFont, inkColor, SKTextAlign.Left);
     }
 
-    private static void RenderTapeSlit(SKCanvas canvas, SKRect slitRect, bool hasTrack)
+    private static void RenderTapeSlit(SKCanvas canvas, SKRect slitRect)
     {
         using (SKPaint cavityPaint = new() { Color = new SKColor(10, 11, 13) })
         {
             canvas.DrawRect(slitRect, cavityPaint);
         }
 
-        float headCenterY = slitRect.MidY;
-        using (SKPaint brassHead = new() { Color = new SKColor(168, 152, 118), IsAntialias = true })
-        {
-            canvas.DrawRoundRect(new SKRect(slitRect.MidX - 38.0f, slitRect.Top + 4.0f, slitRect.MidX - 12.0f, slitRect.Bottom - 3.0f), 2.0f, 2.0f, brassHead);
-            canvas.DrawRoundRect(new SKRect(slitRect.MidX + 12.0f, slitRect.Top + 4.0f, slitRect.MidX + 42.0f, slitRect.Bottom - 3.0f), 2.0f, 2.0f, brassHead);
-        }
-
-        if (hasTrack)
-        {
-            using SKPaint tapeLine = new() { Color = new SKColor(92, 56, 36), StrokeWidth = 2.6f };
-            canvas.DrawLine(slitRect.Left, headCenterY, slitRect.Right, headCenterY, tapeLine);
-        }
+        using SKPaint brassHead = new() { Color = new SKColor(168, 152, 118), IsAntialias = true };
+        canvas.DrawRoundRect(new SKRect(slitRect.MidX - 38.0f, slitRect.Top + 4.0f, slitRect.MidX - 12.0f, slitRect.Bottom - 3.0f), 2.0f, 2.0f, brassHead);
+        canvas.DrawRoundRect(new SKRect(slitRect.MidX + 12.0f, slitRect.Top + 4.0f, slitRect.MidX + 42.0f, slitRect.Bottom - 3.0f), 2.0f, 2.0f, brassHead);
     }
 
     private void RenderLowerCover(SKCanvas canvas, SKRect coverRect)

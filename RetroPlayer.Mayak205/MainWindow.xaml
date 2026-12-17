@@ -3,26 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:baseViews="clr-namespace:RetroPlayer.Base.Views;assembly=RetroPlayer.Base"
         mc:Ignorable="d"
         Title="RetroPlayer • Маяк-205"
         Width="1200" Height="974"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
-        Background="Transparent"
-        AllowDrop="True"
-        Drop="OnWindowDrop"
-        DragOver="OnWindowDragOver"
-        KeyDown="OnWindowKeyDown">
+        Background="Transparent">
 
-    <Grid Background="Transparent">
-        <Image x:Name="DeckDisplayImage"
-               Stretch="Uniform"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"
-               MouseDown="OnDeckMouseDown"
-               MouseMove="OnDeckMouseMove"
-               MouseUp="OnDeckMouseUp"
-               MouseLeave="OnDeckMouseLeave"/>
-    </Grid>
+    <baseViews:DeckCanvasView x:Name="DeckCanvas"/>
 </Window>

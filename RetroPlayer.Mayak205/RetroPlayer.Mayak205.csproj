@@ -13,11 +13,11 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\RetroPlayer.Audio\RetroPlayer.Audio.csproj" />
+		<ProjectReference Include="..\RetroPlayer.Base\RetroPlayer.Base.csproj" />
 		<ProjectReference Include="..\RetroPlayer.Elements\RetroPlayer.Elements.csproj" />
 	</ItemGroup>
-
+	
 	<ItemGroup>
-	  <Folder Include="Views\" />
 	  <Folder Include="ViewModels\" />
 		<Folder Include="Decks\" />
 	</ItemGroup>
