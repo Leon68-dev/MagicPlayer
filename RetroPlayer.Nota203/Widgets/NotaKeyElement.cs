@@ -1,4 +1,5 @@
-﻿using RetroPlayer.Elements.Models;
+﻿using RetroPlayer.Base.ViewModels;
+using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Widgets;
 using SkiaSharp;
 
@@ -169,16 +170,16 @@ public class NotaKeyElement : DeckButtonBase
             return SpeedState.TapeSpeed == SpeedValue;
         }
 
-        if (TransportState is not null && TransportState.SeekMode != NotaSeekMode.None)
+        if (TransportState is not null && TransportState.SeekMode != DeckSeekMode.None)
         {
             if (Action == DeckButtonAction.Rewind)
             {
-                return TransportState.SeekMode == NotaSeekMode.Rewind;
+                return TransportState.SeekMode == DeckSeekMode.Rewind;
             }
 
             if (Action == DeckButtonAction.FastForward)
             {
-                return TransportState.SeekMode == NotaSeekMode.FastForward;
+                return TransportState.SeekMode == DeckSeekMode.FastForward;
             }
 
             return false;

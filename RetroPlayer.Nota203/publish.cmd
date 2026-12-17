@@ -71,6 +71,7 @@ echo   ^<Var name="HideStrings" value="true" /^>
 echo   ^<Var name="OptimizeMethods" value="true" /^>
 echo   ^<Var name="SuppressIldasm" value="true" /^>
 echo   ^<Module file="%RAW_DIR%\%PROJECT_NAME%.dll" /^>
+echo   ^<Module file="%RAW_DIR%\RetroPlayer.Base.dll" /^>
 echo   ^<Module file="%RAW_DIR%\RetroPlayer.Elements.dll" /^>
 echo   ^<Module file="%RAW_DIR%\RetroPlayer.Audio.dll" /^>
 echo ^</Obfuscator^>

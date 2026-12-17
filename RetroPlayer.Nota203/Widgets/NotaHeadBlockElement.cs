@@ -36,7 +36,7 @@ public class NotaHeadBlockElement : DeckElementBase
         SKRect lowerCover = new(Bounds.Left, splitBottomY, Bounds.Right, Bounds.Bottom);
 
         RenderUpperPlate(canvas, upperPlate);
-        RenderTapeSlit(canvas, slitRect, state.HasTrack);
+        RenderTapeSlit(canvas, slitRect);
         RenderLowerCover(canvas, lowerCover);
     }
 
@@ -63,7 +63,7 @@ public class NotaHeadBlockElement : DeckElementBase
         DeckFonts.DrawText(canvas, RightText, plateRect.Right - 26.0f, baselineY, labelFont, inkColor, SKTextAlign.Right);
     }
 
-    private static void RenderTapeSlit(SKCanvas canvas, SKRect slitRect, bool hasTrack)
+    private static void RenderTapeSlit(SKCanvas canvas, SKRect slitRect)
     {
         using (SKPaint cavityPaint = new() { Color = new SKColor(12, 13, 16) })
         {
@@ -85,11 +85,9 @@ public class NotaHeadBlockElement : DeckElementBase
             canvas.DrawRoundRect(new SKRect(slitRect.MidX + 26.0f, slitRect.Top + 7.0f, slitRect.MidX + 64.0f, slitRect.Bottom - 6.0f), 2.0f, 2.0f, headPaint);
         }
 
-        using (SKPaint screwPaint = new() { Color = new SKColor(42, 44, 48), IsAntialias = true })
-        {
-            canvas.DrawCircle(shieldRect.Left + 12.0f, shieldRect.MidY, 3.0f, screwPaint);
-            canvas.DrawCircle(shieldRect.Right - 12.0f, shieldRect.MidY, 3.0f, screwPaint);
-        }
+        using SKPaint screwPaint = new() { Color = new SKColor(42, 44, 48), IsAntialias = true };
+        canvas.DrawCircle(shieldRect.Left + 12.0f, shieldRect.MidY, 3.0f, screwPaint);
+        canvas.DrawCircle(shieldRect.Right - 12.0f, shieldRect.MidY, 3.0f, screwPaint);
     }
 
     private void RenderLowerCover(SKCanvas canvas, SKRect coverRect)

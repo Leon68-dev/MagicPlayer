@@ -1,4 +1,6 @@
-﻿namespace RetroPlayer.Nota203.Widgets;
+﻿using RetroPlayer.Base.ViewModels;
+
+namespace RetroPlayer.Nota203.Widgets;
 
 /// <summary>
 /// Shared tape speed state (9 or 19 cm/s) controlled by the Nota-203 right mechanical keys.
@@ -9,21 +11,11 @@ public sealed class NotaSpeedState
 }
 
 /// <summary>
-/// Active simulated tape transport seek direction for the Nota-203 transport keys.
-/// </summary>
-public enum NotaSeekMode
-{
-    None,
-    Rewind,
-    FastForward
-}
-
-/// <summary>
 /// Shared transport seek state allowing Nota-203 to display 3-second rewind/fast-forward before switching tracks.
 /// </summary>
 public sealed class NotaTransportState
 {
-    public NotaSeekMode SeekMode { get; set; } = NotaSeekMode.None;
+    public DeckSeekMode SeekMode { get; set; } = DeckSeekMode.None;
 }
 
 /// <summary>
