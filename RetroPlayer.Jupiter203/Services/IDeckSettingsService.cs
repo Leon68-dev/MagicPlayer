@@ -3,7 +3,7 @@
 namespace RetroPlayer.Jupiter203.Services;
 
 /// <summary>
-/// Persisted audio, speed, switch, and orientation settings for the Nota-203-1 Stereo tape deck.
+/// Persisted audio, speed, switch, and orientation settings
 /// </summary>
 public sealed class DeckSettings
 {

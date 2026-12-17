@@ -4,17 +4,16 @@ using RetroPlayer.Base.ViewModels;
 using RetroPlayer.Elements.Rendering.Abstractions;
 using RetroPlayer.Jupiter203.Decks;
 using RetroPlayer.Jupiter203.Services;
+using RetroPlayer.Jupiter203.Widgets;
 
 namespace RetroPlayer.Jupiter203.ViewModels;
 
 /// <summary>
-/// Jupiter-203 Stereo ViewModel providing model-specific deck creation, track latch restoration, and transport seek sync.
+/// Jupiter-203 Stereo ViewModel coordinating deck creation, mains power switch, tape speed (9/19), track latches, and seek sync.
 /// </summary>
 public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203Settings>
 {
-    protected override bool RequiresPowerForPlayback => false;
-
-    public MainViewModel(IAudioPlayerService audioService, Base.Services.IFilePickerService filePickerService, IDeckSettingsService<Jupiter203Settings> settingsService) : base(audioService, filePickerService, settingsService)
+    public MainViewModel(IAudioPlayerService audioService, RetroPlayer.Base.Services.IFilePickerService filePickerService, IDeckSettingsService<Jupiter203Settings> settingsService) : base(audioService, filePickerService, settingsService)
     {
     }
 
@@ -24,13 +23,29 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203Settings>
     protected override IDeckDefinition CreateDeck() => new Jupiter203DeckDefinition();
 
     /// <summary>
-    /// Restores the mutually exclusive 1-4 / 3-2 / Stereo track button state from persisted settings.
+    /// Restores track latches, tape speed, and power dial position from persisted settings.
     /// </summary>
     protected override void OnSettingsLoaded(Jupiter203Settings settings)
     {
         if (ActiveDeck is Jupiter203DeckDefinition jupiterDeck)
         {
             jupiterDeck.TrackState.ApplyMonoState(settings.IsMono);
+            jupiterDeck.ModeDialState.TapeSpeed = settings.TapeSpeed == 9 ? 9 : 19;
+            jupiterDeck.ModeDialState.Position = !settings.IsPowered
+                ? JupiterModeDialPosition.Off
+                : (jupiterDeck.ModeDialState.TapeSpeed == 9 ? JupiterModeDialPosition.Speed9 : JupiterModeDialPosition.Speed19);
+            jupiterDeck.ModeDialState.PositionChanged += OnModeDialPositionChanged;
+        }
+    }
+
+    /// <summary>
+    /// Saves the selected tape speed into persistent settings.
+    /// </summary>
+    protected override void OnSavingSettings(Jupiter203Settings settings)
+    {
+        if (ActiveDeck is Jupiter203DeckDefinition jupiterDeck)
+        {
+            settings.TapeSpeed = jupiterDeck.ModeDialState.TapeSpeed;
         }
     }
 
@@ -46,8 +61,20 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203Settings>
     }
 
     /// <summary>
-    /// Uses 19 cm/s reel rotation speed by default for Jupiter-203 Stereo.
+    /// Returns the reel rotation step matching the active tape speed (9 or 19 cm/s).
     /// </summary>
-    protected override float GetReelRotationStep() => 5.4f;
+    protected override float GetReelRotationStep()
+    {
+        int speed = (ActiveDeck as Jupiter203DeckDefinition)?.ModeDialState.TapeSpeed ?? 19;
+        return speed == 9 ? 2.8f : 5.4f;
+    }
 
+    private void OnModeDialPositionChanged(JupiterModeDialPosition position)
+    {
+        bool shouldBePowered = position != JupiterModeDialPosition.Off;
+        if (IsPowered != shouldBePowered)
+        {
+            TogglePower();
+        }
+    }
 }

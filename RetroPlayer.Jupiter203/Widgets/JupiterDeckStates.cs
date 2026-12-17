@@ -14,11 +14,32 @@ public enum JupiterModeDialPosition
 }
 
 /// <summary>
-/// Visual-only state for the left rotary mode selector knob.
+/// Shared state for the left rotary mode selector knob controlling mains power and tape speed (ВЫКЛ / 19 / 9 / У).
 /// </summary>
 public sealed class JupiterModeDialState
 {
     public JupiterModeDialPosition Position { get; set; } = JupiterModeDialPosition.Speed19;
+    public int TapeSpeed { get; set; } = 19;
+
+    public event Action<JupiterModeDialPosition>? PositionChanged;
+
+    /// <summary>
+    /// Updates the dial position, applies the matching tape speed when 9 or 19 is selected, and notifies subscribers.
+    /// </summary>
+    public void SelectPosition(JupiterModeDialPosition position)
+    {
+        Position = position;
+        if (position == JupiterModeDialPosition.Speed19)
+        {
+            TapeSpeed = 19;
+        }
+        else if (position == JupiterModeDialPosition.Speed9)
+        {
+            TapeSpeed = 9;
+        }
+
+        PositionChanged?.Invoke(position);
+    }
 }
 
 /// <summary>

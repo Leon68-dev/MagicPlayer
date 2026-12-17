@@ -168,7 +168,7 @@ public sealed class Jupiter203DeckDefinition : DeckDefinition
         {
             Id = "knob_balance",
             Bounds = new SKRect(472.0f, 860.0f, 584.0f, 972.0f),
-            Target = DeckControlTarget.None,
+            Target = DeckControlTarget.Balance,
             DefaultValue = 0.50f,
             ScaleKind = JupiterKnobScaleKind.SymmetricFourZeroFour,
             ScaleColor = new SKColor(230, 232, 236),

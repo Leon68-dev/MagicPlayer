@@ -100,7 +100,31 @@ public class JupiterSelectorSwitchElement : DeckElementBase, IActionDeckElement
         RenderTransportLabels(canvas, center, radius);
         RenderDialWellAndRing(canvas, center, radius);
         float leverAngleDeg = ResolveTransportAngle(state);
-        RenderTransportLeverArm(canvas, center, radius, leverAngleDeg);
+        bool isPushedIn = (TransportState?.SeekMode ?? DeckSeekMode.None) == DeckSeekMode.None && (state.Status == PlaybackStatus.Playing || state.Status == PlaybackStatus.Paused);
+        RenderTransportLeverArm(canvas, center, radius, leverAngleDeg, isPushedIn);
+    }
+
+    private float ResolveTransportAngle(DeckRenderState state)
+    {
+        if (TransportState is not null)
+        {
+            if (TransportState.SeekMode == DeckSeekMode.Rewind)
+            {
+                return -52.0f;
+            }
+
+            if (TransportState.SeekMode == DeckSeekMode.FastForward)
+            {
+                return 52.0f;
+            }
+        }
+
+        return state.Status switch
+        {
+            PlaybackStatus.Playing => 52.0f,
+            PlaybackStatus.Paused => 52.0f,
+            _ => 0.0f
+        };
     }
 
     private SKPoint GetDialCenter() => Role == JupiterSelectorRole.ModeDial ? new SKPoint(Bounds.MidX, Bounds.MidY + 8.0f) : new SKPoint(Bounds.MidX - 8.0f, Bounds.MidY + 12.0f);
@@ -119,25 +143,27 @@ public class JupiterSelectorSwitchElement : DeckElementBase, IActionDeckElement
         float dy = point.Y - center.Y;
         float distSq = dx * dx + dy * dy;
 
+        JupiterModeDialPosition nextPosition;
         if (distSq <= 24.0f * 24.0f)
         {
-            ModeDialState.Position = ModeDialState.Position switch
+            nextPosition = ModeDialState.Position switch
             {
                 JupiterModeDialPosition.Off => JupiterModeDialPosition.Speed19,
                 JupiterModeDialPosition.Speed19 => JupiterModeDialPosition.Speed9,
                 JupiterModeDialPosition.Speed9 => JupiterModeDialPosition.Amplifier,
                 _ => JupiterModeDialPosition.Off
             };
-            return;
         }
-
-        if (MathF.Abs(dy) >= MathF.Abs(dx))
+        else if (MathF.Abs(dy) >= MathF.Abs(dx))
         {
-            ModeDialState.Position = dy < 0.0f ? JupiterModeDialPosition.Off : JupiterModeDialPosition.Speed19;
-            return;
+            nextPosition = dy < 0.0f ? JupiterModeDialPosition.Off : JupiterModeDialPosition.Speed9;
+        }
+        else
+        {
+            nextPosition = dx < 0.0f ? JupiterModeDialPosition.Speed19 : JupiterModeDialPosition.Amplifier;
         }
 
-        ModeDialState.Position = dx < 0.0f ? JupiterModeDialPosition.Speed19 : JupiterModeDialPosition.Amplifier;
+        ModeDialState.SelectPosition(nextPosition);
     }
 
     private DeckButtonAction ResolveTransportZoneAction(SKPoint point)
@@ -190,30 +216,7 @@ public class JupiterSelectorSwitchElement : DeckElementBase, IActionDeckElement
             _ => 180.0f
         };
     }
-
-    private float ResolveTransportAngle(DeckRenderState state)
-    {
-        if (TransportState is not null)
-        {
-            if (TransportState.SeekMode == DeckSeekMode.Rewind)
-            {
-                return -52.0f;
-            }
-
-            if (TransportState.SeekMode == DeckSeekMode.FastForward)
-            {
-                return 52.0f;
-            }
-        }
-
-        return state.Status switch
-        {
-            PlaybackStatus.Playing => 64.0f,
-            PlaybackStatus.Paused => 64.0f,
-            _ => 0.0f
-        };
-    }
-
+    
     private void RenderModeDialLabels(SKCanvas canvas, SKPoint center, float radius)
     {
         SKFont labelFont = DeckFonts.GetSans(11.5f, true);
@@ -306,30 +309,38 @@ public class JupiterSelectorSwitchElement : DeckElementBase, IActionDeckElement
         canvas.Restore();
     }
 
-    private static void RenderTransportLeverArm(SKCanvas canvas, SKPoint center, float radius, float pointerAngleDeg)
+    private static void RenderTransportLeverArm(SKCanvas canvas, SKPoint center, float radius, float pointerAngleDeg, bool isPushedIn)
     {
+        float sinkOffset = isPushedIn ? 2.0f : 0.0f;
+        float shadowOffsetX = isPushedIn ? 1.0f : 3.0f;
+        float shadowOffsetY = isPushedIn ? 1.5f : 4.0f;
+
         canvas.Save();
-        canvas.Translate(center.X, center.Y);
+        canvas.Translate(center.X, center.Y + sinkOffset);
         canvas.RotateDegrees(pointerAngleDeg);
 
         float barW = radius * 0.34f;
         float pointerLen = radius * 0.84f;
         float handleTailLen = radius * 1.38f;
 
-        SKRect shadowRect = new(-barW * 0.5f + 3.0f, -pointerLen + 4.0f, barW * 0.5f + 3.0f, handleTailLen + 4.0f);
-        using (SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, 140), IsAntialias = true })
+        SKRect shadowRect = new(-barW * 0.5f + shadowOffsetX, -pointerLen + shadowOffsetY, barW * 0.5f + shadowOffsetX, handleTailLen + shadowOffsetY);
+        using (SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, isPushedIn ? (byte)95 : (byte)140), IsAntialias = true })
         {
             canvas.DrawRoundRect(shadowRect, 5.0f, 5.0f, shadowPaint);
         }
 
         SKRect leverRect = new(-barW * 0.5f, -pointerLen, barW * 0.5f, handleTailLen);
-        using (SKShader leverShader = SKShader.CreateLinearGradient(new SKPoint(leverRect.Left, leverRect.Top), new SKPoint(leverRect.Right, leverRect.Top), new[] { new SKColor(62, 66, 72), new SKColor(28, 30, 34), new SKColor(16, 17, 20) }, new[] { 0.0f, 0.48f, 1.0f }, SKShaderTileMode.Clamp))
+        SKColor c1 = isPushedIn ? new SKColor(46, 50, 56) : new SKColor(62, 66, 72);
+        SKColor c2 = isPushedIn ? new SKColor(22, 24, 28) : new SKColor(28, 30, 34);
+        SKColor c3 = isPushedIn ? new SKColor(12, 13, 16) : new SKColor(16, 17, 20);
+        using (SKShader leverShader = SKShader.CreateLinearGradient(new SKPoint(leverRect.Left, leverRect.Top), new SKPoint(leverRect.Right, leverRect.Top), new[] { c1, c2, c3 }, new[] { 0.0f, 0.48f, 1.0f }, SKShaderTileMode.Clamp))
         using (SKPaint leverPaint = new() { Shader = leverShader, IsAntialias = true })
         {
             canvas.DrawRoundRect(leverRect, 5.0f, 5.0f, leverPaint);
         }
 
-        using (SKPaint rimPaint = new() { Color = new SKColor(125, 130, 138, 135), Style = SKPaintStyle.Stroke, StrokeWidth = 1.0f, IsAntialias = true })
+        SKColor rimColor = isPushedIn ? new SKColor(225, 145, 50, 170) : new SKColor(125, 130, 138, 135);
+        using (SKPaint rimPaint = new() { Color = rimColor, Style = SKPaintStyle.Stroke, StrokeWidth = isPushedIn ? 1.3f : 1.0f, IsAntialias = true })
         {
             canvas.DrawRoundRect(leverRect, 5.0f, 5.0f, rimPaint);
         }
