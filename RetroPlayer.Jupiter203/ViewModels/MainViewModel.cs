@@ -13,7 +13,7 @@ namespace RetroPlayer.Jupiter203.ViewModels;
 /// </summary>
 public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203Settings>
 {
-    public MainViewModel(IAudioPlayerService audioService, RetroPlayer.Base.Services.IFilePickerService filePickerService, IDeckSettingsService<Jupiter203Settings> settingsService) : base(audioService, filePickerService, settingsService)
+    public MainViewModel(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<Jupiter203Settings> settingsService) : base(audioService, filePickerService, settingsService)
     {
     }
 

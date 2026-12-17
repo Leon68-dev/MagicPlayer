@@ -16,10 +16,10 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         NAudioPlayerService audioService = new();
-        Base.Services.WpfFilePickerService filePicker = new();
+        WpfFilePickerService filePicker = new();
         JsonDeckSettingsService<Jupiter203Settings> settingsService = new("Jupiter203");
 
         MainViewModel viewModel = new(audioService, filePicker, settingsService);
-        DeckCanvas.Attach(this, viewModel);
+        DeckCanvas.Attach(this, viewModel, "Reel-to-Reel Tape • Playlist", "TAPE PLAYLIST");
     }
 }
