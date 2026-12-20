@@ -228,8 +228,8 @@ public class MayakLeverSwitchElement : DeckElementBase, IActionDeckElement
 
         return state.Status switch
         {
-            PlaybackStatus.Playing => 142.0f,
-            PlaybackStatus.Paused => 142.0f,
+            PlaybackStatus.Playing => 124.0f,
+            PlaybackStatus.Paused => 124.0f,
             _ => 180.0f
         };
     }
