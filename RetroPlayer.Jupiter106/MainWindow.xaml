@@ -1,0 +1,16 @@
+﻿<Window x:Class="RetroPlayer.Jupiter106.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:baseViews="clr-namespace:RetroPlayer.Base.Views;assembly=RetroPlayer.Base"
+        mc:Ignorable="d"
+        Title="RetroPlayer • Юпитер МК-106С"
+        Width="940" Height="965"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <baseViews:DeckCanvasView x:Name="DeckCanvas"/>
+</Window>

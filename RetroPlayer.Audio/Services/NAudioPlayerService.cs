@@ -7,11 +7,12 @@ namespace RetroPlayer.Audio.Services;
 /// <summary>
 /// NAudio-based implementation of IAudioPlayerService with real-time DSP and VU metering.
 /// </summary>
-public sealed class NAudioPlayerService : IAudioPlayerService
+public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizerService
 {
     private WaveOut? _waveOut;
     private AudioFileReader? _audioReader;
     private TapeDspSampleProvider? _dsp;
+    private GraphicEqualizerSampleProvider? _equalizer;
 
     private AudioPlaybackStatus _status = AudioPlaybackStatus.Stopped;
     private bool _suppressPlaybackEnded;
@@ -28,6 +29,11 @@ public sealed class NAudioPlayerService : IAudioPlayerService
     private float _noiseReductionAmount = 0.6f;
     private bool _isMono;
     private bool _isMuted;
+    private float _eq40Hz = 0.5f;
+    private float _eq125Hz = 0.5f;
+    private float _eq630Hz = 0.5f;
+    private float _eq4kHz = 0.5f;
+    private float _eq14kHz = 0.5f;
     public event EventHandler? PlaybackEnded;
     public event EventHandler<AudioPlaybackStatus>? StatusChanged;
 
@@ -156,6 +162,61 @@ public sealed class NAudioPlayerService : IAudioPlayerService
         }
     }
 
+    public float Eq40Hz
+    {
+        get => _eq40Hz;
+        set
+        {
+            _eq40Hz = Math.Clamp(value, 0.0f, 1.0f);
+            if (_equalizer is not null)
+                _equalizer.Eq40Hz = _eq40Hz;
+        }
+    }
+
+    public float Eq125Hz
+    {
+        get => _eq125Hz;
+        set
+        {
+            _eq125Hz = Math.Clamp(value, 0.0f, 1.0f);
+            if (_equalizer is not null)
+                _equalizer.Eq125Hz = _eq125Hz;
+        }
+    }
+
+    public float Eq630Hz
+    {
+        get => _eq630Hz;
+        set
+        {
+            _eq630Hz = Math.Clamp(value, 0.0f, 1.0f);
+            if (_equalizer is not null)
+                _equalizer.Eq630Hz = _eq630Hz;
+        }
+    }
+
+    public float Eq4kHz
+    {
+        get => _eq4kHz;
+        set
+        {
+            _eq4kHz = Math.Clamp(value, 0.0f, 1.0f);
+            if (_equalizer is not null)
+                _equalizer.Eq4kHz = _eq4kHz;
+        }
+    }
+
+    public float Eq14kHz
+    {
+        get => _eq14kHz;
+        set
+        {
+            _eq14kHz = Math.Clamp(value, 0.0f, 1.0f);
+            if (_equalizer is not null)
+                _equalizer.Eq14kHz = _eq14kHz;
+        }
+    }
+
     public float VuLeft => _status == AudioPlaybackStatus.Playing ? (_dsp?.VuLeft ?? 0.0f) : 0.0f;
     public float VuRight => _status == AudioPlaybackStatus.Playing ? (_dsp?.VuRight ?? 0.0f) : 0.0f;
     public bool PeakLeft => _status == AudioPlaybackStatus.Playing && (_dsp?.PeakLeft ?? false);
@@ -170,7 +231,16 @@ public sealed class NAudioPlayerService : IAudioPlayerService
         UnloadCurrent();
 
         _audioReader = new AudioFileReader(filePath);
-        _dsp = new TapeDspSampleProvider(_audioReader)
+        _equalizer = new GraphicEqualizerSampleProvider(_audioReader)
+        {
+            Eq40Hz = _eq40Hz,
+            Eq125Hz = _eq125Hz,
+            Eq630Hz = _eq630Hz,
+            Eq4kHz = _eq4kHz,
+            Eq14kHz = _eq14kHz
+        };
+
+        _dsp = new TapeDspSampleProvider(_equalizer)
         {
             VolumeMode = _volumeMode,
             MasterVolume = _masterVolume,
@@ -302,6 +372,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService
         }
 
         _dsp = null;
+        _equalizer = null;
 
         if (_audioReader is not null)
         {

@@ -2,6 +2,7 @@
   <Project Path="RetroPlayer.Audio/RetroPlayer.Audio.csproj" Id="ee6988fe-cad3-4e4d-96cc-6554634fce2d" />
   <Project Path="RetroPlayer.Base/RetroPlayer.Base.csproj" Id="8c8a9b5b-ab3c-41b0-bd6a-00445a1e8256" />
   <Project Path="RetroPlayer.Elements/RetroPlayer.Elements.csproj" Id="6850f3b1-8401-49d8-9ad0-b810738a72b5" />
+  <Project Path="RetroPlayer.Jupiter106/RetroPlayer.Jupiter106.csproj" Id="4e5a615b-af52-4ba5-9a3a-0365b8212d05" />
   <Project Path="RetroPlayer.Jupiter203/RetroPlayer.Jupiter203.csproj" Id="2285d705-fe62-4421-89a6-b3cca8f9e9b9" />
   <Project Path="RetroPlayer.Mayak205/RetroPlayer.Mayak205.csproj" Id="4052903a-85d1-49ac-b05d-0af835d1d7ce" />
   <Project Path="RetroPlayer.Mayak232/RetroPlayer.Mayak232.csproj" Id="7a5aa2e5-c6a2-450f-9854-f73328d8e7ff" />
