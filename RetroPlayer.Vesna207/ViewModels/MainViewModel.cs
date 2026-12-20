@@ -61,16 +61,17 @@ public sealed class MainViewModel : DeckMainViewModelBase<Vesna207Settings>
     {
         if (!isRightButton && action == DeckButtonAction.Rewind)
         {
-            PlayPreviousTrack();
+            PlayNextTrack();
             return;
         }
 
         if (!isRightButton && action == DeckButtonAction.FastForward)
         {
-            PlayNextTrack();
+            PlayPreviousTrack();
             return;
         }
 
         base.HandleDeckAction(action, isRightButton);
     }
+
 }

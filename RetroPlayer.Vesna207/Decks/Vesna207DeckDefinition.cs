@@ -180,7 +180,7 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         });
 
         // 4. Protruding right-upper VU meter bridge, 4 auxiliary switches, and dual dB meters
-        Add(new PanelPlateElement
+        Add(new Vesna207VuBridgeHoodElement
         {
             Id = "vu_bridge_hood",
             Bounds = new SKRect(344.0f, 92.0f, 678.0f, 226.0f),
@@ -194,13 +194,15 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new Vesna207PushToggleElement
         {
             Id = "btn_ssp",
-            Bounds = new SKRect(372.0f, 95.0f, 382.0f, 105.0f),
+            Bounds = new SKRect(424.0f, 81.0f, 436.0f, 93.0f),
             SwitchKind = Vesna207SwitchKind.NoiseReduction,
-            IsMetallicCap = true,
+            IsTopCylinder = true,
+            IsMetallicCap = false,
+            CapColor = new SKColor(28, 30, 34),
             Label = "СШП/МК",
             LabelPlacement = LabelPlacement.Bottom,
-            LabelOffset = 2.0f,
-            LabelFontSize = 6.4f,
+            LabelOffset = 5.0f,
+            LabelFontSize = 5.8f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
@@ -209,13 +211,15 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new Vesna207PushToggleElement
         {
             Id = "btn_stereo_mono",
-            Bounds = new SKRect(426.0f, 95.0f, 436.0f, 105.0f),
+            Bounds = new SKRect(472.0f, 81.0f, 484.0f, 93.0f),
             SwitchKind = Vesna207SwitchKind.StereoMono,
-            IsMetallicCap = true,
+            IsTopCylinder = true,
+            IsMetallicCap = false,
+            CapColor = new SKColor(28, 30, 34),
             Label = "СТЕРЕО/МОНО",
             LabelPlacement = LabelPlacement.Bottom,
-            LabelOffset = 2.0f,
-            LabelFontSize = 6.4f,
+            LabelOffset = 5.0f,
+            LabelFontSize = 5.8f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
@@ -224,14 +228,16 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new Vesna207PushToggleElement
         {
             Id = "btn_tape_type",
-            Bounds = new SKRect(488.0f, 95.0f, 498.0f, 105.0f),
+            Bounds = new SKRect(520.0f, 81.0f, 532.0f, 93.0f),
             SwitchKind = Vesna207SwitchKind.ChromeTape,
             AuxState = AuxState,
-            IsMetallicCap = true,
+            IsTopCylinder = true,
+            IsMetallicCap = false,
+            CapColor = new SKColor(28, 30, 34),
             Label = "Fe2O3/CrO2",
             LabelPlacement = LabelPlacement.Bottom,
-            LabelOffset = 2.0f,
-            LabelFontSize = 6.4f,
+            LabelOffset = 5.0f,
+            LabelFontSize = 5.8f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
@@ -240,14 +246,16 @@ public sealed class Vesna207DeckDefinition : DeckDefinition
         Add(new Vesna207PushToggleElement
         {
             Id = "btn_aruz",
-            Bounds = new SKRect(544.0f, 95.0f, 554.0f, 105.0f),
+            Bounds = new SKRect(568.0f, 81.0f, 580.0f, 93.0f),
             SwitchKind = Vesna207SwitchKind.Aruz,
             AuxState = AuxState,
-            IsMetallicCap = true,
+            IsTopCylinder = true,
+            IsMetallicCap = false,
+            CapColor = new SKColor(28, 30, 34),
             Label = "АРУЗ",
             LabelPlacement = LabelPlacement.Bottom,
-            LabelOffset = 2.0f,
-            LabelFontSize = 6.4f,
+            LabelOffset = 5.0f,
+            LabelFontSize = 5.8f,
             LabelBold = false,
             LabelColor = new SKColor(32, 34, 38),
             ZIndex = 4
