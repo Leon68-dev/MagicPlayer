@@ -219,11 +219,13 @@ public class TransportLegendPlateElement : PanelPlateElement
         canvas.DrawCircle(cx, cy, r, strokePaint);
 
         using SKPath path = new();
-        path.MoveTo(cx - r * 0.36f, cy - r * 0.90f);
-        path.QuadTo(cx, cy - r * 0.32f, cx + r * 0.36f, cy - r * 0.90f);
+        path.MoveTo(cx - r, cy);
+        path.LineTo(cx - r * 0.5f, cy);
+        path.LineTo(cx, cy + r);
 
-        path.MoveTo(cx - r * 0.74f, cy + r * 0.62f);
-        path.QuadTo(cx, cy - r * 0.25f, cx + r * 0.74f, cy + r * 0.62f);
+        path.MoveTo(cx + r, cy);
+        path.LineTo(cx + r * 0.5f, cy);
+        path.LineTo(cx, cy + r);
         canvas.DrawPath(path, strokePaint);
     }
 

@@ -37,8 +37,19 @@ public class MayakSilkscreenElement : DeckElementBase
     {
         float x = 114.0f;
         float y1 = 602.0f;
-        canvas.DrawCircle(x, y1, 7.0f, paint);
-        canvas.DrawCircle(x, y1, 2.0f, paint);
+        float r = 7.0f;
+        canvas.DrawCircle(x, y1, r, paint);
+        using (SKPath pauseIcon = new())
+        {
+            pauseIcon.MoveTo(x - r, y1);
+            pauseIcon.LineTo(x - r * 0.5f, y1);
+            pauseIcon.LineTo(x, y1 + r);
+
+            pauseIcon.MoveTo(x + r, y1);
+            pauseIcon.LineTo(x + r * 0.5f, y1);
+            pauseIcon.LineTo(x, y1 + r);
+            canvas.DrawPath(pauseIcon, paint);
+        }
 
         float y2 = 646.0f;
         using (SKPath speaker = new())
@@ -54,18 +65,31 @@ public class MayakSilkscreenElement : DeckElementBase
         }
 
         float y3 = 690.0f;
-        canvas.DrawArc(new SKRect(x - 6.5f, y3 - 6.5f, x + 6.5f, y3 + 6.5f), 180.0f, 180.0f, false, paint);
-        canvas.DrawRect(x - 7.5f, y3 - 1.0f, 3.5f, 6.5f, paint);
-        canvas.DrawRect(x + 4.0f, y3 - 1.0f, 3.5f, 6.5f, paint);
+        float stereoR = 5.8f;
+        float leftCx = x - 3.2f;
+        float rightCx = x + 3.2f;
 
-        canvas.DrawLine(110.0f, 722.0f, 110.0f, 754.0f, paint);
-        canvas.DrawLine(110.0f, 754.0f, 132.0f, 754.0f, paint);
-        canvas.DrawLine(162.0f, 754.0f, 178.0f, 754.0f, paint);
-        canvas.DrawLine(178.0f, 722.0f, 178.0f, 754.0f, paint);
+        using (SKPath rightClip = new())
+        {
+            rightClip.AddCircle(rightCx, y3, stereoR);
+            canvas.Save();
+            canvas.ClipPath(rightClip, SKClipOperation.Difference, antialias: true);
+            canvas.DrawCircle(leftCx, y3, stereoR, paint);
+            canvas.Restore();
+        }
+
+        canvas.DrawCircle(rightCx, y3, stereoR, paint);
+
+        using (SKPath trackBracket = new())
+        {
+            trackBracket.MoveTo(x, 701.0f);
+            trackBracket.LineTo(x, 757.0f);
+            trackBracket.LineTo(164.0f, 757.0f);
+            canvas.DrawPath(trackBracket, paint);
+        }
 
         SKFont smallFont = DeckFonts.GetSans(10.0f, true);
         DeckFonts.DrawText(canvas, "1-4", 147.0f, 752.0f, smallFont, InkColor, SKTextAlign.Center);
-        canvas.DrawLine(134.0f, 757.0f, 160.0f, 757.0f, paint);
         DeckFonts.DrawText(canvas, "3-2", 147.0f, 769.0f, smallFont, InkColor, SKTextAlign.Center);
     }
 
