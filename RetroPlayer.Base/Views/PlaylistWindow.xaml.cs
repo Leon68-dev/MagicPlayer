@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using RetroPlayer.Audio.Models;
 using RetroPlayer.Base.ViewModels;
@@ -13,10 +14,13 @@ namespace RetroPlayer.Base.Views;
 public partial class PlaylistWindow : Window
 {
     private bool _isDraggingSlider;
+    private bool _isThumbDragging;
+    private INotifyPropertyChanged? _subscribedViewModel;
 
     public PlaylistWindow()
     {
         InitializeComponent();
+        DataContextChanged += OnDataContextChanged;
     }
 
     public PlaylistWindow(string title, string playlistHeader) : this()
@@ -45,9 +49,81 @@ public partial class PlaylistWindow : Window
         }
     }
 
-    private void OnSliderMouseDown(object sender, MouseButtonEventArgs e) => _isDraggingSlider = true;
+    private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (_subscribedViewModel is not null)
+        {
+            _subscribedViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            _subscribedViewModel = null;
+        }
 
-    private void OnSliderMouseUp(object sender, MouseButtonEventArgs e)
+        if (e.NewValue is INotifyPropertyChanged notifyViewModel)
+        {
+            _subscribedViewModel = notifyViewModel;
+            _subscribedViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        }
+
+        SyncSliderFromViewModel();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!_isDraggingSlider && (e.PropertyName == nameof(IPlaylistViewModel.RenderState) || string.IsNullOrEmpty(e.PropertyName)))
+        {
+            SyncSliderFromViewModel();
+        }
+    }
+
+    private void SyncSliderFromViewModel()
+    {
+        if (DataContext is IPlaylistViewModel vm && vm.CurrentTrack is not null && vm.RenderState.Duration.TotalSeconds > 0.0)
+        {
+            TrackSlider.Value = Math.Clamp(vm.RenderState.TapeProgress, 0.0, 1.0);
+            return;
+        }
+
+        TrackSlider.Value = 0.0;
+    }
+
+    private void OnSliderMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _isDraggingSlider = true;
+
+        if (TrackSlider.Template.FindName("PART_Track", TrackSlider) is Track track && (track.Thumb is null || !track.Thumb.IsMouseOver))
+        {
+            TrackSlider.CaptureMouse();
+        }
+    }
+
+    private void OnSliderMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_isDraggingSlider || _isThumbDragging || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        if (TrackSlider.Template.FindName("PART_Track", TrackSlider) is Track track)
+        {
+            double value = track.ValueFromPoint(e.GetPosition(track));
+            TrackSlider.Value = Math.Clamp(value, TrackSlider.Minimum, TrackSlider.Maximum);
+        }
+    }
+
+    private void OnSliderMouseUp(object sender, MouseButtonEventArgs e) => CommitSliderSeek();
+
+    private void OnSliderDragStarted(object sender, DragStartedEventArgs e)
+    {
+        _isDraggingSlider = true;
+        _isThumbDragging = true;
+    }
+
+    private void OnSliderDragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        _isThumbDragging = false;
+        CommitSliderSeek();
+    }
+
+    private void CommitSliderSeek()
     {
         if (!_isDraggingSlider)
         {
@@ -55,9 +131,16 @@ public partial class PlaylistWindow : Window
         }
 
         _isDraggingSlider = false;
-        if (sender is Slider slider && DataContext is IPlaylistViewModel vm && vm.CurrentTrack is not null)
+        _isThumbDragging = false;
+
+        if (TrackSlider.IsMouseCaptured)
         {
-            double targetSeconds = slider.Value * vm.RenderState.Duration.TotalSeconds;
+            TrackSlider.ReleaseMouseCapture();
+        }
+
+        if (DataContext is IPlaylistViewModel vm && vm.CurrentTrack is not null && vm.RenderState.Duration.TotalSeconds > 0.0)
+        {
+            double targetSeconds = TrackSlider.Value * vm.RenderState.Duration.TotalSeconds;
             vm.SeekRelative(targetSeconds - vm.RenderState.Position.TotalSeconds);
         }
     }

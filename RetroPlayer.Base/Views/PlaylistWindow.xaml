@@ -161,6 +161,15 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#262930"/>
+            <Setter Property="Foreground" Value="#F3F4F6"/>
+            <Setter Property="BorderBrush" Value="#4B5262"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="16">
@@ -187,8 +196,14 @@
 
                     <TextBlock Grid.Column="0" Text="{Binding RenderState.Position, StringFormat='{}{0:mm\\:ss}'}" Foreground="#9CA3AF" VerticalAlignment="Center"/>
                     <Slider Grid.Column="1" x:Name="TrackSlider" Margin="10,0" VerticalAlignment="Center"
-                            Minimum="0" Maximum="1" Value="{Binding RenderState.TapeProgress, Mode=OneWay}"
-                            PreviewMouseDown="OnSliderMouseDown" PreviewMouseUp="OnSliderMouseUp"/>
+                            Minimum="0" Maximum="1"
+                            IsMoveToPointEnabled="True"
+                            Cursor="Hand"
+                            PreviewMouseLeftButtonDown="OnSliderMouseDown"
+                            PreviewMouseMove="OnSliderMouseMove"
+                            PreviewMouseLeftButtonUp="OnSliderMouseUp"
+                            Thumb.DragStarted="OnSliderDragStarted"
+                            Thumb.DragCompleted="OnSliderDragCompleted"/>                    
                     <TextBlock Grid.Column="2" Text="{Binding RenderState.Duration, StringFormat='{}{0:mm\\:ss}'}" Foreground="#9CA3AF" VerticalAlignment="Center"/>
                 </Grid>
             </StackPanel>
