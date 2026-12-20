@@ -13,11 +13,18 @@ public abstract class TranslucentReelElementBase : ReelToReelElement
     public SKPoint TapeGuidePoint { get; init; } = new SKPoint(374.0f, 675.0f);
     public bool ShowTapeRibbon { get; init; } = true;
 
+    private bool _hasMountedReel;
+
+    public ReelSelectionState? ReelState { get; init; }
+    public bool CycleStyleOnClick { get; init; }
+
     /// <summary>
     /// Renders the model-specific turntable when idle, or the tape ribbon, tape pack, translucent flange, and spindle lock when loaded.
     /// </summary>
     protected override void RenderCore(SKCanvas canvas, DeckRenderState state)
     {
+        _hasMountedReel = state.HasTrack;
+
         float cx = Bounds.MidX;
         float cy = Bounds.MidY;
         float reelRadius = MathF.Min(Bounds.Width, Bounds.Height) * 0.5f;
@@ -62,7 +69,7 @@ public abstract class TranslucentReelElementBase : ReelToReelElement
             canvas.DrawCircle(cx, cy, reelRadius - 1.5f, hoverPaint);
         }
     }
-
+    
     /// <summary>
     /// Renders the bare turntable underneath the reel.
     /// </summary>
@@ -80,6 +87,12 @@ public abstract class TranslucentReelElementBase : ReelToReelElement
     /// </summary>
     protected virtual void RenderLoadedFlange(SKCanvas canvas, float cx, float cy, float reelRadius, float hubRadius, float angleDeg)
     {
+        if (ReelState is not null)
+        {
+            ReelFlangeLibrary.RenderFlange(canvas, ReelState.CurrentStyle, cx, cy, reelRadius, hubRadius, angleDeg);
+            return;
+        }
+
         RenderThreeWindowFlange(canvas, cx, cy, reelRadius, hubRadius, angleDeg);
     }
 
@@ -215,4 +228,21 @@ public abstract class TranslucentReelElementBase : ReelToReelElement
         using SKPaint pinPaint = new() { Color = new SKColor(16, 18, 20), IsAntialias = true };
         canvas.DrawCircle(cx, cy, MathF.Max(4.0f, radius * 0.34f), pinPaint);
     }
+
+    /// <summary>
+    /// Cycles the shared reel flange style when clicking a mounted spool configured with CycleStyleOnClick, or triggers the default action otherwise.
+    /// </summary>
+    public override bool OnPointerUp(SKPoint point, bool isRightButton)
+    {
+        if (IsPressed && CycleStyleOnClick && _hasMountedReel && ReelState is not null && !isRightButton && HitTest(point))
+        {
+            IsPressed = false;
+            ReelState.CycleNext();
+            return true;
+        }
+
+        return base.OnPointerUp(point, isRightButton);
+    }
+
+
 }

@@ -16,6 +16,7 @@ public sealed class Jupiter106DeckDefinition : DeckDefinition
     public Jupiter106MonoSwitchState MonoState { get; } = new();
     public Jupiter106DecorativeButtonsState DecorativeState { get; } = new();
     public Jupiter106EqualizerState EqualizerState { get; } = new();
+    public ReelSelectionState ReelState { get; } = new();
 
     public Jupiter106DeckDefinition()
     {
@@ -260,7 +261,7 @@ public sealed class Jupiter106DeckDefinition : DeckDefinition
             ZIndex = 2
         });
 
-        // 9. Two 3-window translucent 496px reels with tape ribbon rendered above the mode selector frame
+        // 9. Two translucent 496px reels with shared library style cycling on the left mounted spool
         Add(new Jupiter106ReelElement
         {
             Id = "reel_left",
@@ -270,8 +271,8 @@ public sealed class Jupiter106DeckDefinition : DeckDefinition
             TensionRollerPoint = new SKPoint(333.0f, 633.0f),
             TurntableRadius = 118.0f,
             TapeGuidePoint = new SKPoint(378.0f, 674.0f),
-            FlangeColor = new SKColor(158, 164, 170, 115),
-            FlangeRimColor = new SKColor(226, 230, 236, 185),
+            ReelState = ReelState,
+            CycleStyleOnClick = true,
             ZIndex = 3
         });
 
@@ -283,8 +284,8 @@ public sealed class Jupiter106DeckDefinition : DeckDefinition
             UseTensionRoller = false,
             TurntableRadius = 118.0f,
             TapeGuidePoint = new SKPoint(742.0f, 674.0f),
-            FlangeColor = new SKColor(138, 144, 150, 126),
-            FlangeRimColor = new SKColor(220, 224, 230, 185),
+            ReelState = ReelState,
+            CycleStyleOnClick = false,
             ZIndex = 3
         });
 

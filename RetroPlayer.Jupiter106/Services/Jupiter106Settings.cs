@@ -1,4 +1,5 @@
 ﻿using RetroPlayer.Base.Services;
+using RetroPlayer.Elements.Models;
 
 namespace RetroPlayer.Jupiter106.Services;
 
@@ -12,6 +13,7 @@ public sealed class Jupiter106Settings : DeckSettingsBase
     public float Eq630Hz { get; set; } = 0.50f;
     public float Eq4kHz { get; set; } = 0.50f;
     public float Eq14kHz { get; set; } = 0.50f;
+    public ReelStyle ReelStyle { get; set; } = ReelStyle.ThreeSectorWindows;
 
     public Jupiter106Settings()
     {

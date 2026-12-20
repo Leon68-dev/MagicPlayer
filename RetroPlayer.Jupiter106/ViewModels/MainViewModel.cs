@@ -23,7 +23,7 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter106Settings>
     protected override IDeckDefinition CreateDeck() => new Jupiter106DeckDefinition();
 
     /// <summary>
-    /// Restores mono latches, tape speed, and 5-band equalizer levels from persisted settings.
+    /// Restores mono latches, tape speed, reel style, and 5-band equalizer levels from persisted settings.
     /// </summary>
     protected override void OnSettingsLoaded(Jupiter106Settings settings)
     {
@@ -35,6 +35,7 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter106Settings>
         deck.MonoState.ApplyMonoState(settings.IsMono);
         deck.ModeDialState.TapeSpeed = settings.TapeSpeed == 9 ? 9 : 19;
         deck.ModeDialState.Position = deck.ModeDialState.TapeSpeed == 9 ? Jupiter106ModeDialPosition.Speed95 : Jupiter106ModeDialPosition.Speed19;
+        deck.ReelState.CurrentStyle = settings.ReelStyle;
 
         deck.EqualizerState.Band40Hz = Math.Clamp(settings.Eq40Hz, 0.0f, 1.0f);
         deck.EqualizerState.Band125Hz = Math.Clamp(settings.Eq125Hz, 0.0f, 1.0f);
@@ -55,7 +56,7 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter106Settings>
     }
 
     /// <summary>
-    /// Saves the active tape speed and 5-band graphic equalizer positions into persistent settings.
+    /// Saves the active tape speed, selected reel style, and 5-band graphic equalizer positions into persistent settings.
     /// </summary>
     protected override void OnSavingSettings(Jupiter106Settings settings)
     {
@@ -65,6 +66,7 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter106Settings>
         }
 
         settings.TapeSpeed = deck.ModeDialState.TapeSpeed;
+        settings.ReelStyle = deck.ReelState.CurrentStyle;
         settings.Eq40Hz = deck.EqualizerState.Band40Hz;
         settings.Eq125Hz = deck.EqualizerState.Band125Hz;
         settings.Eq630Hz = deck.EqualizerState.Band630Hz;
