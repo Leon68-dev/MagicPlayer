@@ -321,8 +321,15 @@ public class NotaKeyElement : DeckButtonBase
     {
         float r = size * 0.44f;
         canvas.DrawCircle(cx, cy, r, paint);
-        canvas.DrawLine(cx - r * 0.45f, cy - r * 0.25f, cx + r * 0.45f, cy - r * 0.25f, paint);
-        canvas.DrawLine(cx - r * 0.45f, cy + r * 0.25f, cx + r * 0.45f, cy + r * 0.25f, paint);
+        using SKPath pauseIcon = new();
+        pauseIcon.MoveTo(cx - r, cy);
+        pauseIcon.LineTo(cx - r * 0.5f, cy);
+        pauseIcon.LineTo(cx, cy + r);
+
+        pauseIcon.MoveTo(cx + r, cy);
+        pauseIcon.LineTo(cx + r * 0.5f, cy);
+        pauseIcon.LineTo(cx, cy + r);
+        canvas.DrawPath(pauseIcon, paint);
     }
 
     private static void DrawVectorDigit1(SKCanvas canvas, float cx, float cy, float h, SKPaint paint)
