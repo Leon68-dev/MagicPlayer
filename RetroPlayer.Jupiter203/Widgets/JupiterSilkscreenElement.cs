@@ -35,8 +35,18 @@ public class JupiterSilkscreenElement : DeckElementBase
     {
         float cx = 1004.0f;
         float cy = 766.0f;
-        canvas.DrawCircle(cx, cy, 7.0f, paint);
-        canvas.DrawCircle(cx, cy, 2.2f, paint);
+        float r = 7.0f;
+        canvas.DrawCircle(cx, cy, r, paint);
+
+        using SKPath pauseIcon = new();
+        pauseIcon.MoveTo(cx - r, cy);
+        pauseIcon.LineTo(cx - r * 0.5f, cy);
+        pauseIcon.LineTo(cx, cy + r);
+
+        pauseIcon.MoveTo(cx + r, cy);
+        pauseIcon.LineTo(cx + r * 0.5f, cy);
+        pauseIcon.LineTo(cx, cy + r);
+        canvas.DrawPath(pauseIcon, paint);
     }
 
     private void RenderToneAndVolumeLabels(SKCanvas canvas, SKPaint paint)
