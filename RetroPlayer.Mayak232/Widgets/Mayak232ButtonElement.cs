@@ -230,10 +230,39 @@ public class Mayak232ButtonElement : DeckButtonBase
                 break;
 
             case Mayak232ButtonIcon.InputSource:
-                canvas.DrawLine(cx - s * 1.4f, cy, cx - s * 0.5f, cy, strokePaint);
-                canvas.DrawLine(cx + s * 0.5f, cy, cx + s * 1.4f, cy, strokePaint);
-                canvas.DrawCircle(cx - s * 0.2f, cy, s * 0.18f, strokePaint);
-                canvas.DrawCircle(cx + s * 0.22f, cy, s * 0.18f, strokePaint);
+                float lineY = cy - 1.5f;
+                float spanEndX = cx + 120.0f;
+                float midX = (cx + spanEndX) * 0.5f;
+
+                canvas.DrawLine(cx, lineY, midX - 18.0f, lineY, strokePaint);
+                canvas.DrawLine(midX + 18.0f, lineY, spanEndX, lineY, strokePaint);
+
+                float micLeft = midX - 14.0f;
+                float micTop = lineY - 9.0f;
+                float micBot = lineY - 0.5f;
+                using (SKPath micPath = new())
+                {
+                    micPath.MoveTo(micLeft, micTop);
+                    micPath.LineTo(micLeft, micBot);
+                    micPath.LineTo(micLeft + 2.0f, micBot);
+                    micPath.CubicTo(micLeft + 6.8f, micBot, micLeft + 6.8f, micTop, micLeft + 2.0f, micTop);
+                    micPath.Close();
+                    canvas.DrawPath(micPath, strokePaint);
+                }
+
+                canvas.DrawLine(midX - 4.5f, lineY + 0.5f, midX + 1.5f, lineY - 9.5f, strokePaint);
+
+                float antX = midX + 9.0f;
+                canvas.DrawRect(antX - 3.2f, lineY - 5.5f, 6.4f, 5.0f, strokePaint);
+                using (SKPath antPath = new())
+                {
+                    antPath.MoveTo(antX, lineY - 5.5f);
+                    antPath.LineTo(antX, lineY - 10.5f);
+                    antPath.MoveTo(antX - 3.2f, lineY - 12.2f);
+                    antPath.LineTo(antX, lineY - 8.5f);
+                    antPath.LineTo(antX + 3.2f, lineY - 12.2f);
+                    canvas.DrawPath(antPath, strokePaint);
+                }
                 break;
 
             case Mayak232ButtonIcon.MemoryMark:
@@ -290,13 +319,16 @@ public class Mayak232ButtonElement : DeckButtonBase
             case Mayak232ButtonIcon.CircleTapeHead:
                 float rPause = s * 0.44f;
                 canvas.DrawCircle(cx, cy, rPause, strokePaint);
-                using (SKPath arcs = new())
+                using (SKPath pauseIcon = new())
                 {
-                    arcs.MoveTo(cx - rPause * 0.36f, cy - rPause * 0.90f);
-                    arcs.QuadTo(cx, cy - rPause * 0.32f, cx + rPause * 0.36f, cy - rPause * 0.90f);
-                    arcs.MoveTo(cx - rPause * 0.74f, cy + rPause * 0.62f);
-                    arcs.QuadTo(cx, cy - rPause * 0.25f, cx + rPause * 0.74f, cy + rPause * 0.62f);
-                    canvas.DrawPath(arcs, strokePaint);
+                    pauseIcon.MoveTo(cx - rPause, cy);
+                    pauseIcon.LineTo(cx - rPause * 0.5f, cy);
+                    pauseIcon.LineTo(cx, cy + rPause);
+
+                    pauseIcon.MoveTo(cx + rPause, cy);
+                    pauseIcon.LineTo(cx + rPause * 0.5f, cy);
+                    pauseIcon.LineTo(cx, cy + rPause);
+                    canvas.DrawPath(pauseIcon, strokePaint);
                 }
                 break;
         }
