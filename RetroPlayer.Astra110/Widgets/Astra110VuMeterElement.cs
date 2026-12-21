@@ -6,12 +6,12 @@ using SkiaSharp;
 namespace RetroPlayer.Astra110.Widgets;
 
 /// <summary>
-/// Authentic white-face Astra-110-1 analog VU meter with segmented black/red dB scale and lower ribbed lens.
+/// Authentic white-face Astra-110-1 analog VU meter with segmented black/red dB scale, round pivot housing, and lower frosted lens.
 /// </summary>
 public class Astra110VuMeterElement : VuMeterElement
 {
     /// <summary>
-    /// Renders the recessed meter housing, white dial scale, moving red needle, and ribbed lower acrylic prism.
+    /// Renders the recessed meter housing, white dial scale, round pivot assembly, moving red needle, and frosted lower prism.
     /// </summary>
     protected override void RenderCore(SKCanvas canvas, DeckRenderState state)
     {
@@ -55,6 +55,7 @@ public class Astra110VuMeterElement : VuMeterElement
         }
 
         RenderAstraScale(canvas, faceRect);
+        RenderPivotHousing(canvas, faceRect);
         RenderNeedle(canvas, faceRect, level);
         RenderLowerRibbedPrism(canvas, faceRect);
         RenderGlassOverlay(canvas, faceRect);
@@ -132,14 +133,47 @@ public class Astra110VuMeterElement : VuMeterElement
         canvas.DrawRect(redMarker, markerPaint);
     }
 
+    private static void RenderPivotHousing(SKCanvas canvas, SKRect faceRect)
+    {
+        float cx = faceRect.MidX;
+        float cy = faceRect.Bottom - faceRect.Height * 0.27f;
+        float outerR = faceRect.Width * 0.165f;
+        float brassR = outerR * 0.72f;
+        float coreR = outerR * 0.34f;
+
+        // Soft cast shadow behind the circular pivot coil housing
+        using (SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, 75), MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 2.5f), IsAntialias = true })
+        {
+            canvas.DrawCircle(cx + 1.0f, cy + 2.0f, outerR, shadowPaint);
+        }
+
+        // Dark charcoal outer ring whose top rim peeks cleanly above the frosted lower lens
+        using (SKPaint outerRing = new() { Color = new SKColor(28, 30, 34), IsAntialias = true })
+        {
+            canvas.DrawCircle(cx, cy, outerR, outerRing);
+        }
+
+        // Inner warm brass/gold cylindrical core collar
+        using (SKShader brassShader = SKShader.CreateLinearGradient(new SKPoint(cx, cy - brassR), new SKPoint(cx, cy + brassR), new[] { new SKColor(232, 218, 172), new SKColor(178, 146, 86), new SKColor(94, 74, 40) }, new[] { 0.0f, 0.48f, 1.0f }, SKShaderTileMode.Clamp))
+        using (SKPaint brassPaint = new() { Shader = brassShader, IsAntialias = true })
+        {
+            canvas.DrawCircle(cx, cy, brassR, brassPaint);
+        }
+
+        using (SKPaint corePaint = new() { Color = new SKColor(46, 42, 36), IsAntialias = true })
+        {
+            canvas.DrawCircle(cx, cy, coreR, corePaint);
+        }
+    }
+
     private static void RenderNeedle(SKCanvas canvas, SKRect faceRect, float level)
     {
         float pivotX = faceRect.MidX;
-        float pivotY = faceRect.Bottom - 2.0f;
-        float needleLen = faceRect.Height * 0.95f;
+        float pivotY = faceRect.Bottom - faceRect.Height * 0.27f;
+        float needleLen = faceRect.Height * 0.64f;
 
-        // Swings from -130 deg (at 0 signal, resting over "20") to -48 deg (at full +5 dB)
-        float angleDeg = -130.0f + level * 82.0f;
+        // Swings from -127 deg (at 0 signal, resting over "20") to -53 deg (at full +5 dB)
+        float angleDeg = -127.0f + level * 74.0f;
         float rad = angleDeg * (MathF.PI / 180.0f);
         float tipX = pivotX + MathF.Cos(rad) * needleLen;
         float tipY = pivotY + MathF.Sin(rad) * needleLen;
@@ -155,22 +189,53 @@ public class Astra110VuMeterElement : VuMeterElement
 
     private static void RenderLowerRibbedPrism(SKCanvas canvas, SKRect faceRect)
     {
-        float prismTop = faceRect.Bottom - faceRect.Height * 0.34f;
+        float prismTop = faceRect.Bottom - faceRect.Height * 0.36f;
         SKRect prismRect = new(faceRect.Left, prismTop, faceRect.Right, faceRect.Bottom);
 
-        using (SKPaint frostBase = new() { Color = new SKColor(196, 198, 200, 125) })
+        canvas.Save();
+        canvas.ClipRect(prismRect);
+
+        // Diffused blurred dark/brass round pivot detail seen through the frosted lower lens
+        float pivotX = faceRect.MidX;
+        float pivotY = faceRect.Bottom - faceRect.Height * 0.27f;
+        float outerR = faceRect.Width * 0.175f;
+        float brassR = outerR * 0.68f;
+
+        using (SKMaskFilter blurFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 4.2f))
+        {
+            using SKPaint blurredRing = new() { Color = new SKColor(34, 34, 36, 155), MaskFilter = blurFilter, IsAntialias = true };
+            canvas.DrawCircle(pivotX, pivotY + 2.0f, outerR, blurredRing);
+
+            using SKPaint blurredBrass = new() { Color = new SKColor(186, 146, 78, 165), MaskFilter = blurFilter, IsAntialias = true };
+            canvas.DrawCircle(pivotX, pivotY + 3.0f, brassR, blurredBrass);
+        }
+
+        using (SKPaint frostBase = new() { Color = new SKColor(214, 216, 214, 118) })
         {
             canvas.DrawRect(prismRect, frostBase);
         }
 
-        using SKPaint darkRib = new() { Color = new SKColor(72, 76, 82, 68), StrokeWidth = 1.1f };
-        using SKPaint lightRib = new() { Color = new SKColor(255, 255, 255, 110), StrokeWidth = 1.0f };
+        // Fine cross-hatched micro-prism grid matching the frosted lower diffuser
+        using SKPaint darkRib = new() { Color = new SKColor(78, 82, 88, 62), StrokeWidth = 1.0f };
+        using SKPaint lightRib = new() { Color = new SKColor(255, 255, 255, 96), StrokeWidth = 1.0f };
 
-        for (float y = prismTop; y < faceRect.Bottom; y += 3.0f)
+        for (float y = prismTop; y < faceRect.Bottom; y += 2.8f)
         {
             canvas.DrawLine(faceRect.Left, y, faceRect.Right, y, darkRib);
             canvas.DrawLine(faceRect.Left, y + 1.2f, faceRect.Right, y + 1.2f, lightRib);
         }
+
+        for (float x = faceRect.Left; x < faceRect.Right; x += 2.8f)
+        {
+            canvas.DrawLine(x, prismTop, x, faceRect.Bottom, darkRib);
+        }
+
+        using (SKPaint topSeam = new() { Color = new SKColor(255, 255, 255, 130), StrokeWidth = 1.0f })
+        {
+            canvas.DrawLine(faceRect.Left, prismTop + 0.5f, faceRect.Right, prismTop + 0.5f, topSeam);
+        }
+
+        canvas.Restore();
     }
 
     private static void RenderGlassOverlay(SKCanvas canvas, SKRect faceRect)
