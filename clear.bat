@@ -1,5 +1,8 @@
 @echo off
 
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Astra110\bin"                                                                                                                                                                                            
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Astra110\obj"                                                                                                                                                                                            
+
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Audio\bin"                                                                                                                                                                                            
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Audio\obj"                                                                                                                                                                                            
 
@@ -8,6 +11,9 @@ rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Base\obj"
 
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Elements\bin"                                                                                                                                                                                              
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Elements\obj"
+
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter106\bin"
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter106\obj"
 
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203\bin"
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203\obj"
