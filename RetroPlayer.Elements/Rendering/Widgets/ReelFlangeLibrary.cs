@@ -64,16 +64,12 @@ public static class ReelFlangeLibrary
                 cutoutBevelColor = new SKColor(248, 250, 255, 175);
                 break;
 
+            case ReelStyle.TwoRectangularSlots:
             case ReelStyle.ThreeRectangularSlots:
+            case ReelStyle.FourRectangularSlots:
                 flangeColor = new SKColor(170, 176, 182, 118);
                 rimColor = new SKColor(232, 236, 240, 188);
                 cutoutBevelColor = new SKColor(236, 240, 244, 165);
-                break;
-
-            case ReelStyle.FiveOvalPetals:
-                flangeColor = new SKColor(210, 216, 222, 98);
-                rimColor = new SKColor(242, 246, 250, 196);
-                cutoutBevelColor = new SKColor(246, 249, 252, 175);
                 break;
 
             case ReelStyle.SixAlternatingCircles:
@@ -94,16 +90,20 @@ public static class ReelFlangeLibrary
     {
         switch (style)
         {
-            case ReelStyle.ThreeNarrowSpokes:
-                AddRoundedSectorCutouts(cutoutPath, cx, cy, reelRadius, hubRadius, angleDeg, count: 3, innerSweepDeg: 68.0f, outerSweepDeg: 95.0f, cornerRadius: 18.0f);
+            case ReelStyle.TwoRectangularSlots:
+                AddRectangularSlotCutouts(cutoutPath, cx, cy, reelRadius, hubRadius, angleDeg, count: 2);
                 break;
 
             case ReelStyle.ThreeRectangularSlots:
                 AddRectangularSlotCutouts(cutoutPath, cx, cy, reelRadius, hubRadius, angleDeg, count: 3);
                 break;
 
-            case ReelStyle.FiveOvalPetals:
-                AddRoundedSectorCutouts(cutoutPath, cx, cy, reelRadius, hubRadius, angleDeg, count: 5, innerSweepDeg: 40.0f, outerSweepDeg: 54.0f, cornerRadius: 16.0f);
+            case ReelStyle.FourRectangularSlots:
+                AddRectangularSlotCutouts(cutoutPath, cx, cy, reelRadius, hubRadius, angleDeg, count: 4);
+                break;
+
+            case ReelStyle.ThreeNarrowSpokes:
+                AddRoundedSectorCutouts(cutoutPath, cx, cy, reelRadius, hubRadius, angleDeg, count: 3, innerSweepDeg: 56.0f, outerSweepDeg: 108.5f, cornerRadius: 18.0f);
                 break;
 
             case ReelStyle.SixAlternatingCircles:
@@ -148,14 +148,16 @@ public static class ReelFlangeLibrary
     private static void AddRoundedSectorCutouts(SKPath cutoutPath, float cx, float cy, float reelRadius, float hubRadius, float angleDeg, int count, float innerSweepDeg, float outerSweepDeg, float cornerRadius)
     {
         float rIn = hubRadius + 12.0f;
-        float rOut = reelRadius - MathF.Max(14.0f, reelRadius * 0.085f);
+        float rOut = reelRadius - MathF.Max(20.0f, reelRadius * 0.12f);
         float stepDeg = 360.0f / count;
         float halfInDeg = innerSweepDeg * 0.5f;
         float halfOutDeg = outerSweepDeg * 0.5f;
 
-        float inArcRoundDeg = MathF.Min(halfInDeg * 0.45f, (cornerRadius / MathF.Max(10.0f, rIn)) * (180.0f / MathF.PI));
-        float outArcRoundDeg = MathF.Min(halfOutDeg * 0.42f, (cornerRadius / MathF.Max(10.0f, rOut)) * (180.0f / MathF.PI));
-        float radialRound = MathF.Min(cornerRadius, (rOut - rIn) * 0.30f);
+        float rCornerIn = MathF.Min(cornerRadius, (rOut - rIn) * 0.25f);
+        float rCornerOut = MathF.Min(12.0f, (rOut - rIn) * 0.20f);
+
+        float inArcRoundDeg = MathF.Min(halfInDeg * 0.45f, (rCornerIn / MathF.Max(10.0f, rIn)) * (180.0f / MathF.PI));
+        float outArcRoundDeg = MathF.Min(halfOutDeg * 0.35f, (rCornerOut / MathF.Max(10.0f, rOut)) * (180.0f / MathF.PI));
 
         SKRect outerArcRect = new(cx - rOut, cy - rOut, cx + rOut, cy + rOut);
         SKRect innerArcRect = new(cx - rIn, cy - rIn, cx + rIn, cy + rIn);
@@ -168,31 +170,43 @@ public static class ReelFlangeLibrary
             float outStartDeg = midDeg - halfOutDeg;
             float outEndDeg = midDeg + halfOutDeg;
 
-            SKPoint pInStartCorner = Polar(cx, cy, rIn, inStartDeg);
+            SKPoint v0 = Polar(cx, cy, rIn, inStartDeg);
+            SKPoint v1 = Polar(cx, cy, rIn, inEndDeg);
+            SKPoint v2 = Polar(cx, cy, rOut, outEndDeg);
+            SKPoint v3 = Polar(cx, cy, rOut, outStartDeg);
+
+            float dxRight = v2.X - v1.X;
+            float dyRight = v2.Y - v1.Y;
+            float lenRight = MathF.Max(1.0f, MathF.Sqrt(dxRight * dxRight + dyRight * dyRight));
+            float uRightX = dxRight / lenRight;
+            float uRightY = dyRight / lenRight;
+
+            float dxLeft = v3.X - v0.X;
+            float dyLeft = v3.Y - v0.Y;
+            float lenLeft = MathF.Max(1.0f, MathF.Sqrt(dxLeft * dxLeft + dyLeft * dyLeft));
+            float uLeftX = dxLeft / lenLeft;
+            float uLeftY = dyLeft / lenLeft;
+
             SKPoint pInStartArc = Polar(cx, cy, rIn, inStartDeg + inArcRoundDeg);
-            SKPoint pInEndCorner = Polar(cx, cy, rIn, inEndDeg);
             SKPoint pInEndArc = Polar(cx, cy, rIn, inEndDeg - inArcRoundDeg);
+            SKPoint pSideRightLow = new(v1.X + uRightX * rCornerIn, v1.Y + uRightY * rCornerIn);
+            SKPoint pSideRightHigh = new(v2.X - uRightX * rCornerOut, v2.Y - uRightY * rCornerOut);
 
-            SKPoint pOutStartCorner = Polar(cx, cy, rOut, outStartDeg);
-            SKPoint pOutStartArc = Polar(cx, cy, rOut, outStartDeg + outArcRoundDeg);
-            SKPoint pOutEndCorner = Polar(cx, cy, rOut, outEndDeg);
             SKPoint pOutEndArc = Polar(cx, cy, rOut, outEndDeg - outArcRoundDeg);
-
-            SKPoint pSideLeftLow = Polar(cx, cy, rIn + radialRound, inStartDeg + (outStartDeg - inStartDeg) * 0.15f);
-            SKPoint pSideLeftHigh = Polar(cx, cy, rOut - radialRound, outStartDeg - (outStartDeg - inStartDeg) * 0.15f);
-            SKPoint pSideRightHigh = Polar(cx, cy, rOut - radialRound, outEndDeg - (outEndDeg - inEndDeg) * 0.15f);
-            SKPoint pSideRightLow = Polar(cx, cy, rIn + radialRound, inEndDeg + (outEndDeg - inEndDeg) * 0.15f);
+            SKPoint pOutStartArc = Polar(cx, cy, rOut, outStartDeg + outArcRoundDeg);
+            SKPoint pSideLeftHigh = new(v3.X - uLeftX * rCornerOut, v3.Y - uLeftY * rCornerOut);
+            SKPoint pSideLeftLow = new(v0.X + uLeftX * rCornerIn, v0.Y + uLeftY * rCornerIn);
 
             using SKPath cutout = new();
             cutout.MoveTo(pInStartArc);
             cutout.ArcTo(innerArcRect, inStartDeg + inArcRoundDeg, innerSweepDeg - 2.0f * inArcRoundDeg, false);
-            cutout.QuadTo(pInEndCorner, pSideRightLow);
-            cutout.LineTo(pSideRightHigh);
-            cutout.QuadTo(pOutEndCorner, pOutEndArc);
+            cutout.QuadTo(v1.X, v1.Y, pSideRightLow.X, pSideRightLow.Y);
+            cutout.LineTo(pSideRightHigh.X, pSideRightHigh.Y);
+            cutout.QuadTo(v2.X, v2.Y, pOutEndArc.X, pOutEndArc.Y);
             cutout.ArcTo(outerArcRect, outEndDeg - outArcRoundDeg, -(outerSweepDeg - 2.0f * outArcRoundDeg), false);
-            cutout.QuadTo(pOutStartCorner, pSideLeftHigh);
-            cutout.LineTo(pSideLeftLow);
-            cutout.QuadTo(pInStartCorner, pInStartArc);
+            cutout.QuadTo(v3.X, v3.Y, pSideLeftHigh.X, pSideLeftHigh.Y);
+            cutout.LineTo(pSideLeftLow.X, pSideLeftLow.Y);
+            cutout.QuadTo(v0.X, v0.Y, pInStartArc.X, pInStartArc.Y);
             cutout.Close();
 
             cutoutPath.AddPath(cutout);
@@ -203,7 +217,7 @@ public static class ReelFlangeLibrary
     {
         float innerR = hubRadius + 14.0f;
         float outerR = reelRadius - MathF.Max(18.0f, reelRadius * 0.09f);
-        float halfW = reelRadius * 0.145f;
+        float halfW = reelRadius * 0.174f;
         float cornerR = MathF.Max(5.0f, halfW * 0.22f);
         float stepDeg = 360.0f / count;
 
@@ -239,10 +253,10 @@ public static class ReelFlangeLibrary
 
     private static void RenderMoldedHubDetails(SKCanvas canvas, ReelStyle style, float cx, float cy, float hubRadius, float angleDeg, SKColor rimColor)
     {
-        if (style == ReelStyle.ThreeNarrowSpokes || style == ReelStyle.FiveOvalPetals || style == ReelStyle.SixAlternatingCircles)
+        if (style == ReelStyle.ThreeNarrowSpokes || style == ReelStyle.SixAlternatingCircles)
         {
             using SKPaint ribPaint = new() { Color = rimColor.WithAlpha(120), Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f, IsAntialias = true };
-            int spokes = style == ReelStyle.FiveOvalPetals ? 5 : 3;
+            const int spokes = 3;
             float step = 360.0f / spokes;
             for (int i = 0; i < spokes; i++)
             {

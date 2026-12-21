@@ -5,10 +5,11 @@
 /// </summary>
 public enum ReelStyle
 {
+    TwoRectangularSlots,
+    ThreeRectangularSlots,
+    FourRectangularSlots,
     ThreeSectorWindows,
     ThreeNarrowSpokes,
-    ThreeRectangularSlots,
-    FiveOvalPetals,
     SixAlternatingCircles
 }
 
