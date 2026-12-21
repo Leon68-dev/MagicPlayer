@@ -13,7 +13,7 @@ public sealed class Jupiter106Settings : DeckSettingsBase
     public float Eq630Hz { get; set; } = 0.50f;
     public float Eq4kHz { get; set; } = 0.50f;
     public float Eq14kHz { get; set; } = 0.50f;
-    public ReelStyle ReelStyle { get; set; } = ReelStyle.ThreeSectorWindows;
+    public ReelStyle ReelStyle { get; set; } = ReelStyle.ThreeNarrowSpokes;
 
     public Jupiter106Settings()
     {
