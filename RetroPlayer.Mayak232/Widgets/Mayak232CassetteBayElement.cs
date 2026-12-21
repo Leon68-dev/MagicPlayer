@@ -669,4 +669,5 @@ public class Mayak232CassetteBayElement : CassetteBayElement
             canvas.DrawLine(cx + MathF.Cos(rad) * 3.0f, cy + MathF.Sin(rad) * 3.0f, cx + MathF.Cos(rad) * 9.5f, cy + MathF.Sin(rad) * 9.5f, splinePaint);
         }
     }
+
 }
