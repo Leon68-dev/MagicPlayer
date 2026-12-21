@@ -26,7 +26,7 @@ public sealed class MainViewModel : DeckMainViewModelBase<Mayak205Settings>
     protected override IDeckDefinition CreateDeck() => new Mayak205DeckDefinition();
 
     /// <summary>
-    /// Restores tape speed and stereo/mono track latches from persisted settings.
+    /// Restores tape speed, reel style, and stereo/mono track latches from persisted settings.
     /// </summary>
     protected override void OnSettingsLoaded(Mayak205Settings settings)
     {
@@ -36,17 +36,19 @@ public sealed class MainViewModel : DeckMainViewModelBase<Mayak205Settings>
         {
             mayakDeck.SpeedState.TapeSpeed = settings.TapeSpeed;
             mayakDeck.TrackState.ApplyMonoState(settings.IsMono);
+            mayakDeck.ReelState.CurrentStyle = settings.ReelStyle;
         }
     }
 
     /// <summary>
-    /// Saves the selected tape speed into persistent settings.
+    /// Saves the selected tape speed and reel style into persistent settings.
     /// </summary>
     protected override void OnSavingSettings(Mayak205Settings settings)
     {
         if (ActiveDeck is Mayak205DeckDefinition mayakDeck)
         {
             settings.TapeSpeed = mayakDeck.SpeedState.TapeSpeed;
+            settings.ReelStyle = mayakDeck.ReelState.CurrentStyle;
         }
     }
 

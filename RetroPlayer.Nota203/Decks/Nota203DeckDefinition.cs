@@ -15,6 +15,7 @@ public sealed class Nota203DeckDefinition : DeckDefinition
     public NotaTrackSwitchState TrackState { get; } = new();
     public NotaTransportState TransportState { get; } = new();
     public NotaAuxButtonsState AuxState { get; } = new();
+    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.TwoRectangularSlots };
 
     public Nota203DeckDefinition()
     {
@@ -52,6 +53,8 @@ public sealed class Nota203DeckDefinition : DeckDefinition
             IsTakeUpReel = false,
             TurntableRadius = 118.0f,
             TapeGuidePoint = new SKPoint(374.0f, 675.0f),
+            ReelState = ReelState,
+            CycleStyleOnClick = true,
             FlangeColor = new SKColor(148, 154, 162, 118),
             FlangeRimColor = new SKColor(224, 228, 234, 185),
             ZIndex = 1
@@ -64,6 +67,8 @@ public sealed class Nota203DeckDefinition : DeckDefinition
             IsTakeUpReel = true,
             TurntableRadius = 118.0f,
             TapeGuidePoint = new SKPoint(726.0f, 675.0f),
+            ReelState = ReelState,
+            CycleStyleOnClick = false,
             FlangeColor = new SKColor(148, 154, 162, 118),
             FlangeRimColor = new SKColor(224, 228, 234, 185),
             ZIndex = 1

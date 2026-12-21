@@ -23,7 +23,7 @@ public sealed class MainViewModel : DeckMainViewModelBase<Nota203Settings>
     protected override IDeckDefinition CreateDeck() => new Nota203DeckDefinition();
 
     /// <summary>
-    /// Restores tape speed (9 or 19 cm/s) and track switch latches from persisted settings.
+    /// Restores tape speed (9 or 19 cm/s), reel style, and track switch latches from persisted settings.
     /// </summary>
     protected override void OnSettingsLoaded(Nota203Settings settings)
     {
@@ -31,17 +31,19 @@ public sealed class MainViewModel : DeckMainViewModelBase<Nota203Settings>
         {
             notaDeck.SpeedState.TapeSpeed = settings.TapeSpeed == 19 ? 19 : 9;
             notaDeck.TrackState.ApplyMonoState(settings.IsMono);
+            notaDeck.ReelState.CurrentStyle = settings.ReelStyle;
         }
     }
 
     /// <summary>
-    /// Saves the selected tape speed into persistent settings.
+    /// Saves the selected tape speed and reel style into persistent settings.
     /// </summary>
     protected override void OnSavingSettings(Nota203Settings settings)
     {
         if (ActiveDeck is Nota203DeckDefinition notaDeck)
         {
             settings.TapeSpeed = notaDeck.SpeedState.TapeSpeed;
+            settings.ReelStyle = notaDeck.ReelState.CurrentStyle;
         }
     }
 

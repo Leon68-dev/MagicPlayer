@@ -1,4 +1,5 @@
 ﻿using RetroPlayer.Base.Services;
+using RetroPlayer.Elements.Models;
 
 namespace RetroPlayer.Nota203.Services;
 
@@ -7,6 +8,8 @@ namespace RetroPlayer.Nota203.Services;
 /// </summary>
 public sealed class Nota203Settings : DeckSettingsBase
 {
+    public ReelStyle ReelStyle { get; set; } = ReelStyle.TwoRectangularSlots;
+
     public Nota203Settings()
     {
         Bass = 0.65f;

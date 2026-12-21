@@ -1,4 +1,5 @@
 ﻿using RetroPlayer.Base.Services;
+using RetroPlayer.Elements.Models;
 
 namespace RetroPlayer.Mayak205.Services;
 
@@ -7,6 +8,8 @@ namespace RetroPlayer.Mayak205.Services;
 /// </summary>
 public sealed class Mayak205Settings : DeckSettingsBase
 {
+    public ReelStyle ReelStyle { get; set; } = ReelStyle.SixAlternatingCircles;
+
     public Mayak205Settings()
     {
         TapeSpeed = 9;

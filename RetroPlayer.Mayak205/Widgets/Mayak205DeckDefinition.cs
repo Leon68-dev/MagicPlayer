@@ -14,6 +14,7 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
     public MayakSpeedState SpeedState { get; } = new();
     public MayakTrackSwitchState TrackState { get; } = new();
     public MayakTransportState TransportState { get; } = new();
+    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.SixAlternatingCircles };
 
     public Mayak205DeckDefinition()
     {
@@ -54,6 +55,8 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             IsTakeUpReel = false,
             TurntableRadius = 116.0f,
             TapeGuidePoint = new SKPoint(496.0f, 621.0f),
+            ReelState = ReelState,
+            CycleStyleOnClick = true,
             FlangeColor = new SKColor(152, 158, 166, 118),
             FlangeRimColor = new SKColor(228, 232, 238, 185),
             ZIndex = 1
@@ -67,6 +70,8 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             IsTakeUpReel = true,
             TurntableRadius = 116.0f,
             TapeGuidePoint = new SKPoint(904.0f, 621.0f),
+            ReelState = ReelState,
+            CycleStyleOnClick = false,
             FlangeColor = new SKColor(152, 158, 166, 118),
             FlangeRimColor = new SKColor(228, 232, 238, 185),
             ZIndex = 1
@@ -313,4 +318,5 @@ public sealed class Mayak205DeckDefinition : DeckDefinition
             ZIndex = 5
         });
     }
+
 }
