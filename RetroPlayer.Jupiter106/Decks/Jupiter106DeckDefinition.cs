@@ -53,19 +53,19 @@ public sealed class Jupiter106DeckDefinition : DeckDefinition
             ZIndex = 1
         });
 
-        // 3. Top 4-digit mechanical tape counter and reset key centered between the reels
+        // 3. Top 3-digit mechanical tape counter and reset key centered between the reels
         Add(new MechanicalCounterElement
         {
             Id = "counter",
-            Bounds = new SKRect(480.0f, 49.0f, 588.0f, 76.0f),
-            Digits = 4,
+            Bounds = new SKRect(491.0f, 49.0f, 581.0f, 76.0f),
+            Digits = 3,
             ZIndex = 2
         });
 
         Add(new Jupiter106PushButtonElement
         {
             Id = "btn_reset_counter",
-            Bounds = new SKRect(600.0f, 51.0f, 626.0f, 74.0f),
+            Bounds = new SKRect(593.0f, 51.0f, 619.0f, 74.0f),
             ButtonStyle = Jupiter106ButtonStyle.BlackCapKey,
             Action = DeckButtonAction.ResetCounter,
             ZIndex = 2
