@@ -16,7 +16,7 @@ public sealed class Jupiter106DeckDefinition : DeckDefinition
     public Jupiter106MonoSwitchState MonoState { get; } = new();
     public Jupiter106DecorativeButtonsState DecorativeState { get; } = new();
     public Jupiter106EqualizerState EqualizerState { get; } = new();
-    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.ThreeNarrowSpokes };
+    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.ThreeRectangularSlots };
 
     public Jupiter106DeckDefinition()
     {

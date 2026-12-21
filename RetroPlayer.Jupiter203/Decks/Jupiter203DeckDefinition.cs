@@ -15,7 +15,7 @@ public sealed class Jupiter203DeckDefinition : DeckDefinition
     public JupiterTrackSwitchState TrackState { get; } = new();
     public JupiterTransportState TransportState { get; } = new();
     public JupiterDecorativeButtonsState DecorativeState { get; } = new();
-    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.ThreeNarrowSpokes };
+    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.ThreeRectangularSlots };
 
     public Jupiter203DeckDefinition()
     {

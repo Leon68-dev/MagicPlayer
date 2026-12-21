@@ -8,7 +8,7 @@ namespace RetroPlayer.Jupiter203.Services;
 /// </summary>
 public sealed class Jupiter203Settings : DeckSettingsBase
 {
-    public ReelStyle ReelStyle { get; set; } = ReelStyle.ThreeNarrowSpokes;
+    public ReelStyle ReelStyle { get; set; } = ReelStyle.ThreeRectangularSlots;
 
     public Jupiter203Settings()
     {
