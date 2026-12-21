@@ -1,4 +1,5 @@
 ﻿using RetroPlayer.Base.Services;
+using RetroPlayer.Elements.Models;
 
 namespace RetroPlayer.Jupiter203.Services;
 
@@ -7,6 +8,8 @@ namespace RetroPlayer.Jupiter203.Services;
 /// </summary>
 public sealed class Jupiter203Settings : DeckSettingsBase
 {
+    public ReelStyle ReelStyle { get; set; } = ReelStyle.ThreeNarrowSpokes;
+
     public Jupiter203Settings()
     {
         TapeSpeed = 19;

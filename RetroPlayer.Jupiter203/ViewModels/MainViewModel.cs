@@ -23,7 +23,7 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203Settings>
     protected override IDeckDefinition CreateDeck() => new Jupiter203DeckDefinition();
 
     /// <summary>
-    /// Restores track latches, tape speed, and power dial position from persisted settings.
+    /// Restores track latches, tape speed, reel style, and power dial position from persisted settings.
     /// </summary>
     protected override void OnSettingsLoaded(Jupiter203Settings settings)
     {
@@ -34,18 +34,20 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203Settings>
             jupiterDeck.ModeDialState.Position = !settings.IsPowered
                 ? JupiterModeDialPosition.Off
                 : (jupiterDeck.ModeDialState.TapeSpeed == 9 ? JupiterModeDialPosition.Speed9 : JupiterModeDialPosition.Speed19);
+            jupiterDeck.ReelState.CurrentStyle = settings.ReelStyle;
             jupiterDeck.ModeDialState.PositionChanged += OnModeDialPositionChanged;
         }
     }
 
     /// <summary>
-    /// Saves the selected tape speed into persistent settings.
+    /// Saves the selected tape speed and reel style into persistent settings.
     /// </summary>
     protected override void OnSavingSettings(Jupiter203Settings settings)
     {
         if (ActiveDeck is Jupiter203DeckDefinition jupiterDeck)
         {
             settings.TapeSpeed = jupiterDeck.ModeDialState.TapeSpeed;
+            settings.ReelStyle = jupiterDeck.ReelState.CurrentStyle;
         }
     }
 

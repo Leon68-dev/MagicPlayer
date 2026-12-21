@@ -15,6 +15,7 @@ public sealed class Jupiter203DeckDefinition : DeckDefinition
     public JupiterTrackSwitchState TrackState { get; } = new();
     public JupiterTransportState TransportState { get; } = new();
     public JupiterDecorativeButtonsState DecorativeState { get; } = new();
+    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.ThreeNarrowSpokes };
 
     public Jupiter203DeckDefinition()
     {
@@ -52,6 +53,8 @@ public sealed class Jupiter203DeckDefinition : DeckDefinition
             IsTakeUpReel = false,
             TurntableRadius = 118.0f,
             TapeGuidePoint = new SKPoint(396.0f, 692.0f),
+            ReelState = ReelState,
+            CycleStyleOnClick = true,
             FlangeColor = new SKColor(152, 158, 166, 118),
             FlangeRimColor = new SKColor(226, 230, 236, 185),
             ZIndex = 1
@@ -64,6 +67,8 @@ public sealed class Jupiter203DeckDefinition : DeckDefinition
             IsTakeUpReel = true,
             TurntableRadius = 118.0f,
             TapeGuidePoint = new SKPoint(724.0f, 692.0f),
+            ReelState = ReelState,
+            CycleStyleOnClick = false,
             FlangeColor = new SKColor(152, 158, 166, 118),
             FlangeRimColor = new SKColor(226, 230, 236, 185),
             ZIndex = 1
@@ -298,4 +303,5 @@ public sealed class Jupiter203DeckDefinition : DeckDefinition
             ZIndex = 5
         });
     }
+
 }
