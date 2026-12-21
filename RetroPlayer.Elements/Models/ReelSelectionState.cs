@@ -9,6 +9,7 @@ public enum ReelStyle
     ThreeRectangularSlots,
     FourRectangularSlots,
     ThreeSectorWindows,
+    ThreeTrapezoidWindows,
     ThreeNarrowSpokes,
     SixAlternatingCircles
 }

@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace RetroPlayer.Elements.Rendering.Widgets;
 
 /// <summary>
-/// Shared procedural renderer for the 5 authentic translucent reel-to-reel flange designs.
+/// Shared procedural renderer for the authentic translucent reel-to-reel flange designs.
 /// </summary>
 public static class ReelFlangeLibrary
 {
@@ -38,6 +38,20 @@ public static class ReelFlangeLibrary
             canvas.DrawPath(discPath, flangePaint);
         }
 
+        // Molded raised plastic ridge around trapezoid windows
+        if (style == ReelStyle.ThreeTrapezoidWindows)
+        {
+            canvas.Save();
+            canvas.ClipPath(discPath, antialias: true);
+            using (SKPaint outerLip = new() { Color = new SKColor(225, 229, 235, 95), Style = SKPaintStyle.Stroke, StrokeWidth = 8.0f, IsAntialias = true })
+            using (SKPaint ridgeDark = new() { Color = new SKColor(38, 42, 46, 90), Style = SKPaintStyle.Stroke, StrokeWidth = 4.5f, IsAntialias = true })
+            {
+                canvas.DrawPath(cutoutPath, outerLip);
+                canvas.DrawPath(cutoutPath, ridgeDark);
+            }
+            canvas.Restore();
+        }
+
         // Molded chamfer highlight around every cutout window/slot/circle
         using (SKPaint cutoutEdge = new() { Color = cutoutBevelColor, Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f, IsAntialias = true })
         {
@@ -62,6 +76,12 @@ public static class ReelFlangeLibrary
                 flangeColor = new SKColor(214, 220, 226, 94);
                 rimColor = new SKColor(244, 248, 252, 198);
                 cutoutBevelColor = new SKColor(248, 250, 255, 175);
+                break;
+
+            case ReelStyle.ThreeTrapezoidWindows:
+                flangeColor = new SKColor(156, 162, 168, 124);
+                rimColor = new SKColor(226, 230, 236, 188);
+                cutoutBevelColor = new SKColor(238, 242, 246, 185);
                 break;
 
             case ReelStyle.TwoRectangularSlots:
@@ -100,6 +120,10 @@ public static class ReelFlangeLibrary
 
             case ReelStyle.FourRectangularSlots:
                 AddRectangularSlotCutouts(cutoutPath, cx, cy, reelRadius, hubRadius, angleDeg, count: 4);
+                break;
+
+            case ReelStyle.ThreeTrapezoidWindows:
+                AddTrapezoidWindowCutouts(cutoutPath, cx, cy, reelRadius, hubRadius, angleDeg);
                 break;
 
             case ReelStyle.ThreeNarrowSpokes:
@@ -145,16 +169,32 @@ public static class ReelFlangeLibrary
         }
     }
 
+    private static void AddTrapezoidWindowCutouts(SKPath cutoutPath, float cx, float cy, float reelRadius, float hubRadius, float angleDeg)
+    {
+        float rIn = hubRadius + 22.0f;
+        float rOut = reelRadius - MathF.Max(22.0f, reelRadius * 0.115f);
+        const float innerSweepDeg = 76.0f;
+        const float outerSweepDeg = 18.0f;
+        const float cornerRadius = 10.0f;
+
+        AddRoundedSectorCutoutsWithBounds(cutoutPath, cx, cy, rIn, rOut, angleDeg, count: 3, innerSweepDeg, outerSweepDeg, rCornerIn: cornerRadius, rCornerOut: cornerRadius);
+    }
+
     private static void AddRoundedSectorCutouts(SKPath cutoutPath, float cx, float cy, float reelRadius, float hubRadius, float angleDeg, int count, float innerSweepDeg, float outerSweepDeg, float cornerRadius)
     {
         float rIn = hubRadius + 12.0f;
         float rOut = reelRadius - MathF.Max(20.0f, reelRadius * 0.12f);
+        float rCornerIn = MathF.Min(cornerRadius, (rOut - rIn) * 0.25f);
+        float rCornerOut = MathF.Min(12.0f, (rOut - rIn) * 0.20f);
+
+        AddRoundedSectorCutoutsWithBounds(cutoutPath, cx, cy, rIn, rOut, angleDeg, count, innerSweepDeg, outerSweepDeg, rCornerIn, rCornerOut);
+    }
+
+    private static void AddRoundedSectorCutoutsWithBounds(SKPath cutoutPath, float cx, float cy, float rIn, float rOut, float angleDeg, int count, float innerSweepDeg, float outerSweepDeg, float rCornerIn, float rCornerOut)
+    {
         float stepDeg = 360.0f / count;
         float halfInDeg = innerSweepDeg * 0.5f;
         float halfOutDeg = outerSweepDeg * 0.5f;
-
-        float rCornerIn = MathF.Min(cornerRadius, (rOut - rIn) * 0.25f);
-        float rCornerOut = MathF.Min(12.0f, (rOut - rIn) * 0.20f);
 
         float inArcRoundDeg = MathF.Min(halfInDeg * 0.45f, (rCornerIn / MathF.Max(10.0f, rIn)) * (180.0f / MathF.PI));
         float outArcRoundDeg = MathF.Min(halfOutDeg * 0.35f, (rCornerOut / MathF.Max(10.0f, rOut)) * (180.0f / MathF.PI));
@@ -253,6 +293,31 @@ public static class ReelFlangeLibrary
 
     private static void RenderMoldedHubDetails(SKCanvas canvas, ReelStyle style, float cx, float cy, float hubRadius, float angleDeg, SKColor rimColor)
     {
+        if (style == ReelStyle.ThreeTrapezoidWindows)
+        {
+            float collarOuterR = hubRadius + 16.0f;
+            float collarInnerR = hubRadius * 0.62f;
+            float midR = (collarOuterR + collarInnerR) * 0.5f;
+
+            using (SKPaint ringShade = new() { Color = new SKColor(34, 38, 42, 105), Style = SKPaintStyle.Stroke, StrokeWidth = collarOuterR - collarInnerR, IsAntialias = true })
+            {
+                canvas.DrawCircle(cx, cy, midR, ringShade);
+            }
+
+            using (SKPaint ringBorder = new() { Color = rimColor.WithAlpha(135), Style = SKPaintStyle.Stroke, StrokeWidth = 1.4f, IsAntialias = true })
+            {
+                canvas.DrawCircle(cx, cy, collarOuterR, ringBorder);
+            }
+
+            using SKPaint ribPaint = new() { Color = rimColor.WithAlpha(140), Style = SKPaintStyle.Stroke, StrokeWidth = 1.6f, IsAntialias = true };
+            for (int i = 0; i < 6; i++)
+            {
+                float rad = (angleDeg + i * 60.0f) * (MathF.PI / 180.0f);
+                canvas.DrawLine(cx + MathF.Cos(rad) * collarInnerR, cy + MathF.Sin(rad) * collarInnerR, cx + MathF.Cos(rad) * collarOuterR, cy + MathF.Sin(rad) * collarOuterR, ribPaint);
+            }
+            return;
+        }
+
         if (style == ReelStyle.ThreeNarrowSpokes || style == ReelStyle.SixAlternatingCircles)
         {
             using SKPaint ribPaint = new() { Color = rimColor.WithAlpha(120), Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f, IsAntialias = true };

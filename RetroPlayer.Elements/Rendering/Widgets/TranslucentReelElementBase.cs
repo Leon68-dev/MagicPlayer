@@ -58,7 +58,7 @@ public abstract class TranslucentReelElementBase : ReelToReelElement
             RenderTapePack(canvas, cx, cy, hubRadius, tapeRadius);
         }
 
-        float angleDeg = IsTakeUpReel ? state.ReelAngle * 1.04f : state.ReelAngle;
+        float angleDeg = IsTakeUpReel ? (state.ReelAngle + 55.0f) : state.ReelAngle;
         RenderLoadedFlange(canvas, cx, cy, reelRadius, hubRadius, angleDeg);
         RenderClearHubRing(canvas, cx, cy, hubRadius);
         RenderSpindleLock(canvas, cx, cy, hubRadius * 0.44f, angleDeg);
@@ -69,7 +69,7 @@ public abstract class TranslucentReelElementBase : ReelToReelElement
             canvas.DrawCircle(cx, cy, reelRadius - 1.5f, hoverPaint);
         }
     }
-    
+
     /// <summary>
     /// Renders the bare turntable underneath the reel.
     /// </summary>
