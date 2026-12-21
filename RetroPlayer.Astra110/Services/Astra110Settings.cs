@@ -8,7 +8,7 @@ namespace RetroPlayer.Astra110.Services;
 /// </summary>
 public sealed class Astra110Settings : DeckSettingsBase
 {
-    public ReelStyle ReelStyle { get; set; } = ReelStyle.ThreeNarrowSpokes;
+    public ReelStyle ReelStyle { get; set; } = ReelStyle.FourRectangularSlots;
 
     public Astra110Settings()
     {

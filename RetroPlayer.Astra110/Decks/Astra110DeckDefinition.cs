@@ -15,7 +15,7 @@ public sealed class Astra110DeckDefinition : DeckDefinition
     public Astra110TransportState TransportState { get; } = new();
     public Astra110TrackSwitchState TrackState { get; } = new();
     public Astra110DecorativeButtonsState DecorativeState { get; } = new();
-    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.ThreeNarrowSpokes };
+    public ReelSelectionState ReelState { get; } = new() { CurrentStyle = ReelStyle.FourRectangularSlots };
 
     public Astra110DeckDefinition()
     {
