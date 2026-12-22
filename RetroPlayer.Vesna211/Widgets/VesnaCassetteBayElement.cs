@@ -104,13 +104,13 @@ public class VesnaCassetteBayElement : CassetteBayElement
 
     private static void RenderEmptyMechanism(SKCanvas canvas, SKRect windowRect, float reelAngle)
     {
-        using (SKShader plateShader = SKShader.CreateLinearGradient(new SKPoint(windowRect.Left, windowRect.Top), new SKPoint(windowRect.Left, windowRect.Bottom), new[] { new SKColor(164, 169, 176), new SKColor(134, 139, 147) }, SKShaderTileMode.Clamp))
+        using (SKShader plateShader = SKShader.CreateLinearGradient(new SKPoint(windowRect.Left, windowRect.Top), new SKPoint(windowRect.Left, windowRect.Bottom), new[] { new SKColor(196, 200, 205), new SKColor(172, 176, 182) }, SKShaderTileMode.Clamp))
         using (SKPaint platePaint = new() { Shader = plateShader })
         {
             canvas.DrawRect(windowRect, platePaint);
         }
 
-        using (SKPaint brushPaint = new() { Color = new SKColor(255, 255, 255, 16), StrokeWidth = 1.0f })
+        using (SKPaint brushPaint = new() { Color = new SKColor(255, 255, 255, 18), StrokeWidth = 1.0f })
         {
             for (float y = windowRect.Top + 1.5f; y < windowRect.Bottom; y += 2.5f)
             {
@@ -118,116 +118,114 @@ public class VesnaCassetteBayElement : CassetteBayElement
             }
         }
 
-        SKRect centerPlate = new(windowRect.Left + windowRect.Width * 0.22f, windowRect.Top + windowRect.Height * 0.18f, windowRect.Right - windowRect.Width * 0.22f, windowRect.Bottom - windowRect.Height * 0.18f);
-        using (SKPaint recessPaint = new() { Color = new SKColor(92, 96, 104, 110), IsAntialias = true })
+        // Shift LPM spindle assembly right inside the stationary window to match the real Vesna-211 view
+        float shiftX = windowRect.Width * 0.18f;
+        float hubOffset = windowRect.Width * 0.33f;
+        float leftHubX = windowRect.MidX + shiftX - hubOffset;
+        float rightHubX = windowRect.MidX + shiftX + hubOffset;
+
+        SKRect recessPlate = new(leftHubX - 18.0f, windowRect.Top + windowRect.Height * 0.18f, rightHubX + 18.0f, windowRect.Bottom - windowRect.Height * 0.18f);
+        using (SKPaint recessPaint = new() { Color = new SKColor(138, 142, 148, 55), IsAntialias = true })
         {
-            canvas.DrawRoundRect(centerPlate, 4.0f, 4.0f, recessPaint);
+            canvas.DrawRoundRect(recessPlate, 4.0f, 4.0f, recessPaint);
         }
 
-        using (SKPaint capstanHole = new() { Color = new SKColor(42, 45, 50), IsAntialias = true })
-        {
-            canvas.DrawCircle(windowRect.MidX, windowRect.MidY, 7.5f, capstanHole);
-        }
+        RenderReelSpindle(canvas, leftHubX, windowRect.MidY, reelAngle);
+        RenderReelSpindle(canvas, rightHubX, windowRect.MidY, reelAngle + 40.0f);
 
-        using (SKPaint capstanPin = new() { Color = new SKColor(185, 190, 196), IsAntialias = true })
-        {
-            canvas.DrawCircle(windowRect.MidX, windowRect.MidY, 2.2f, capstanPin);
-        }
-
-        float hubOffset = windowRect.Width * 0.27f;
-        RenderReelSpindle(canvas, windowRect.MidX - hubOffset, windowRect.MidY, reelAngle);
-        RenderReelSpindle(canvas, windowRect.MidX + hubOffset, windowRect.MidY, reelAngle);
-
-        using SKPaint headShadow = new() { Color = new SKColor(22, 24, 28, 120) };
-        canvas.DrawRect(windowRect.Left, windowRect.Top, windowRect.Width, 5.0f, headShadow);
-        canvas.DrawRect(windowRect.Left, windowRect.Bottom - 5.0f, windowRect.Width, 5.0f, headShadow);
+        using SKPaint headShadow = new() { Color = new SKColor(22, 24, 28, 110) };
+        canvas.DrawRect(windowRect.Left, windowRect.Top, windowRect.Width, 4.5f, headShadow);
+        canvas.DrawRect(windowRect.Left, windowRect.Bottom - 4.5f, windowRect.Width, 4.5f, headShadow);
     }
 
     private void RenderLoadedCassette(SKCanvas canvas, SKRect windowRect, DeckRenderState state)
     {
-        // Full physical scale of the cassette behind the door (same real-world proportion as in Mayak)
-        float cassetteW = Bounds.Width * 0.82f; // ~215px inside 262px cassette door
-        float cassetteH = cassetteW / 1.58f;  // ~136px
+        // Full physical scale of the cassette shifted inside the stationary Vesna-211 window
+        float cassetteW = Bounds.Width * 0.82f;
+        float cassetteH = cassetteW / 1.58f;
         float s = cassetteW / 215.0f;
+        float shiftX = windowRect.Width * 0.18f;
 
-        // Hub centerline aligned right through the center of the Vesna-211 window
         float cyHub = windowRect.MidY;
-        float shellLeft = windowRect.MidX - cassetteW * 0.5f;
+        float shellLeft = windowRect.MidX + shiftX - cassetteW * 0.5f;
         float shellTop = cyHub - cassetteH * 0.435f;
         SKRect shellRect = new(shellLeft, shellTop, shellLeft + cassetteW, shellTop + cassetteH);
 
-        // 1. Dark smoky ribbed/checkered SONY shell background
-        using (SKShader shellShader = SKShader.CreateLinearGradient(
-            new SKPoint(shellRect.Left, shellRect.Top),
-            new SKPoint(shellRect.Left, shellRect.Bottom),
-            new[] { new SKColor(26, 28, 32), new SKColor(18, 20, 24), new SKColor(24, 26, 30) },
-            SKShaderTileMode.Clamp))
+        // 1. Translucent smoky-amber SONY CHF 90 shell background
+        using (SKShader shellShader = SKShader.CreateLinearGradient(new SKPoint(shellRect.Left, shellRect.Top), new SKPoint(shellRect.Left, shellRect.Bottom), new[] { new SKColor(126, 110, 78), new SKColor(92, 80, 56), new SKColor(72, 62, 42) }, new[] { 0.0f, 0.5f, 1.0f }, SKShaderTileMode.Clamp))
         using (SKPaint shellPaint = new() { Shader = shellShader })
         {
             canvas.DrawRect(windowRect, shellPaint);
         }
 
-        using (SKPaint gridDark = new() { Color = new SKColor(8, 9, 11, 120), StrokeWidth = 0.7f * s })
-        using (SKPaint gridLight = new() { Color = new SKColor(255, 255, 255, 20), StrokeWidth = 0.6f * s })
+        // Subtle molded interior dark shadow visible through the translucent amber shell
+        using (SKPaint innerMold = new() { Color = new SKColor(34, 28, 20, 90) })
         {
-            float step = 3.2f * s;
-            for (float y = windowRect.Top; y < windowRect.Bottom; y += step)
-            {
-                canvas.DrawLine(windowRect.Left, y, windowRect.Right, y, gridDark);
-                canvas.DrawLine(windowRect.Left, y + 0.8f * s, windowRect.Right, y + 0.8f * s, gridLight);
-            }
-
-            for (float x = windowRect.Left; x < windowRect.Right; x += step)
-            {
-                canvas.DrawLine(x, windowRect.Top, x, windowRect.Bottom, gridDark);
-                canvas.DrawLine(x + 0.8f * s, windowRect.Top, x + 0.8f * s, windowRect.Bottom, gridLight);
-            }
+            canvas.DrawRect(windowRect.Left, windowRect.Top, windowRect.Width, 5.0f * s, innerMold);
+            canvas.DrawRect(windowRect.Left, windowRect.Bottom - 6.0f * s, windowRect.Width, 6.0f * s, innerMold);
         }
 
-        // 2. Full-scale SONY CHF 60 tri-band sticker (outer left/right edges extend behind the door)
+        float hubOffset = cassetteW * 0.205f;
+        float hubR = 14.5f * s;
+        float progress = Math.Clamp(state.TapeProgress, 0.0f, 1.0f);
+        float minTapeR = hubR + 2.0f * s;
+        float maxTapeR = hubR * 2.75f;
+        float leftTapeR = MathF.Sqrt(maxTapeR * maxTapeR * (1.0f - progress) + minTapeR * minTapeR * progress);
+        float rightTapeR = MathF.Sqrt(minTapeR * minTapeR * (1.0f - progress) + maxTapeR * maxTapeR * progress);
+
+        // Faint tape spools peeking through the translucent smoky shell behind the sticker
+        using (SKPaint translucentRoll = new() { Color = new SKColor(28, 22, 16, 120), IsAntialias = true })
+        {
+            canvas.DrawCircle(shellRect.MidX - hubOffset, cyHub, leftTapeR, translucentRoll);
+            canvas.DrawCircle(shellRect.MidX + hubOffset, cyHub, rightTapeR, translucentRoll);
+        }
+
+        // 2. Full-scale SONY CHF 90 tri-band sticker
         float labelW = cassetteW * 0.85f;
         float labelTop = shellRect.Top + cassetteH * 0.16f;
         float labelBot = shellRect.Top + cassetteH * 0.71f;
         float labelH = labelBot - labelTop;
         SKRect labelRect = new(shellRect.MidX - labelW * 0.5f, labelTop, shellRect.MidX + labelW * 0.5f, labelBot);
 
-        float topH = labelH * 0.25f;
-        float midH = labelH * 0.48f;
+        float topH = labelH * 0.27f;
+        float midH = labelH * 0.46f;
         float botH = labelH - topH - midH;
 
         SKRect topBand = new(labelRect.Left, labelRect.Top, labelRect.Right, labelRect.Top + topH);
         SKRect midBand = new(labelRect.Left, topBand.Bottom, labelRect.Right, topBand.Bottom + midH);
         SKRect botBand = new(labelRect.Left, midBand.Bottom, labelRect.Right, labelRect.Bottom);
 
-        SKColor paperWhite = new(245, 245, 241);
-        SKColor sonyRed = new(224, 48, 28);
+        SKColor paperWhite = new(246, 244, 236);
+        SKColor sonyOrange = new(240, 82, 16);
         SKColor inkBlack = new(24, 26, 30);
 
         using (SKPaint whitePaint = new() { Color = paperWhite })
-        using (SKPaint redPaint = new() { Color = sonyRed })
+        using (SKPaint orangePaint = new() { Color = sonyOrange })
         {
             canvas.DrawRect(topBand, whitePaint);
-            canvas.DrawRect(midBand, redPaint);
+            canvas.DrawRect(midBand, orangePaint);
             canvas.DrawRect(botBand, whitePaint);
         }
 
-        // Top white INDEX band with ruling lines and track title inside the visible window
-        using (SKPaint rulePaint = new() { Color = new SKColor(120, 142, 138, 175), StrokeWidth = 0.75f * s })
+        // Top white INDEX band with ruling lines and track title
+        using (SKPaint rulePaint = new() { Color = new SKColor(168, 174, 172, 185), StrokeWidth = 0.75f * s })
         {
-            float line1Y = topBand.Top + topH * 0.46f;
-            float line2Y = topBand.Top + topH * 0.82f;
-            canvas.DrawLine(windowRect.Left, line1Y, windowRect.Right, line1Y, rulePaint);
-            canvas.DrawLine(windowRect.Left, line2Y, windowRect.Right, line2Y, rulePaint);
+            float line1Y = topBand.Top + topH * 0.40f;
+            float line2Y = topBand.Top + topH * 0.66f;
+            float line3Y = topBand.Top + topH * 0.90f;
+            canvas.DrawLine(labelRect.Left, line1Y, labelRect.Right, line1Y, rulePaint);
+            canvas.DrawLine(labelRect.Left, line2Y, labelRect.Right, line2Y, rulePaint);
+            canvas.DrawLine(labelRect.Left, line3Y, labelRect.Right, line3Y, rulePaint);
         }
 
         float visibleLeft = MathF.Max(labelRect.Left, windowRect.Left) + 4.0f * s;
         float visibleRight = MathF.Min(labelRect.Right, windowRect.Right) - 4.0f * s;
 
-        SKFont indexFont = DeckFonts.GetSans(4.6f * s, false);
-        DeckFonts.DrawText(canvas, "INDEX", visibleLeft, topBand.Top + topH * 0.37f, indexFont, new SKColor(58, 64, 70), SKTextAlign.Left);
+        SKFont indexFont = DeckFonts.GetSans(4.3f * s, false);
+        DeckFonts.DrawText(canvas, "INDEX", visibleLeft, topBand.Top + topH * 0.33f, indexFont, new SKColor(68, 72, 78), SKTextAlign.Left);
 
-        string title = !string.IsNullOrWhiteSpace(state.CurrentTrackTitle) ? state.CurrentTrackTitle : "SONY CHF 60";
-        SKFont titleFont = DeckFonts.GetSans(6.8f * s, true);
+        string title = !string.IsNullOrWhiteSpace(state.CurrentTrackTitle) ? state.CurrentTrackTitle : "SONY CHF 90";
+        SKFont titleFont = DeckFonts.GetSans(6.6f * s, true);
         SKFontMetrics titleMetrics = titleFont.Metrics;
         float titleCenterY = topBand.Top + topH * 0.64f;
         float titleBaseline = titleCenterY - (titleMetrics.Ascent + titleMetrics.Descent) * 0.5f;
@@ -237,36 +235,31 @@ public class VesnaCassetteBayElement : CassetteBayElement
         DeckFonts.DrawText(canvas, title, visibleLeft, titleBaseline, titleFont, inkBlack, SKTextAlign.Left);
         canvas.Restore();
 
-        // 3. Central recessed dark cassette window & hubs in true 1:1 cassette proportion
+        // 3. Central dark cassette bridge & warm translucent center tape viewing slot
         float innerWinW = cassetteW * 0.50f;
-        float innerWinH = midH * 0.82f;
-        SKRect innerWin = new(
-            shellRect.MidX - innerWinW * 0.5f,
-            midBand.MidY - innerWinH * 0.5f,
-            shellRect.MidX + innerWinW * 0.5f,
-            midBand.MidY + innerWinH * 0.5f);
+        float innerWinH = midH * 0.84f;
+        SKRect innerWin = new(shellRect.MidX - innerWinW * 0.5f, midBand.MidY - innerWinH * 0.5f, shellRect.MidX + innerWinW * 0.5f, midBand.MidY + innerWinH * 0.5f);
 
-        using (SKPaint winBg = new() { Color = new SKColor(18, 20, 24), IsAntialias = true })
+        // Side "A" mark centered on the left orange wing
+        float sideACenterX = (labelRect.Left + innerWin.Left) * 0.5f;
+        SKFont sideAFont = DeckFonts.GetSans(11.5f * s, true);
+        SKFontMetrics sideAMetrics = sideAFont.Metrics;
+        float sideABaseline = midBand.MidY - (sideAMetrics.Ascent + sideAMetrics.Descent) * 0.5f;
+        DeckFonts.DrawText(canvas, "A", sideACenterX, sideABaseline, sideAFont, inkBlack, SKTextAlign.Center);
+
+        using (SKPaint winBg = new() { Color = new SKColor(34, 32, 30), IsAntialias = true })
         {
             canvas.DrawRoundRect(innerWin, 3.0f * s, 3.0f * s, winBg);
         }
 
-        float hubOffset = cassetteW * 0.205f;
-        float hubR = 14.5f * s;
         float hubY = innerWin.MidY;
-
         float slotHalfW = MathF.Max(6.0f * s, hubOffset - hubR * 0.92f);
         SKRect centerSlot = new(innerWin.MidX - slotHalfW, innerWin.Top + 2.5f * s, innerWin.MidX + slotHalfW, innerWin.Bottom - 2.5f * s);
-        using (SKPaint slotBg = new() { Color = new SKColor(12, 13, 16), IsAntialias = true })
+        using (SKShader slotShader = SKShader.CreateLinearGradient(new SKPoint(centerSlot.Left, centerSlot.Top), new SKPoint(centerSlot.Left, centerSlot.Bottom), new[] { new SKColor(218, 212, 192), new SKColor(194, 186, 164) }, SKShaderTileMode.Clamp))
+        using (SKPaint slotBg = new() { Shader = slotShader, IsAntialias = true })
         {
             canvas.DrawRoundRect(centerSlot, 2.0f * s, 2.0f * s, slotBg);
         }
-
-        float progress = Math.Clamp(state.TapeProgress, 0.0f, 1.0f);
-        float minTapeR = hubR + 2.0f * s;
-        float maxTapeR = hubR * 2.75f;
-        float leftTapeR = MathF.Sqrt(maxTapeR * maxTapeR * (1.0f - progress) + minTapeR * minTapeR * progress);
-        float rightTapeR = MathF.Sqrt(minTapeR * minTapeR * (1.0f - progress) + maxTapeR * maxTapeR * progress);
 
         canvas.Save();
         using (SKRoundRect slotClip = new(centerSlot, 2.0f * s, 2.0f * s))
@@ -277,7 +270,7 @@ public class VesnaCassetteBayElement : CassetteBayElement
         RenderTapeRoll(canvas, innerWin.MidX - hubOffset, hubY, leftTapeR, s);
         RenderTapeRoll(canvas, innerWin.MidX + hubOffset, hubY, rightTapeR, s);
 
-        using (SKPaint tickPaint = new() { Color = new SKColor(235, 238, 242, 190), StrokeWidth = 0.85f * s, IsAntialias = true })
+        using (SKPaint tickPaint = new() { Color = new SKColor(72, 66, 56, 185), StrokeWidth = 0.85f * s, IsAntialias = true })
         {
             float rx = centerSlot.MidX;
             canvas.DrawLine(rx, centerSlot.Top + 3.0f * s, rx, centerSlot.Bottom - 3.0f * s, tickPaint);
@@ -291,37 +284,37 @@ public class VesnaCassetteBayElement : CassetteBayElement
         RenderSonyHub(canvas, innerWin.MidX - hubOffset, hubY, hubR, state.ReelAngle, s);
         RenderSonyHub(canvas, innerWin.MidX + hubOffset, hubY, hubR, state.ReelAngle + 35.0f, s);
 
-        using (SKPaint winRim = new() { Color = new SKColor(68, 72, 78), Style = SKPaintStyle.Stroke, StrokeWidth = 1.0f * s, IsAntialias = true })
+        using (SKPaint winRim = new() { Color = new SKColor(84, 78, 70), Style = SKPaintStyle.Stroke, StrokeWidth = 1.0f * s, IsAntialias = true })
         {
             canvas.DrawRoundRect(innerWin, 3.0f * s, 3.0f * s, winRim);
         }
 
-        // 4. Bottom white band: SONY / TYPE I (NORMAL), red arrow, Compact Cassette mark, CHF 60
+        // 4. Bottom white band: SONY / TYPE I (NORMAL) POSITION, orange arrow, Compact Cassette mark, CHF 90
         float leftTextX = innerWin.Left + 2.0f * s;
-        SKFont sonyFont = DeckFonts.GetSans(9.0f * s, true);
+        SKFont sonyFont = DeckFonts.GetSans(8.8f * s, true);
         SKFontMetrics sonyMetrics = sonyFont.Metrics;
         float sonyBaseline = botBand.Top + botH * 0.40f - (sonyMetrics.Ascent + sonyMetrics.Descent) * 0.5f;
         DeckFonts.DrawText(canvas, "SONY", leftTextX, sonyBaseline, sonyFont, inkBlack, SKTextAlign.Left);
 
-        SKFont typeFont = DeckFonts.GetSans(3.8f * s, false);
-        DeckFonts.DrawText(canvas, "TYPE I (NORMAL)", leftTextX, botBand.Bottom - 2.8f * s, typeFont, inkBlack, SKTextAlign.Left);
+        SKFont typeFont = DeckFonts.GetSans(3.4f * s, false);
+        DeckFonts.DrawText(canvas, "TYPE I (NORMAL) POSITION", leftTextX, botBand.Bottom - 2.6f * s, typeFont, inkBlack, SKTextAlign.Left);
 
-        RenderRedDirectionArrow(canvas, shellRect.MidX - 2.0f * s, botBand.MidY, 12.5f * s, 7.4f * s, sonyRed);
+        RenderRedDirectionArrow(canvas, shellRect.MidX - 2.0f * s, botBand.MidY, 12.0f * s, 7.2f * s, sonyOrange);
 
         float rightTextX = innerWin.Right;
-        SKFont chfFont = DeckFonts.GetSans(9.8f * s, true);
-        SKFont sixtyFont = DeckFonts.GetSans(9.8f * s, false);
-        float sixtyW = sixtyFont.MeasureText("60");
-        float chfX = rightTextX - sixtyW;
+        SKFont chfFont = DeckFonts.GetSans(9.6f * s, true);
+        SKFont ninetyFont = DeckFonts.GetSans(9.6f * s, false);
+        float ninetyW = ninetyFont.MeasureText("90");
+        float chfX = rightTextX - ninetyW;
         SKFontMetrics chfMetrics = chfFont.Metrics;
         float chfBaseline = botBand.MidY - (chfMetrics.Ascent + chfMetrics.Descent) * 0.5f;
 
-        DeckFonts.DrawText(canvas, "60", rightTextX, chfBaseline, sixtyFont, sonyRed, SKTextAlign.Right);
-        DeckFonts.DrawText(canvas, "CHF", chfX, chfBaseline, chfFont, sonyRed, SKTextAlign.Right);
+        DeckFonts.DrawText(canvas, "90", rightTextX, chfBaseline, ninetyFont, sonyOrange, SKTextAlign.Right);
+        DeckFonts.DrawText(canvas, "CHF", chfX, chfBaseline, chfFont, sonyOrange, SKTextAlign.Right);
 
         float chfW = chfFont.MeasureText("CHF");
-        SKRect ccBox = new(chfX - chfW - 12.5f * s, botBand.MidY - 2.7f * s, chfX - chfW - 2.5f * s, botBand.MidY + 2.7f * s);
-        if (ccBox.Left > shellRect.MidX + 7.0f * s)
+        SKRect ccBox = new(chfX - chfW - 12.0f * s, botBand.MidY - 2.7f * s, chfX - chfW - 2.2f * s, botBand.MidY + 2.7f * s);
+        if (ccBox.Left > shellRect.MidX + 6.5f * s)
         {
             using SKPaint ccStroke = new() { Color = inkBlack, Style = SKPaintStyle.Stroke, StrokeWidth = 0.75f * s, IsAntialias = true };
             canvas.DrawRoundRect(ccBox, 0.9f * s, 0.9f * s, ccStroke);
