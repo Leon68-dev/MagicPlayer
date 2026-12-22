@@ -33,11 +33,11 @@ public class Astra110SilkscreenElement : DeckElementBase
     private void RenderMiddleBarMarkings(SKCanvas canvas, SKPaint paint)
     {
         SKFont speedFont = DeckFonts.GetSans(13.0f, true);
-        DeckFonts.DrawText(canvas, "9", 154.0f, 638.0f, speedFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "19", 274.0f, 638.0f, speedFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "9", 189.0f, 638.0f, speedFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "19", 309.0f, 638.0f, speedFont, InkColor, SKTextAlign.Center);
 
         // Counter zero-reset ">0<" vector chevrons and zero digit to the right of the reset button
-        float zx = 1020.0f;
+        float zx = 1084.0f;
         float zy = 633.0f;
         DrawChevronVector(canvas, zx - 11.0f, zy, 3.8f, pointingRight: true, paint);
         SKFont zeroFont = DeckFonts.GetSans(10.0f, true);
@@ -50,37 +50,37 @@ public class Astra110SilkscreenElement : DeckElementBase
         SKFont headerFont = DeckFonts.GetSans(9.5f, true);
         SKFont subFont = DeckFonts.GetSans(7.5f, true);
 
-        // Left button column icons and labels (cx = 122, between buttons at cx = 84 and TEMBР at X = 146)
-        DrawInputBoxVector(canvas, 122.0f, 812.0f, 13.0f, paint);
+        // Left button column icons and labels (cx = 138, centered between buttons at cx = 98 and TEMBР at X = 162)
+        DrawInputBoxVector(canvas, 138.0f, 812.0f, 13.0f, paint);
 
-        DeckFonts.DrawText(canvas, "ПЕРЕКЛ", 122.0f, 858.0f, subFont, InkColor, SKTextAlign.Center);
-        DrawSpeakerVector(canvas, 122.0f, 876.0f, 12.0f, paint);
+        DeckFonts.DrawText(canvas, "ПЕРЕКЛ", 138.0f, 858.0f, subFont, InkColor, SKTextAlign.Center);
+        DrawSpeakerVector(canvas, 138.0f, 876.0f, 12.0f, paint);
 
-        DeckFonts.DrawText(canvas, "ОТКЛ", 122.0f, 922.0f, subFont, InkColor, SKTextAlign.Center);
-        DrawSpeakerVector(canvas, 122.0f, 940.0f, 12.0f, paint);
+        DeckFonts.DrawText(canvas, "ОТКЛ", 138.0f, 922.0f, subFont, InkColor, SKTextAlign.Center);
+        DrawSpeakerVector(canvas, 138.0f, 940.0f, 12.0f, paint);
 
         // TEMBР vertical bay header and 5..0..5 graduation scale
-        DeckFonts.DrawText(canvas, "ТЕМБР", 185.0f, 742.0f, headerFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "НЧ", 162.0f, 758.0f, subFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ВЧ", 208.0f, 758.0f, subFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ТЕМБР", 201.0f, 742.0f, headerFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "НЧ", 178.0f, 758.0f, subFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ВЧ", 224.0f, 758.0f, subFont, InkColor, SKTextAlign.Center);
 
         string[] toneMarks = { "5", "4", "3", "2", "1", "0", "1", "2", "3", "4", "5" };
-        RenderVerticalBayScale(canvas, centerX: 185.0f, topY: 786.0f, bottomY: 964.0f, toneMarks, paint);
+        RenderVerticalBayScale(canvas, centerX: 201.0f, topY: 786.0f, bottomY: 964.0f, toneMarks, paint);
 
         // ГРОМКОСТЬ vertical bay header and 10..0 graduation scale
-        DeckFonts.DrawText(canvas, "ГРОМКОСТЬ", 277.0f, 742.0f, headerFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ЛЕВЫЙ", 252.0f, 758.0f, subFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ПРАВЫЙ", 302.0f, 758.0f, subFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ГРОМКОСТЬ", 291.0f, 742.0f, headerFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ЛЕВЫЙ", 266.0f, 758.0f, subFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ПРАВЫЙ", 316.0f, 758.0f, subFont, InkColor, SKTextAlign.Center);
 
         string[] volMarks = { "10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "0" };
-        RenderVerticalBayScale(canvas, centerX: 277.0f, topY: 786.0f, bottomY: 964.0f, volMarks, paint);
+        RenderVerticalBayScale(canvas, centerX: 291.0f, topY: 786.0f, bottomY: 964.0f, volMarks, paint);
 
-        // Right button column labels and vector icons (cx = 334, left of buttons at cx = 368)
+        // Right button column labels and vector icons (cx = 354, centered between ГРОМКОСТЬ at X = 330 and buttons at cx = 394)
         SKFont trackFont = DeckFonts.GetSans(8.5f, true);
-        DeckFonts.DrawText(canvas, "1-4", 334.0f, 815.0f, trackFont, InkColor, SKTextAlign.Center);
-        DrawStepSwitchVector(canvas, 334.0f, 844.0f, 10.0f, paint);
-        DeckFonts.DrawText(canvas, "3-2", 334.0f, 879.0f, trackFont, InkColor, SKTextAlign.Center);
-        DrawOffTapeMonitorVector(canvas, 334.0f, 940.0f, 4.4f, paint);
+        DeckFonts.DrawText(canvas, "1-4", 354.0f, 815.0f, trackFont, InkColor, SKTextAlign.Center);
+        DrawStepSwitchVector(canvas, 354.0f, 844.0f, 10.0f, paint);
+        DeckFonts.DrawText(canvas, "3-2", 354.0f, 879.0f, trackFont, InkColor, SKTextAlign.Center);
+        DrawOffTapeMonitorVector(canvas, 354.0f, 940.0f, 4.4f, paint);
     }
 
     private void RenderCenterModuleMarkings(SKCanvas canvas, SKPaint paint)
@@ -88,31 +88,31 @@ public class Astra110SilkscreenElement : DeckElementBase
         SKFont headerFont = DeckFonts.GetSans(9.5f, true);
         SKFont subFont = DeckFonts.GetSans(8.0f, true);
 
-        DeckFonts.DrawText(canvas, "УРОВЕНЬ", 574.0f, 740.0f, headerFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ЛЕВЫЙ", 496.0f, 766.0f, subFont, InkColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "ПРАВЫЙ", 652.0f, 766.0f, subFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "УРОВЕНЬ", 620.0f, 740.0f, headerFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ЛЕВЫЙ", 543.0f, 766.0f, subFont, InkColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "ПРАВЫЙ", 697.0f, 766.0f, subFont, InkColor, SKTextAlign.Center);
 
         // Stereo twin-circle emblem at left edge beside the left VU meter
-        DrawStereoCirclesVector(canvas, 421.0f, 842.0f, 4.2f, paint);
+        DrawStereoCirclesVector(canvas, 461.0f, 842.0f, 4.2f, paint);
     }
 
     private void RenderRightModuleMarkings(SKCanvas canvas, SKPaint paint)
     {
-        // Left column transport/record vector icons to the right of buttons (cx = 812)
-        DrawCircleDiamondVector(canvas, 812.0f, 812.0f, 7.2f, paint);
-        DrawPauseSymbolVector(canvas, 812.0f, 876.0f, 7.2f, paint);
-        DrawTwinReelDownArrowVector(canvas, 812.0f, 938.0f, 4.4f, stemLength: 7.5f, withDot: false, paint);
+        // Left column transport/record vector icons to the right of buttons (cx = 884)
+        DrawCircleDiamondVector(canvas, 884.0f, 812.0f, 7.2f, paint);
+        DrawPauseSymbolVector(canvas, 884.0f, 876.0f, 7.2f, paint);
+        DrawTwinReelDownArrowVector(canvas, 884.0f, 938.0f, 4.4f, stemLength: 7.5f, withDot: false, paint);
 
         // Five pure-vector transport symbols aligned closer above the enlarged dial
-        SKPoint dialCenter = new(930.0f, 878.0f);
+        SKPoint dialCenter = new(1004.0f, 878.0f);
         float iconRowY = 766.0f;
         float bezelOuterR = 90.0f;
 
-        float xRewind = 829.0f;
-        float xStopLeft = 880.0f;
+        float xRewind = 903.0f;
+        float xStopLeft = 954.0f;
         float xPlay = dialCenter.X;
-        float xStopRight = 980.0f;
-        float xFastFwd = 1029.0f;
+        float xStopRight = 1054.0f;
+        float xFastFwd = 1103.0f;
 
         DrawDoubleArrowsVector(canvas, xRewind + 5.0f, iconRowY, 13.0f, pointingRight: false, paint);
         DrawCircleDownTriangleVector(canvas, xStopLeft, iconRowY, 7.2f, paint);
@@ -145,8 +145,8 @@ public class Astra110SilkscreenElement : DeckElementBase
 
         // Power switch caption and vector IEC power-on circle icon
         SKFont powerFont = DeckFonts.GetSans(9.0f, true);
-        DeckFonts.DrawText(canvas, "СЕТЬ", 1056.0f, 902.0f, powerFont, InkColor, SKTextAlign.Center);
-        DrawPowerCircleVector(canvas, 1024.0f, 940.0f, 6.8f, paint);
+        DeckFonts.DrawText(canvas, "СЕТЬ", 1142.0f, 902.0f, powerFont, InkColor, SKTextAlign.Center);
+        DrawPowerCircleVector(canvas, 1108.0f, 940.0f, 6.8f, paint);
     }
 
     private static void DrawPauseSymbolVector(SKCanvas canvas, float cx, float cy, float r, SKPaint paint)

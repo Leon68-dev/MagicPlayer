@@ -10,7 +10,7 @@ namespace RetroPlayer.Astra110.Widgets;
 /// </summary>
 public class Astra110TransportDialElement : DeckElementBase, IActionDeckElement
 {
-    private static readonly SKPoint DialCenter = new(930.0f, 878.0f);
+    public SKPoint DialCenter { get; init; } = new SKPoint(1004.0f, 878.0f);
     private const float DialOuterRadius = 88.0f;
 
     private DeckButtonAction _pendingAction = DeckButtonAction.None;
@@ -38,7 +38,7 @@ public class Astra110TransportDialElement : DeckElementBase, IActionDeckElement
             return true;
         }
 
-        return point.X >= 820.0f && point.X <= 1038.0f && point.Y >= 738.0f && point.Y <= 888.0f;
+        return point.X >= DialCenter.X - 110.0f && point.X <= DialCenter.X + 108.0f && point.Y >= 738.0f && point.Y <= 888.0f;
     }
 
     /// <summary>
@@ -208,20 +208,20 @@ public class Astra110TransportDialElement : DeckElementBase, IActionDeckElement
 
         if (point.Y <= 784.0f)
         {
-            if (point.X < 855.0f)
+            if (point.X < DialCenter.X - 75.0f)
             {
                 action = DeckButtonAction.Rewind;
             }
-            else if (point.X < 905.0f)
+            else if (point.X < DialCenter.X - 25.0f)
             {
                 action = DeckButtonAction.Stop;
                 stopSide = -1;
             }
-            else if (point.X <= 955.0f)
+            else if (point.X <= DialCenter.X + 25.0f)
             {
                 action = DeckButtonAction.Play;
             }
-            else if (point.X <= 1005.0f)
+            else if (point.X <= DialCenter.X + 75.0f)
             {
                 action = DeckButtonAction.Stop;
                 stopSide = 1;

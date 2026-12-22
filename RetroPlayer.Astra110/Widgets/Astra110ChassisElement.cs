@@ -9,7 +9,7 @@ namespace RetroPlayer.Astra110.Widgets;
 /// </summary>
 public class Astra110ChassisElement : ChassisElement
 {
-    public float SideWallWidth { get; init; } = 20.0f;
+    public float SideWallWidth { get; init; } = 28.0f;
     public float UpperPlateTopY { get; init; } = 36.0f;
     public float UpperPlateBottomY { get; init; } = 568.0f;
     public float MiddleBarTopY { get; init; } = 598.0f;
@@ -128,7 +128,7 @@ public class Astra110ChassisElement : ChassisElement
         DrawBrushedAluminumPlate(canvas, deckRect, cornerRadius: 2.0f);
 
         // Horizontal slot on the lower-left where the tape tension guide roller travels
-        SKRect rollerSlot = new(218.0f, 514.0f, 290.0f, 534.0f);
+        SKRect rollerSlot = new(268.0f, 514.0f, 340.0f, 534.0f);
         using (SKPaint slotFill = new() { Color = new SKColor(14, 15, 17), IsAntialias = true })
         {
             canvas.DrawRoundRect(rollerSlot, 9.0f, 9.0f, slotFill);
@@ -160,8 +160,8 @@ public class Astra110ChassisElement : ChassisElement
         }
 
         // Left and right brushed aluminum middle strips flanking the head block
-        SKRect leftBar = new(panelLeft, MiddleBarTopY, 404.0f, MiddleBarBottomY);
-        SKRect rightBar = new(736.0f, MiddleBarTopY, panelRight, MiddleBarBottomY);
+        SKRect leftBar = new(panelLeft, MiddleBarTopY, 446.0f, MiddleBarBottomY);
+        SKRect rightBar = new(794.0f, MiddleBarTopY, panelRight, MiddleBarBottomY);
         DrawBrushedAluminumPlate(canvas, leftBar, cornerRadius: 1.5f);
         DrawBrushedAluminumPlate(canvas, rightBar, cornerRadius: 1.5f);
 
@@ -169,7 +169,7 @@ public class Astra110ChassisElement : ChassisElement
         DrawSlottedScrew(canvas, new SKPoint(rightBar.Right - 28.0f, rightBar.MidY), radius: 7.0f, slotAngleDeg: -35.0f);
 
         // Recessed counter pocket on the right middle strip
-        SKRect counterPocket = new(868.0f, MiddleBarTopY + 18.0f, 988.0f, MiddleBarBottomY - 18.0f);
+        SKRect counterPocket = new(932.0f, MiddleBarTopY + 18.0f, 1052.0f, MiddleBarBottomY - 18.0f);
         using (SKPaint pocketPaint = new() { Color = new SKColor(18, 19, 22), IsAntialias = true })
         {
             canvas.DrawRoundRect(counterPocket, 2.0f, 2.0f, pocketPaint);
@@ -203,9 +203,9 @@ public class Astra110ChassisElement : ChassisElement
             canvas.DrawRoundRect(bayRect, 2.0f, 2.0f, bayPaint);
         }
 
-        SKRect leftModule = new(panelLeft, LowerPanelTopY, 408.0f, LowerPanelBottomY);
-        SKRect centerModule = new(414.0f, LowerPanelTopY, 734.0f, LowerPanelBottomY);
-        SKRect rightModule = new(740.0f, LowerPanelTopY, panelRight, LowerPanelBottomY);
+        SKRect leftModule = new(panelLeft, LowerPanelTopY, 440.0f, LowerPanelBottomY);
+        SKRect centerModule = new(448.0f, LowerPanelTopY, 792.0f, LowerPanelBottomY);
+        SKRect rightModule = new(800.0f, LowerPanelTopY, panelRight, LowerPanelBottomY);
 
         DrawBrushedAluminumPlate(canvas, leftModule, cornerRadius: 1.5f);
         DrawBrushedAluminumPlate(canvas, centerModule, cornerRadius: 1.5f);
@@ -222,13 +222,12 @@ public class Astra110ChassisElement : ChassisElement
         DrawSlottedScrew(canvas, new SKPoint(rightModule.Left + 18.0f, rightModule.Bottom - 18.0f), radius: 6.5f, slotAngleDeg: -10.0f);
         DrawSlottedScrew(canvas, new SKPoint(rightModule.Right - 18.0f, rightModule.Bottom - 18.0f), radius: 6.5f, slotAngleDeg: 34.0f);
 
-        // Framed recessed slider wells for ТЕМБР (left) and ГРОМКОСТЬ (right)
-        DrawVerticalSliderBay(canvas, new SKRect(146.0f, 766.0f, 224.0f, 984.0f));
-        DrawVerticalSliderBay(canvas, new SKRect(238.0f, 766.0f, 316.0f, 984.0f));
+        // Framed recessed slider wells centered inside the widened left module for ТЕМБР and ГРОМКОСТЬ
+        DrawVerticalSliderBay(canvas, new SKRect(162.0f, 766.0f, 240.0f, 984.0f));
+        DrawVerticalSliderBay(canvas, new SKRect(252.0f, 766.0f, 330.0f, 984.0f));
 
-        // Recessed horizontal frames for record level faders below VU meters
-        DrawHorizontalSliderBay(canvas, new SKRect(428.0f, 924.0f, 566.0f, 976.0f));
-        DrawHorizontalSliderBay(canvas, new SKRect(582.0f, 924.0f, 720.0f, 976.0f));
+        // Single continuous recessed horizontal bay for both record level faders below VU meters
+        DrawHorizontalSliderBay(canvas, new SKRect(474.0f, 924.0f, 766.0f, 976.0f));
     }
 
     private void DrawBrushedAluminumPlate(SKCanvas canvas, SKRect rect, float cornerRadius)

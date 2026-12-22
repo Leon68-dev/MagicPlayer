@@ -6,7 +6,7 @@
         xmlns:baseViews="clr-namespace:RetroPlayer.Base.Views;assembly=RetroPlayer.Base"
         mc:Ignorable="d"
         Title="RetroPlayer • Астра-110-1 Стерео"
-        Width="960" Height="901"
+        Width="1044" Height="900"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"

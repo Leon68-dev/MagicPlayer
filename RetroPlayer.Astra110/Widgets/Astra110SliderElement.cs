@@ -22,6 +22,7 @@ public class Astra110SliderElement : SliderElement
 {
     public Astra110DecorativeButtonsState? DecorativeState { get; init; }
     public Astra110DecorativeSliderRole DecorativeRole { get; init; } = Astra110DecorativeSliderRole.None;
+    public bool DrawTrackSlot { get; init; } = true;
 
     /// <summary>
     /// Handles pointer press, supporting right-click reset for both DSP-bound and decorative record sliders.
@@ -108,18 +109,21 @@ public class Astra110SliderElement : SliderElement
 
     private void RenderAstraHorizontal(SKCanvas canvas, float value)
     {
-        float pad = KnobWidth * 0.5f + 6.0f;
+        float pad = KnobWidth * 0.5f + 9.0f;
         float leftX = Bounds.Left + pad;
         float rightX = Bounds.Right - pad;
         float slotY = Bounds.MidY + 5.0f;
 
         if (ShowScale)
         {
-            RenderHorizontalTopScale(canvas, leftX, rightX, Bounds.Top + 4.0f);
+            RenderHorizontalTopScale(canvas, leftX, rightX, Bounds.Top + 1.5f);
         }
 
-        SKRect slotRect = new(leftX - 2.0f, slotY - 2.4f, rightX + 2.0f, slotY + 2.4f);
-        DrawDarkSlot(canvas, slotRect);
+        if (DrawTrackSlot)
+        {
+            SKRect slotRect = new(leftX - 2.0f, slotY - 2.4f, rightX + 2.0f, slotY + 2.4f);
+            DrawDarkSlot(canvas, slotRect);
+        }
 
         float knobX = leftX + value * (rightX - leftX);
         SKRect capRect = new(knobX - KnobWidth * 0.5f, slotY - KnobHeight * 0.5f, knobX + KnobWidth * 0.5f, slotY + KnobHeight * 0.5f);
@@ -128,20 +132,19 @@ public class Astra110SliderElement : SliderElement
 
     private void RenderHorizontalTopScale(SKCanvas canvas, float leftX, float rightX, float topY)
     {
-        using SKPaint tickPaint = new() { Color = ScaleColor, StrokeWidth = 1.0f, IsAntialias = false };
+        using SKPaint tickPaint = new() { Color = ScaleColor, StrokeWidth = 1.15f, IsAntialias = true };
         SKFont numFont = DeckFonts.GetSans(8.0f, true);
 
         const int steps = 10;
+        const float tickHeight = 20.0f;
         for (int i = 0; i <= steps; i++)
         {
             float x = leftX + (rightX - leftX) * i / steps;
-            bool isMajor = i == 0 || i == steps || i == 5;
-            float tickH = isMajor ? 8.0f : 5.5f;
-            canvas.DrawLine(x, topY + (8.0f - tickH), x, topY + 8.0f, tickPaint);
+            canvas.DrawLine(x, topY, x, topY + tickHeight, tickPaint);
         }
 
-        DeckFonts.DrawText(canvas, "0", leftX - 8.0f, topY + 8.0f, numFont, ScaleColor, SKTextAlign.Center);
-        DeckFonts.DrawText(canvas, "10", rightX + 10.0f, topY + 8.0f, numFont, ScaleColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "0", leftX - 4.5f, topY + 10.5f, numFont, ScaleColor, SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "10", rightX + 6.5f, topY + 10.5f, numFont, ScaleColor, SKTextAlign.Center);
     }
 
     private static void DrawDarkSlot(SKCanvas canvas, SKRect slotRect)
@@ -201,7 +204,7 @@ public class Astra110SliderElement : SliderElement
     {
         if (IsHorizontal)
         {
-            float padX = KnobWidth * 0.5f + 6.0f;
+            float padX = KnobWidth * 0.5f + 9.0f;
             float leftX = Bounds.Left + padX;
             float rightX = Bounds.Right - padX;
             return Math.Clamp((point.X - leftX) / MathF.Max(1.0f, rightX - leftX), 0.0f, 1.0f);

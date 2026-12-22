@@ -67,6 +67,7 @@ public class Astra110VuMeterElement : VuMeterElement
     {
         SKColor blackInk = new(32, 34, 38);
         SKColor redInk = new(206, 44, 36);
+        SKColor symbolInk = new(244, 242, 236);
         SKFont numFont = DeckFonts.GetSans(8.0f, true);
 
         float padX = 12.0f;
@@ -79,14 +80,14 @@ public class Astra110VuMeterElement : VuMeterElement
 
         (float Ratio, string Text, bool IsRed)[] marks =
         {
-            (0.05f, "20", false),
-            (0.25f, "10", false),
-            (0.42f, "5", false),
+            (0.09f, "20", false),
+            (0.28f, "10", false),
+            (0.43f, "5", false),
             (0.55f, "2", false),
-            (0.67f, "0", true),
+            (0.68f, "0", true),
             (0.77f, "2", true),
-            (0.87f, "4", true),
-            (0.96f, "5", true)
+            (0.865f, "4", true),
+            (0.955f, "5", true)
         };
 
         foreach ((float ratio, string text, bool isRed) in marks)
@@ -95,11 +96,11 @@ public class Astra110VuMeterElement : VuMeterElement
             DeckFonts.DrawText(canvas, text, x, numY, numFont, isRed ? redInk : blackInk, SKTextAlign.Center);
         }
 
-        // Left black scale segments (20 to 2)
+        // Left black scale segments (20 to 2) including the far-left "-" block
         using (SKPaint blackBlock = new() { Color = blackInk, IsAntialias = true })
         {
-            float[] blackStarts = { 0.03f, 0.20f, 0.37f, 0.50f };
-            float[] blackEnds = { 0.17f, 0.34f, 0.47f, 0.62f };
+            float[] blackStarts = { 0.015f, 0.115f, 0.315f, 0.455f, 0.565f };
+            float[] blackEnds = { 0.095f, 0.295f, 0.435f, 0.545f, 0.625f };
             for (int i = 0; i < blackStarts.Length; i++)
             {
                 float x1 = barLeft + barWidth * blackStarts[i];
@@ -111,8 +112,8 @@ public class Astra110VuMeterElement : VuMeterElement
         // Right red slanted overload blocks (0 to +5 dB)
         using (SKPaint redBlock = new() { Color = redInk, IsAntialias = true })
         {
-            float[] redStarts = { 0.65f, 0.74f, 0.83f, 0.92f };
-            float[] redEnds = { 0.72f, 0.81f, 0.90f, 0.98f };
+            float[] redStarts = { 0.645f, 0.735f, 0.825f, 0.915f };
+            float[] redEnds = { 0.715f, 0.805f, 0.895f, 0.985f };
             for (int i = 0; i < redStarts.Length; i++)
             {
                 float x1 = barLeft + barWidth * redStarts[i];
@@ -125,6 +126,18 @@ public class Astra110VuMeterElement : VuMeterElement
                 slant.Close();
                 canvas.DrawPath(slant, redBlock);
             }
+        }
+
+        // White "-" inside the far-left black block and "+" inside the far-right red block
+        using (SKPaint symbolPaint = new() { Color = symbolInk, StrokeWidth = 1.4f, StrokeCap = SKStrokeCap.Butt, IsAntialias = true })
+        {
+            float midY = (blockTop + blockBot) * 0.5f;
+            float minusCx = barLeft + barWidth * 0.055f;
+            canvas.DrawLine(minusCx - 2.3f, midY, minusCx + 2.3f, midY, symbolPaint);
+
+            float plusCx = barLeft + barWidth * 0.950f + 1.0f;
+            canvas.DrawLine(plusCx - 2.2f, midY, plusCx + 2.2f, midY, symbolPaint);
+            canvas.DrawLine(plusCx, midY - 2.2f, plusCx, midY + 2.2f, symbolPaint);
         }
 
         // Signature centered red rectangular emblem bar below the dB scale

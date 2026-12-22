@@ -10,7 +10,7 @@ namespace RetroPlayer.Astra110.Widgets;
 /// </summary>
 public class Astra110HeadBlockElement : DeckElementBase
 {
-    public SKPoint TensionRollerCenter { get; init; } = new SKPoint(232.0f, 524.0f);
+    public SKPoint TensionRollerCenter { get; init; } = new SKPoint(282.0f, 524.0f);
     public float TensionRollerRadius { get; init; } = 10.5f;
     public SKColor HoodColor { get; init; } = new SKColor(54, 56, 58);
 
@@ -105,17 +105,17 @@ public class Astra110HeadBlockElement : DeckElementBase
         }
 
         // Vector factory emblem on the left side of the nameplate
-        DrawFactoryEmblem(canvas, rect.Left + 34.0f, rect.MidY + 2.0f, 12.5f);
+        DrawFactoryEmblem(canvas, rect.Left + 36.0f, rect.MidY + 2.0f, 12.5f);
 
         // "стерео" sub-caption above "110-1"
         SKFont stereoFont = DeckFonts.GetSans(9.5f, true);
-        DeckFonts.DrawText(canvas, "стерео", rect.Left + 216.0f, rect.Top + 17.0f, stereoFont, new SKColor(34, 36, 40), SKTextAlign.Center);
+        DeckFonts.DrawText(canvas, "стерео", rect.Left + 222.0f, rect.Top + 17.0f, stereoFont, new SKColor(34, 36, 40), SKTextAlign.Center);
 
         // Signature outlined "астра•110•1" lettering
         using SKTypeface titleTypeface = SKTypeface.FromFamilyName("Segoe UI", SKFontStyle.Bold);
         using SKFont titleFont = new(titleTypeface, 28.0f) { Subpixel = true };
 
-        float textX = rect.Left + 186.0f;
+        float textX = rect.Left + 192.0f;
         float textY = rect.Top + 44.0f;
 
         using (SKPaint fillPaint = new() { Color = new SKColor(228, 231, 234), IsAntialias = true })
