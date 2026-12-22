@@ -3,9 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:RetroPlayer.Base.Views"
         mc:Ignorable="d"
         Title="Playlist"
-        Width="460" Height="520"
+        Width="540" Height="600"
+        MinWidth="460" MinHeight="440"
+        AllowDrop="True"
+        DragOver="OnWindowDragOver"
+        Drop="OnWindowDrop"
+        PreviewKeyDown="OnWindowPreviewKeyDown"
         WindowStartupLocation="CenterOwner"
         Background="#1E2024"
         Foreground="#E5E7EB"
@@ -13,12 +19,14 @@
         FontSize="12">
 
     <Window.Resources>
+        <local:TrackMatchConverter x:Key="TrackMatchConverter"/>
+
         <Style TargetType="Button">
             <Setter Property="Background" Value="#2D3139"/>
             <Setter Property="Foreground" Value="#F3F4F6"/>
             <Setter Property="BorderBrush" Value="#4B5262"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Padding" Value="10,4"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -26,6 +34,7 @@
                         <Border Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
                                 CornerRadius="4">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -41,6 +50,100 @@
                     <Setter Property="Background" Value="#22252A"/>
                 </Trigger>
             </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CompactToolbarButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+
+        <Style x:Key="ShuffleButtonStyle" TargetType="Button" BasedOn="{StaticResource CompactToolbarButtonStyle}">
+            <Setter Property="Content" Value="Shuffle: Off"/>
+            <Setter Property="Foreground" Value="#9CA3AF"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsShuffleEnabled}" Value="True">
+                    <Setter Property="Content" Value="Shuffle: On"/>
+                    <Setter Property="Foreground" Value="#E19132"/>
+                    <Setter Property="BorderBrush" Value="#E19132"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RepeatButtonStyle" TargetType="Button" BasedOn="{StaticResource CompactToolbarButtonStyle}">
+            <Setter Property="Content" Value="Repeat: All"/>
+            <Setter Property="Foreground" Value="#E19132"/>
+            <Setter Property="BorderBrush" Value="#E19132"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RepeatMode}" Value="Off">
+                    <Setter Property="Content" Value="Repeat: Off"/>
+                    <Setter Property="Foreground" Value="#9CA3AF"/>
+                    <Setter Property="BorderBrush" Value="#4B5262"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RepeatMode}" Value="All">
+                    <Setter Property="Content" Value="Repeat: All"/>
+                    <Setter Property="Foreground" Value="#E19132"/>
+                    <Setter Property="BorderBrush" Value="#E19132"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RepeatMode}" Value="One">
+                    <Setter Property="Content" Value="Repeat: 1"/>
+                    <Setter Property="Foreground" Value="#E19132"/>
+                    <Setter Property="BorderBrush" Value="#E19132"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="ContextMenu">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#262930"
+                                BorderBrush="#4B5262"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="3">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="Separator">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Margin" Value="4,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="#3B404D"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style TargetType="MenuItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#E5E7EB"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="MenuItemBorder" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="MenuItemBorder" Property="Background" Value="#3D424E"/>
+                                <Setter Property="Foreground" Value="#E19132"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="ListBoxItem">
@@ -176,15 +279,25 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Header / Now Playing Card -->
-        <Border Grid.Row="0" Background="#262930" BorderBrush="#3B404D" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,12">
+        <Border Grid.Row="0" Background="#262930" BorderBrush="#3B404D" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,10">
             <StackPanel>
-                <TextBlock Text="NOW PLAYING" FontSize="10" FontWeight="Bold" Foreground="#E19132" Margin="0,0,0,4"/>
-                <TextBlock Text="{Binding CurrentTrack.DisplayTitle, FallbackValue='No track selected'}" 
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="NOW PLAYING" FontSize="10" FontWeight="Bold" Foreground="#E19132" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding CurrentPlaylistTitle}" FontSize="10.5" Foreground="#9CA3AF" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="12,0,0,0"/>
+                </Grid>
+
+                <TextBlock Text="{Binding CurrentTrack.DisplayTitle, FallbackValue='No track selected'}"
                            FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
 
                 <Grid Margin="0,10,0,0">
@@ -203,42 +316,182 @@
                             PreviewMouseMove="OnSliderMouseMove"
                             PreviewMouseLeftButtonUp="OnSliderMouseUp"
                             Thumb.DragStarted="OnSliderDragStarted"
-                            Thumb.DragCompleted="OnSliderDragCompleted"/>                    
+                            Thumb.DragCompleted="OnSliderDragCompleted"/>
                     <TextBlock Grid.Column="2" Text="{Binding RenderState.Duration, StringFormat='{}{0:mm\\:ss}'}" Foreground="#9CA3AF" VerticalAlignment="Center"/>
                 </Grid>
             </StackPanel>
         </Border>
 
-        <!-- Playlist Toolbar -->
+        <!-- Winamp Playlist File Bar -->
         <Grid Grid.Row="1" Margin="0,0,0,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="PlaylistHeaderTextBlock" Text="PLAYLIST" FontWeight="Bold" FontSize="11" Foreground="#9CA3AF" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding PlaylistSummary}" FontSize="11" Foreground="#6B7280" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="New" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding NewPlaylistCommand}" ToolTip="New empty playlist (Ctrl+N)" Margin="0,0,5,0"/>
+                <Button Content="Open" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding OpenPlaylistCommand}" ToolTip="Open playlist (.m3u, .m3u8, .pls, .xspf, .wpl) (Ctrl+O)" Margin="0,0,5,0"/>
+                <Button Content="Save" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding SavePlaylistCommand}" ToolTip="Save playlist (Ctrl+S)" Margin="0,0,5,0"/>
+                <Button Content="Save As" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding SavePlaylistAsCommand}" ToolTip="Save playlist as... (Ctrl+Shift+S)"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Track Actions & Playback Modes Bar -->
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Column="0" x:Name="PlaylistHeaderTextBlock" Text="PLAYLIST" FontWeight="Bold" FontSize="11" Foreground="#9CA3AF" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Content="+ Add Tracks" Command="{Binding AddFilesCommand}" Margin="0,0,6,0"/>
-            <Button Grid.Column="2" Content="Clear" Command="{Binding ClearPlaylistCommand}"/>
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Button Content="+ Files" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding AddFilesCommand}" ToolTip="Add audio files" Margin="0,0,5,0"/>
+                <Button Content="+ Folder" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding AddFolderCommand}" ToolTip="Add all audio files from folder" Margin="0,0,5,0"/>
+                <Button Content="Clear" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding ClearPlaylistCommand}" ToolTip="Clear all tracks" Margin="0,0,8,0"/>
+                <Button Content="▲" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding MoveTrackUpCommand}" CommandParameter="{Binding SelectedTrack}" ToolTip="Move selected track up (Alt+Up)" Padding="7,4" Margin="0,0,4,0"/>
+                <Button Content="▼" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding MoveTrackDownCommand}" CommandParameter="{Binding SelectedTrack}" ToolTip="Move selected track down (Alt+Down)" Padding="7,4" Margin="0,0,5,0"/>
+                <Button x:Name="SortMenuButton" Content="List ▾" Style="{StaticResource CompactToolbarButtonStyle}" Click="OnSortMenuButtonClick" ToolTip="Sort &amp; cleanup tools">
+                    <Button.ContextMenu>
+                        <ContextMenu Placement="Bottom">
+                            <MenuItem Header="Sort by Title" Command="{Binding PlacementTarget.DataContext.SortByTitleCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            <MenuItem Header="Sort by File Path" Command="{Binding PlacementTarget.DataContext.SortByPathCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            <MenuItem Header="Reverse Order" Command="{Binding PlacementTarget.DataContext.ReversePlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            <MenuItem Header="Randomize Order" Command="{Binding PlacementTarget.DataContext.RandomizePlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            <Separator Background="#3B404D"/>
+                            <MenuItem Header="Remove Duplicates" Command="{Binding PlacementTarget.DataContext.RemoveDuplicatesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                            <MenuItem Header="Remove Missing Files" Command="{Binding PlacementTarget.DataContext.RemoveMissingTracksCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Style="{StaticResource ShuffleButtonStyle}" Command="{Binding ToggleShuffleCommand}" ToolTip="Toggle shuffle playback" Margin="0,0,5,0"/>
+                <Button Style="{StaticResource RepeatButtonStyle}" Command="{Binding CycleRepeatModeCommand}" ToolTip="Cycle repeat mode (Off / All / One)"/>
+            </StackPanel>
         </Grid>
 
+        <!-- Search / Filter Box -->
+        <Border Grid.Row="3" Background="#181A1D" BorderBrush="#2F333C" BorderThickness="1" CornerRadius="4" Margin="0,0,0,8" Padding="8,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchTextBox"
+                         Grid.Column="0"
+                         Background="Transparent"
+                         Foreground="#E5E7EB"
+                         CaretBrush="#E19132"
+                         BorderThickness="0"
+                         VerticalContentAlignment="Center"
+                         TextChanged="OnSearchTextChanged"/>
+                <TextBlock Grid.Column="0"
+                           Text="Filter tracks..."
+                           Foreground="#6B7280"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False"
+                           Margin="2,0,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=SearchTextBox}" Value="">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Button x:Name="ClearSearchButton"
+                        Grid.Column="1"
+                        Content="✕"
+                        Width="20" Height="20"
+                        Padding="0"
+                        FontSize="10"
+                        BorderThickness="0"
+                        Background="Transparent"
+                        Foreground="#9CA3AF"
+                        Visibility="Collapsed"
+                        Click="OnClearSearchClicked"
+                        ToolTip="Clear filter"/>
+            </Grid>
+        </Border>
+
         <!-- Tracks List -->
-        <Border Grid.Row="2" Background="#181A1D" BorderBrush="#2F333C" BorderThickness="1" CornerRadius="4">
-            <ListBox ItemsSource="{Binding Playlist}" SelectedItem="{Binding CurrentTrack}"
-                     Background="Transparent" BorderThickness="0"
+        <Border Grid.Row="4" Background="#181A1D" BorderBrush="#2F333C" BorderThickness="1" CornerRadius="4">
+            <ListBox x:Name="TracksListBox"
+                     ItemsSource="{Binding Playlist}"
+                     SelectedItem="{Binding SelectedTrack}"
+                     Background="Transparent"
+                     BorderThickness="0"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      MouseDoubleClick="OnTrackDoubleClicked">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid>
+                        <Grid Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                            <Grid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Play" Click="OnContextMenuPlayClicked"/>
+                                    <Separator Background="#3B404D"/>
+                                    <MenuItem Header="Move Up" Command="{Binding PlacementTarget.Tag.MoveTrackUpCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Move Down" Command="{Binding PlacementTarget.Tag.MoveTrackDownCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Remove" Command="{Binding PlacementTarget.Tag.RemoveTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <Separator Background="#3B404D"/>
+                                    <MenuItem Header="Open File Location" Click="OnContextMenuOpenLocationClicked"/>
+                                    <MenuItem Header="Copy File Path" Click="OnContextMenuCopyPathClicked"/>
+                                </ContextMenu>
+                            </Grid.ContextMenu>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding DisplayTitle}" Foreground="#E5E7EB" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="1" Text="{Binding DurationFormatted}" Foreground="#9CA3AF" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                            <Button Grid.Column="2"
+                            <TextBlock Grid.Column="0" Text="▶" Foreground="#E19132" FontSize="10" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Value="True">
+                                                <DataTrigger.Binding>
+                                                    <MultiBinding Converter="{StaticResource TrackMatchConverter}">
+                                                        <Binding/>
+                                                        <Binding Path="DataContext.CurrentTrack" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                    </MultiBinding>
+                                                </DataTrigger.Binding>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Grid.Column="1" Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding FilePath}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#E5E7EB"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Value="True">
+                                                <DataTrigger.Binding>
+                                                    <MultiBinding Converter="{StaticResource TrackMatchConverter}">
+                                                        <Binding/>
+                                                        <Binding Path="DataContext.CurrentTrack" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                    </MultiBinding>
+                                                </DataTrigger.Binding>
+                                                <Setter Property="Foreground" Value="#E19132"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Grid.Column="2" Text="{Binding DurationFormatted}" Foreground="#9CA3AF" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            <Button Grid.Column="3"
                                     Content="✕"
                                     Width="20" Height="20"
                                     Margin="8,0,0,0"
@@ -278,9 +531,10 @@
                 </ListBox.ItemTemplate>
             </ListBox>
         </Border>
-        
+
         <!-- Footer / Instructions -->
-        <TextBlock Grid.Row="3" Margin="0,10,0,0" Text="Tip: Double-click a track to play. Drag and drop audio files directly onto the deck."
+        <TextBlock Grid.Row="5" Margin="0,10,0,0"
+                   Text="Tip: Double-click to play • Drag &amp; drop audio, folders, or .m3u/.m3u8/.pls/.xspf/.wpl playlists • Ctrl+N/O/S"
                    FontSize="10.5" Foreground="#6B7280" HorizontalAlignment="Center"/>
     </Grid>
 </Window>

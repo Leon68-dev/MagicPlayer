@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows.Input;
 using System.Windows.Threading;
 using RetroPlayer.Audio.Abstractions;
@@ -27,10 +28,12 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     private readonly IDeckSettingsService<TSettings> _settingsService;
     private readonly IAudioPlayerService _audioService;
     private readonly IFilePickerService _filePickerService;
+    private readonly IPlaylistFileService _playlistFileService;
     private readonly DispatcherTimer _animationTimer;
 
     private IDeckDefinition _activeDeck;
     private TrackItem? _currentTrack;
+    private TrackItem? _selectedTrack;
     private DeckRotation _rotation;
     private DeckRenderState _renderState;
 
@@ -39,6 +42,10 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     private bool _isPowered = true;
     private bool _isPlaylistOpen;
     private bool _isDisposed;
+    private string _currentPlaylistPath = string.Empty;
+    private bool _isPlaylistDirty;
+    private bool _isShuffleEnabled;
+    private PlaylistRepeatMode _repeatMode = PlaylistRepeatMode.All;
     private DeckSeekMode _seekMode = DeckSeekMode.None;
     private DateTime _seekEndUtc;
 
@@ -46,9 +53,16 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     public IDeckDefinition ActiveDeck { get => _activeDeck; protected set => SetProperty(ref _activeDeck, value); }
     public TrackItem? CurrentTrack { get => _currentTrack; set => SetProperty(ref _currentTrack, value); }
+    public TrackItem? SelectedTrack { get => _selectedTrack; set => SetProperty(ref _selectedTrack, value); }
     public DeckRotation Rotation { get => _rotation; set => SetProperty(ref _rotation, value); }
     public DeckRenderState RenderState { get => _renderState; private set => SetProperty(ref _renderState, value); }
     public bool IsPlaylistOpen { get => _isPlaylistOpen; set => SetProperty(ref _isPlaylistOpen, value); }
+    public string CurrentPlaylistPath { get => _currentPlaylistPath; private set { if (SetProperty(ref _currentPlaylistPath, value)) { OnPropertyChanged(nameof(CurrentPlaylistTitle)); } } }
+    public bool IsPlaylistDirty { get => _isPlaylistDirty; private set { if (SetProperty(ref _isPlaylistDirty, value)) { OnPropertyChanged(nameof(CurrentPlaylistTitle)); } } }
+    public string CurrentPlaylistTitle => $"{(string.IsNullOrWhiteSpace(_currentPlaylistPath) ? "Untitled Playlist" : Path.GetFileName(_currentPlaylistPath))}{(_isPlaylistDirty ? " *" : string.Empty)}";
+    public bool IsShuffleEnabled { get => _isShuffleEnabled; set => SetProperty(ref _isShuffleEnabled, value); }
+    public PlaylistRepeatMode RepeatMode { get => _repeatMode; set => SetProperty(ref _repeatMode, value); }
+    public string PlaylistSummary => BuildPlaylistSummary();
 
     protected IAudioPlayerService AudioService => _audioService;
     protected bool IsPowered { get => _isPowered; set => _isPowered = value; }
@@ -63,24 +77,56 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     public RelayCommand NextTrackCommand { get; }
     public RelayCommand PreviousTrackCommand { get; }
     public RelayCommand AddFilesCommand { get; }
+    public RelayCommand AddFolderCommand { get; }
     public RelayCommand<TrackItem> RemoveTrackCommand { get; }
     public RelayCommand ClearPlaylistCommand { get; }
+    public RelayCommand NewPlaylistCommand { get; }
+    public RelayCommand OpenPlaylistCommand { get; }
+    public RelayCommand SavePlaylistCommand { get; }
+    public RelayCommand SavePlaylistAsCommand { get; }
+    public RelayCommand<TrackItem> MoveTrackUpCommand { get; }
+    public RelayCommand<TrackItem> MoveTrackDownCommand { get; }
+    public RelayCommand ToggleShuffleCommand { get; }
+    public RelayCommand CycleRepeatModeCommand { get; }
+    public RelayCommand SortByTitleCommand { get; }
+    public RelayCommand SortByPathCommand { get; }
+    public RelayCommand ReversePlaylistCommand { get; }
+    public RelayCommand RandomizePlaylistCommand { get; }
+    public RelayCommand RemoveDuplicatesCommand { get; }
+    public RelayCommand RemoveMissingTracksCommand { get; }
     public RelayCommand TogglePlaylistCommand { get; }
     public RelayCommand RotateDeckCommand { get; }
 
     ICommand IPlaylistViewModel.AddFilesCommand => AddFilesCommand;
     ICommand IPlaylistViewModel.ClearPlaylistCommand => ClearPlaylistCommand;
+    ICommand IPlaylistViewModel.NewPlaylistCommand => NewPlaylistCommand;
+    ICommand IPlaylistViewModel.OpenPlaylistCommand => OpenPlaylistCommand;
+    ICommand IPlaylistViewModel.SavePlaylistCommand => SavePlaylistCommand;
+    ICommand IPlaylistViewModel.SavePlaylistAsCommand => SavePlaylistAsCommand;
+    ICommand IPlaylistViewModel.AddFolderCommand => AddFolderCommand;
+    ICommand IPlaylistViewModel.RemoveTrackCommand => RemoveTrackCommand;
+    ICommand IPlaylistViewModel.MoveTrackUpCommand => MoveTrackUpCommand;
+    ICommand IPlaylistViewModel.MoveTrackDownCommand => MoveTrackDownCommand;
+    ICommand IPlaylistViewModel.ToggleShuffleCommand => ToggleShuffleCommand;
+    ICommand IPlaylistViewModel.CycleRepeatModeCommand => CycleRepeatModeCommand;
+    ICommand IPlaylistViewModel.SortByTitleCommand => SortByTitleCommand;
+    ICommand IPlaylistViewModel.SortByPathCommand => SortByPathCommand;
+    ICommand IPlaylistViewModel.ReversePlaylistCommand => ReversePlaylistCommand;
+    ICommand IPlaylistViewModel.RandomizePlaylistCommand => RandomizePlaylistCommand;
+    ICommand IPlaylistViewModel.RemoveDuplicatesCommand => RemoveDuplicatesCommand;
+    ICommand IPlaylistViewModel.RemoveMissingTracksCommand => RemoveMissingTracksCommand;
 
     public event Action? RequestClose;
     public event Action? RequestMinimize;
     public event Action? RequestTogglePlaylist;
     public event Action? RenderInvalidated;
 
-    protected DeckMainViewModelBase(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<TSettings> settingsService)
+    protected DeckMainViewModelBase(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<TSettings> settingsService, IPlaylistFileService? playlistFileService = null)
     {
         _audioService = audioService ?? throw new ArgumentNullException(nameof(audioService));
         _filePickerService = filePickerService ?? throw new ArgumentNullException(nameof(filePickerService));
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+        _playlistFileService = playlistFileService ?? new WinampPlaylistFileService();
 
         _activeDeck = CreateDeck();
         _audioService.VolumeMode = _activeDeck.VolumeMode == DeckVolumeMode.DualChannels ? AudioVolumeMode.DualChannels : AudioVolumeMode.MasterAndBalance;
@@ -88,6 +134,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         TSettings settings = _settingsService.Load();
         ApplyBaseSettings(settings);
         OnSettingsLoaded(settings);
+        RestorePlaylist(settings);
 
         _audioService.PlaybackEnded += OnPlaybackEnded;
         _renderState = BuildRenderState();
@@ -98,8 +145,23 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         NextTrackCommand = new RelayCommand(PlayNextTrack);
         PreviousTrackCommand = new RelayCommand(PlayPreviousTrack);
         AddFilesCommand = new RelayCommand(PickAndAddFiles);
+        AddFolderCommand = new RelayCommand(PickAndAddFolder);
         RemoveTrackCommand = new RelayCommand<TrackItem>(RemoveTrack);
         ClearPlaylistCommand = new RelayCommand(ClearPlaylist);
+        NewPlaylistCommand = new RelayCommand(NewPlaylist);
+        OpenPlaylistCommand = new RelayCommand(OpenPlaylist);
+        SavePlaylistCommand = new RelayCommand(SavePlaylist);
+        SavePlaylistAsCommand = new RelayCommand(SavePlaylistAs);
+        MoveTrackUpCommand = new RelayCommand<TrackItem>(MoveTrackUp);
+        MoveTrackDownCommand = new RelayCommand<TrackItem>(MoveTrackDown);
+        ToggleShuffleCommand = new RelayCommand(ToggleShuffle);
+        CycleRepeatModeCommand = new RelayCommand(CycleRepeatMode);
+        SortByTitleCommand = new RelayCommand(SortByTitle);
+        SortByPathCommand = new RelayCommand(SortByPath);
+        ReversePlaylistCommand = new RelayCommand(ReversePlaylist);
+        RandomizePlaylistCommand = new RelayCommand(RandomizePlaylist);
+        RemoveDuplicatesCommand = new RelayCommand(RemoveDuplicates);
+        RemoveMissingTracksCommand = new RelayCommand(RemoveMissingTracks);
         TogglePlaylistCommand = new RelayCommand(TogglePlaylist);
         RotateDeckCommand = new RelayCommand(CycleRotation);
 
@@ -192,7 +254,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     }
 
     /// <summary>
-    /// Skips to the next track in the playlist.
+    /// Skips to the next track in the playlist, respecting shuffle mode when enabled.
     /// </summary>
     public void PlayNextTrack()
     {
@@ -201,12 +263,22 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             return;
         }
 
-        int nextIndex = _currentTrack is null ? 0 : (Playlist.IndexOf(_currentTrack) + 1) % Playlist.Count;
+        int currentIndex = _currentTrack is null ? -1 : Playlist.IndexOf(_currentTrack);
+        int nextIndex;
+        if (_isShuffleEnabled && Playlist.Count > 1)
+        {
+            nextIndex = PickRandomIndex(currentIndex);
+        }
+        else
+        {
+            nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % Playlist.Count;
+        }
+
         PlayTrack(Playlist[nextIndex]);
     }
 
     /// <summary>
-    /// Skips to the previous track in the playlist.
+    /// Skips to the previous track in the playlist, respecting shuffle mode when enabled.
     /// </summary>
     public void PlayPreviousTrack()
     {
@@ -215,7 +287,17 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             return;
         }
 
-        int prevIndex = _currentTrack is null ? 0 : (Playlist.IndexOf(_currentTrack) - 1 + Playlist.Count) % Playlist.Count;
+        int currentIndex = _currentTrack is null ? -1 : Playlist.IndexOf(_currentTrack);
+        int prevIndex;
+        if (_isShuffleEnabled && Playlist.Count > 1)
+        {
+            prevIndex = PickRandomIndex(currentIndex);
+        }
+        else
+        {
+            prevIndex = currentIndex < 0 ? 0 : (currentIndex - 1 + Playlist.Count) % Playlist.Count;
+        }
+
         PlayTrack(Playlist[prevIndex]);
     }
 
@@ -224,13 +306,14 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     /// </summary>
     public void PlayTrack(TrackItem? track)
     {
-        if (track is null)
+        if (track is null || !File.Exists(track.FilePath))
         {
             return;
         }
 
         ClearSeekMode();
         CurrentTrack = track;
+        SelectedTrack = track;
         _audioService.Load(track.FilePath);
 
         if (!RequiresPowerForPlayback || _isPowered)
@@ -249,21 +332,83 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     }
 
     /// <summary>
-    /// Adds validated audio files to the playlist and begins playback if stopped.
+    /// Adds validated audio files, folders, or playlist files to the playlist and begins playback if stopped.
     /// </summary>
     public void AddFiles(IEnumerable<string> filePaths)
     {
-        bool wasEmpty = Playlist.Count == 0;
-        foreach (string path in filePaths)
+        List<string> paths = filePaths.Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+        if (paths.Count == 0)
         {
-            if (_filePickerService.IsSupportedAudioFile(path))
+            return;
+        }
+
+        if (Playlist.Count == 0 && paths.Count == 1 && File.Exists(paths[0]) && _playlistFileService.IsSupportedPlaylistFile(paths[0]))
+        {
+            LoadPlaylistFile(paths[0]);
+            return;
+        }
+
+        bool wasEmpty = Playlist.Count == 0;
+        int initialCount = Playlist.Count;
+
+        foreach (string path in paths)
+        {
+            if (Directory.Exists(path))
             {
-                TimeSpan duration = _audioService.ReadDuration(path);
-                Playlist.Add(new TrackItem { FilePath = path, Duration = duration });
+                foreach (string nestedFile in Directory.EnumerateFiles(path, "*.*", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+                {
+                    AddTrackFromFile(nestedFile);
+                }
+            }
+            else if (File.Exists(path) && _playlistFileService.IsSupportedPlaylistFile(path))
+            {
+                AppendPlaylistEntries(path);
+            }
+            else if (File.Exists(path))
+            {
+                AddTrackFromFile(path);
             }
         }
 
+        if (Playlist.Count != initialCount)
+        {
+            NotifyPlaylistChanged(markDirty: true);
+        }
+
         if (wasEmpty && Playlist.Count > 0)
+        {
+            PlayTrack(Playlist[0]);
+        }
+    }
+
+    /// <summary>
+    /// Replaces the current playlist with entries loaded from a Winamp or standard playlist file.
+    /// </summary>
+    public void LoadPlaylistFile(string playlistFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(playlistFilePath) || !File.Exists(playlistFilePath))
+        {
+            return;
+        }
+
+        IReadOnlyList<PlaylistFileEntry> entries = _playlistFileService.Load(playlistFilePath);
+        Stop();
+        Playlist.Clear();
+        CurrentTrack = null;
+        SelectedTrack = null;
+
+        foreach (PlaylistFileEntry entry in entries)
+        {
+            if (File.Exists(entry.FilePath))
+            {
+                AddTrackFromFile(entry.FilePath, entry.Title, entry.Duration);
+            }
+        }
+
+        CurrentPlaylistPath = Path.GetFullPath(playlistFilePath);
+        NotifyPlaylistChanged(markDirty: false);
+
+        if (Playlist.Count > 0)
         {
             PlayTrack(Playlist[0]);
         }
@@ -274,18 +419,49 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     /// </summary>
     public void RemoveTrack(TrackItem? track)
     {
-        if (track is null)
+        TrackItem? target = track ?? _selectedTrack;
+        if (target is null)
         {
             return;
         }
 
-        bool isCurrent = ReferenceEquals(track, _currentTrack);
-        Playlist.Remove(track);
+        int removedIndex = Playlist.IndexOf(target);
+        if (removedIndex < 0)
+        {
+            return;
+        }
+
+        bool isCurrent = ReferenceEquals(target, _currentTrack);
+        Playlist.RemoveAt(removedIndex);
+
+        if (ReferenceEquals(target, _selectedTrack))
+        {
+            SelectedTrack = Playlist.Count > 0 ? Playlist[Math.Clamp(removedIndex, 0, Playlist.Count - 1)] : null;
+        }
+
         if (isCurrent)
         {
             Stop();
             CurrentTrack = Playlist.FirstOrDefault();
         }
+
+        NotifyPlaylistChanged(markDirty: true);
+    }
+
+    /// <summary>
+    /// Moves a track from one index to another within the playlist.
+    /// </summary>
+    public void MoveTrack(int oldIndex, int newIndex)
+    {
+        if (oldIndex < 0 || oldIndex >= Playlist.Count || newIndex < 0 || newIndex >= Playlist.Count || oldIndex == newIndex)
+        {
+            return;
+        }
+
+        TrackItem item = Playlist[oldIndex];
+        Playlist.Move(oldIndex, newIndex);
+        SelectedTrack = item;
+        NotifyPlaylistChanged(markDirty: true);
     }
 
     /// <summary>
@@ -296,6 +472,82 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         Stop();
         Playlist.Clear();
         CurrentTrack = null;
+        SelectedTrack = null;
+        NotifyPlaylistChanged(markDirty: !string.IsNullOrWhiteSpace(_currentPlaylistPath));
+    }
+
+    /// <summary>
+    /// Starts a new unsaved empty playlist.
+    /// </summary>
+    public void NewPlaylist()
+    {
+        Stop();
+        Playlist.Clear();
+        CurrentTrack = null;
+        SelectedTrack = null;
+        CurrentPlaylistPath = string.Empty;
+        NotifyPlaylistChanged(markDirty: false);
+    }
+
+    /// <summary>
+    /// Opens a file dialog to load a playlist file.
+    /// </summary>
+    public void OpenPlaylist()
+    {
+        string? path = _filePickerService.PickOpenPlaylistFile();
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            LoadPlaylistFile(path);
+        }
+    }
+
+    /// <summary>
+    /// Saves the active playlist to its current path or prompts for a destination file.
+    /// </summary>
+    public void SavePlaylist()
+    {
+        if (string.IsNullOrWhiteSpace(_currentPlaylistPath))
+        {
+            SavePlaylistAs();
+            return;
+        }
+
+        _playlistFileService.Save(_currentPlaylistPath, Playlist.ToList());
+        IsPlaylistDirty = false;
+    }
+
+    /// <summary>
+    /// Prompts for a target file and saves the active playlist using absolute paths.
+    /// </summary>
+    public void SavePlaylistAs()
+    {
+        string? targetPath = _filePickerService.PickSavePlaylistFile(_currentPlaylistPath);
+        if (string.IsNullOrWhiteSpace(targetPath))
+        {
+            return;
+        }
+
+        _playlistFileService.Save(targetPath, Playlist.ToList());
+        CurrentPlaylistPath = Path.GetFullPath(targetPath);
+        IsPlaylistDirty = false;
+    }
+
+    /// <summary>
+    /// Toggles shuffle playback order.
+    /// </summary>
+    public void ToggleShuffle() => IsShuffleEnabled = !IsShuffleEnabled;
+
+    /// <summary>
+    /// Cycles playlist repeat mode between Off, All, and One.
+    /// </summary>
+    public void CycleRepeatMode()
+    {
+        RepeatMode = _repeatMode switch
+        {
+            PlaylistRepeatMode.Off => PlaylistRepeatMode.All,
+            PlaylistRepeatMode.All => PlaylistRepeatMode.One,
+            _ => PlaylistRepeatMode.Off
+        };
     }
 
     /// <summary>
@@ -495,7 +747,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     }
 
     /// <summary>
-    /// Saves current audio, switch, and orientation settings to persistent storage.
+    /// Saves current audio, switch, playlist, and orientation settings to persistent storage.
     /// </summary>
     public void SaveSettings()
     {
@@ -512,7 +764,17 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             IsNoiseReductionEnabled = _audioService.IsNoiseReductionEnabled,
             IsMuted = _audioService.IsMuted,
             IsPowered = _isPowered,
-            Rotation = _rotation
+            Rotation = _rotation,
+            CurrentPlaylistPath = _currentPlaylistPath,
+            CurrentTrackIndex = _currentTrack is not null ? Playlist.IndexOf(_currentTrack) : -1,
+            IsShuffleEnabled = _isShuffleEnabled,
+            RepeatMode = _repeatMode,
+            SavedPlaylistTracks = Playlist.Select(t => new SavedPlaylistTrack
+            {
+                FilePath = t.FilePath,
+                Title = t.Title,
+                DurationSeconds = t.Duration.TotalSeconds
+            }).ToList()
         };
 
         OnSavingSettings(settings);
@@ -550,6 +812,259 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         _audioService.IsNoiseReductionEnabled = settings.IsNoiseReductionEnabled;
         _audioService.IsMono = settings.IsMono;
         _audioService.IsMuted = settings.IsMuted;
+        _isShuffleEnabled = settings.IsShuffleEnabled;
+        _repeatMode = settings.RepeatMode;
+        _currentPlaylistPath = settings.CurrentPlaylistPath ?? string.Empty;
+    }
+
+    private void RestorePlaylist(TSettings settings)
+    {
+        Playlist.Clear();
+        foreach (SavedPlaylistTrack saved in settings.SavedPlaylistTracks)
+        {
+            if (string.IsNullOrWhiteSpace(saved.FilePath) || !File.Exists(saved.FilePath) || !_filePickerService.IsSupportedAudioFile(saved.FilePath))
+            {
+                continue;
+            }
+
+            TimeSpan duration = saved.DurationSeconds > 0 ? TimeSpan.FromSeconds(saved.DurationSeconds) : _audioService.ReadDuration(saved.FilePath);
+            Playlist.Add(new TrackItem
+            {
+                FilePath = Path.GetFullPath(saved.FilePath),
+                Title = saved.Title ?? string.Empty,
+                Duration = duration
+            });
+        }
+
+        if (Playlist.Count > 0)
+        {
+            int index = settings.CurrentTrackIndex >= 0 && settings.CurrentTrackIndex < Playlist.Count ? settings.CurrentTrackIndex : 0;
+            TrackItem restoredTrack = Playlist[index];
+            CurrentTrack = restoredTrack;
+            SelectedTrack = restoredTrack;
+
+            try
+            {
+                _audioService.Load(restoredTrack.FilePath);
+            }
+            catch
+            {
+                // Ignore corrupted or inaccessible audio files during startup restoration.
+            }
+        }
+
+        IsPlaylistDirty = false;
+        OnPropertyChanged(nameof(PlaylistSummary));
+    }
+
+    private void AddTrackFromFile(string filePath, string title = "", TimeSpan duration = default)
+    {
+        if (!_filePickerService.IsSupportedAudioFile(filePath) || !File.Exists(filePath))
+        {
+            return;
+        }
+
+        string fullPath = Path.GetFullPath(filePath);
+        TimeSpan resolvedDuration = duration > TimeSpan.Zero ? duration : _audioService.ReadDuration(fullPath);
+        Playlist.Add(new TrackItem
+        {
+            FilePath = fullPath,
+            Title = title,
+            Duration = resolvedDuration
+        });
+    }
+
+    private void AppendPlaylistEntries(string playlistFilePath)
+    {
+        foreach (PlaylistFileEntry entry in _playlistFileService.Load(playlistFilePath))
+        {
+            if (File.Exists(entry.FilePath))
+            {
+                AddTrackFromFile(entry.FilePath, entry.Title, entry.Duration);
+            }
+        }
+    }
+
+    private void MoveTrackUp(TrackItem? track)
+    {
+        TrackItem? target = track ?? _selectedTrack;
+        if (target is null)
+        {
+            return;
+        }
+
+        int index = Playlist.IndexOf(target);
+        if (index > 0)
+        {
+            MoveTrack(index, index - 1);
+        }
+    }
+
+    private void MoveTrackDown(TrackItem? track)
+    {
+        TrackItem? target = track ?? _selectedTrack;
+        if (target is null)
+        {
+            return;
+        }
+
+        int index = Playlist.IndexOf(target);
+        if (index >= 0 && index < Playlist.Count - 1)
+        {
+            MoveTrack(index, index + 1);
+        }
+    }
+
+    private void SortByTitle()
+    {
+        if (Playlist.Count < 2)
+        {
+            return;
+        }
+
+        ReorderPlaylist(Playlist.OrderBy(t => t.DisplayTitle, StringComparer.CurrentCultureIgnoreCase).ToList());
+    }
+
+    private void SortByPath()
+    {
+        if (Playlist.Count < 2)
+        {
+            return;
+        }
+
+        ReorderPlaylist(Playlist.OrderBy(t => t.FilePath, StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
+    private void ReversePlaylist()
+    {
+        if (Playlist.Count < 2)
+        {
+            return;
+        }
+
+        ReorderPlaylist(Playlist.Reverse().ToList());
+    }
+
+    private void RandomizePlaylist()
+    {
+        if (Playlist.Count < 2)
+        {
+            return;
+        }
+
+        List<TrackItem> list = Playlist.ToList();
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = Random.Shared.Next(i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
+
+        ReorderPlaylist(list);
+    }
+
+    private void ReorderPlaylist(IReadOnlyList<TrackItem> orderedTracks)
+    {
+        TrackItem? current = _currentTrack;
+        TrackItem? selected = _selectedTrack;
+
+        Playlist.Clear();
+        foreach (TrackItem track in orderedTracks)
+        {
+            Playlist.Add(track);
+        }
+
+        CurrentTrack = current;
+        SelectedTrack = selected;
+        NotifyPlaylistChanged(markDirty: true);
+    }
+
+    private void RemoveDuplicates()
+    {
+        if (Playlist.Count < 2)
+        {
+            return;
+        }
+
+        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        List<TrackItem> unique = new(Playlist.Count);
+        foreach (TrackItem track in Playlist)
+        {
+            if (seen.Add(track.FilePath))
+            {
+                unique.Add(track);
+            }
+        }
+
+        if (unique.Count != Playlist.Count)
+        {
+            ReorderPlaylist(unique);
+        }
+    }
+
+    private void RemoveMissingTracks()
+    {
+        List<TrackItem> missing = Playlist.Where(t => !File.Exists(t.FilePath)).ToList();
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        foreach (TrackItem track in missing)
+        {
+            if (ReferenceEquals(track, _currentTrack))
+            {
+                Stop();
+                CurrentTrack = null;
+            }
+
+            Playlist.Remove(track);
+        }
+
+        if (_currentTrack is null)
+        {
+            CurrentTrack = Playlist.FirstOrDefault();
+        }
+
+        if (_selectedTrack is not null && !Playlist.Contains(_selectedTrack))
+        {
+            SelectedTrack = _currentTrack;
+        }
+
+        NotifyPlaylistChanged(markDirty: true);
+    }
+
+    private void NotifyPlaylistChanged(bool markDirty)
+    {
+        if (markDirty)
+        {
+            IsPlaylistDirty = true;
+        }
+        else
+        {
+            IsPlaylistDirty = false;
+        }
+
+        OnPropertyChanged(nameof(CurrentPlaylistTitle));
+        OnPropertyChanged(nameof(PlaylistSummary));
+    }
+
+    private string BuildPlaylistSummary()
+    {
+        TimeSpan total = TimeSpan.FromTicks(Playlist.Sum(t => t.Duration.Ticks));
+        string durationText = total.TotalHours >= 1.0 ? total.ToString(@"hh\:mm\:ss") : total.ToString(@"mm\:ss");
+        string label = Playlist.Count == 1 ? "track" : "tracks";
+        return $"{Playlist.Count} {label} • {durationText}";
+    }
+
+    private int PickRandomIndex(int excludedIndex)
+    {
+        int next = Random.Shared.Next(Playlist.Count);
+        if (next == excludedIndex)
+        {
+            next = (next + 1) % Playlist.Count;
+        }
+
+        return next;
     }
 
     private void BeginSimulatedSeek(DeckSeekMode mode)
@@ -584,7 +1099,31 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     private void PickAndAddFiles() => AddFiles(_filePickerService.PickAudioFiles());
 
-    private void OnPlaybackEnded(object? sender, EventArgs e) => PlayNextTrack();
+    private void PickAndAddFolder()
+    {
+        string? folder = _filePickerService.PickFolder();
+        if (!string.IsNullOrWhiteSpace(folder))
+        {
+            AddFiles(new[] { folder });
+        }
+    }
+
+    private void OnPlaybackEnded(object? sender, EventArgs e)
+    {
+        if (_repeatMode == PlaylistRepeatMode.One && _currentTrack is not null)
+        {
+            PlayTrack(_currentTrack);
+            return;
+        }
+
+        if (_repeatMode == PlaylistRepeatMode.Off && !_isShuffleEnabled && _currentTrack is not null && Playlist.IndexOf(_currentTrack) >= Playlist.Count - 1)
+        {
+            Stop();
+            return;
+        }
+
+        PlayNextTrack();
+    }
 
     private void OnAnimationTick(object? sender, EventArgs e)
     {
