@@ -173,14 +173,14 @@ public sealed class Jupiter3DControlsPart : Deck3DPartBase
         double cx = ToWorldX(button.Bounds.MidX);
         double cy = ToWorldY(button.Bounds.MidY);
         double r = ToWorldSize(Math.Min(button.Bounds.Width, button.Bounds.Height) * 0.5);
+        double plungerRadius = r * 0.88;
 
-        // Fixed outer silver collar ring
-        AddMesh(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ, FrontFaceZ + 0.08, r + 0.018, r + 0.014, segments: 24, capFront: false), chromeMat, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
-        AddMesh(MeshBuilder3D.CreateAnnulusDiscZ(cx, cy, FrontFaceZ + 0.08, r * 0.72, r + 0.014, segments: 24), chromeMat, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
+        // Flush chrome rim seated at panel depth so the button body has one uniform diameter
+        AddMesh(MeshBuilder3D.CreateAnnulusDiscZ(cx, cy, FrontFaceZ + 0.015, plungerRadius, r + 0.016, segments: 24), chromeMat, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
 
-        // Moving white cylindrical pin plunger with center pinhole dimple
-        GeometryModel3D plunger = new(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ + 0.02, FrontFaceZ + 0.22, r * 0.72, r * 0.70, segments: 24), plungerWhiteMat);
-        GeometryModel3D dimple = new(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ + 0.215, FrontFaceZ + 0.228, r * 0.16, r * 0.14, segments: 14), dimpleDarkMat);
+        // Straight uniform-diameter cylindrical button plunger with center pinhole dimple
+        GeometryModel3D plunger = new(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ, FrontFaceZ + 0.21, plungerRadius, plungerRadius, segments: 28), plungerWhiteMat);
+        GeometryModel3D dimple = new(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ + 0.205, FrontFaceZ + 0.215, r * 0.16, r * 0.16, segments: 14), dimpleDarkMat);
 
         movingGroup.Children.Add(plunger);
         movingGroup.Children.Add(dimple);

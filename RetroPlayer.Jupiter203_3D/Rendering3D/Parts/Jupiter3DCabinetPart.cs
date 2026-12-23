@@ -109,21 +109,21 @@ public sealed class Jupiter3DCabinetPart : Deck3DPartBase
 
     private void BuildTopCarryHandle(Material chromeMaterial, Material rubberMaterial)
     {
-        const double handleZ = 0.30;
+        const double handleZ = 0.35;
         double[] postXs = { -1.78, 1.78 };
         Material handleBarMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(26, 27, 30), isGlossy: true, specularPower: 56.0, specularAlpha: 120);
-        Material handleRimMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(128, 134, 142), isGlossy: true, specularPower: 64.0, specularAlpha: 140);
+        Material handleRimMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(135, 140, 148), isGlossy: true, specularPower: 64.0, specularAlpha: 140);
 
         foreach (double px in postXs)
         {
             AddMesh(MeshBuilder3D.CreateCylinderY(px, handleZ, OuterTopY, OuterTopY + 0.08, 0.18, segments: 24), chromeMaterial, Deck3DHitZone.TopHandle);
-            AddMesh(MeshBuilder3D.CreateCylinderY(px, handleZ, OuterTopY + 0.06, OuterTopY + 0.68, 0.11, segments: 24), chromeMaterial, Deck3DHitZone.TopHandle);
+            AddMesh(MeshBuilder3D.CreateCylinderY(px, handleZ, OuterTopY + 0.06, OuterTopY + 0.64, 0.11, segments: 24), chromeMaterial, Deck3DHitZone.TopHandle);
         }
 
-        // Sleek beveled handle grip bar elevated above perspective line of the top wood bridge
-        AddMesh(MeshBuilder3D.CreateBeveledPlate(-2.22, 2.22, OuterTopY + 0.64, OuterTopY + 0.84, handleZ - 0.18, handleZ + 0.18, bevelInset: 0.03), handleBarMat, Deck3DHitZone.TopHandle);
-        AddMesh(MeshBuilder3D.CreateBox(-2.20, 2.20, OuterTopY + 0.635, OuterTopY + 0.65, handleZ - 0.182, handleZ + 0.182), handleRimMat, Deck3DHitZone.TopHandle);
-        AddMesh(MeshBuilder3D.CreateBox(-2.20, 2.20, OuterTopY + 0.83, OuterTopY + 0.845, handleZ - 0.182, handleZ + 0.182), handleRimMat, Deck3DHitZone.TopHandle);
+        // Solid 6-face handle grip bar with subtle metallic rim strips matching the 2D handle proportions
+        AddMesh(MeshBuilder3D.CreateBox(-2.22, 2.22, OuterTopY + 0.62, OuterTopY + 0.84, handleZ - 0.19, handleZ + 0.19), handleBarMat, Deck3DHitZone.TopHandle);
+        AddMesh(MeshBuilder3D.CreateBox(-2.20, 2.20, OuterTopY + 0.615, OuterTopY + 0.635, handleZ - 0.195, handleZ + 0.195), handleRimMat, Deck3DHitZone.TopHandle);
+        AddMesh(MeshBuilder3D.CreateBox(-2.20, 2.20, OuterTopY + 0.83, OuterTopY + 0.85, handleZ - 0.195, handleZ + 0.195), handleRimMat, Deck3DHitZone.TopHandle);
     }
 
     private void BuildProtrudingFrontHousing(Material darkPlastic, Material liveFrontMaterial)

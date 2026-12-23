@@ -17,7 +17,7 @@ public sealed class Jupiter3DSceneComposer
     private readonly List<IDeck3DPart> _parts = new();
     private readonly Dictionary<GeometryModel3D, Deck3DHitTarget> _hitTargets = new();
     private readonly AxisAngleRotation3D _yawRotation = new(new Vector3D(0.0, 1.0, 0.0), 0.0);
-
+    private const double TargetVerticalFovDegrees = 26.0;
     public Model3DGroup DeckRootGroup { get; } = new();
     public Model3DGroup LightsGroup { get; } = new();
     public PerspectiveCamera Camera { get; }
@@ -30,7 +30,7 @@ public sealed class Jupiter3DSceneComposer
 
     public Jupiter3DSceneComposer(Jupiter3DFrontDeckDefinition deck, BitmapSource liveFrontPanelBitmap)
     {
-        Camera = new PerspectiveCamera(new Point3D(0.0, 0.16, 23.5), new Vector3D(0.0, 0.0, -1.0), new Vector3D(0.0, 1.0, 0.0), 35.0);
+        Camera = new PerspectiveCamera(new Point3D(0.0, 0.80, 28.8), new Vector3D(0.0, -0.018, -1.0), new Vector3D(0.0, 1.0, 0.0), TargetVerticalFovDegrees);
         DeckRootGroup.Transform = new RotateTransform3D(_yawRotation, 0.0, 0.0, 0.0);
 
         BuildLighting();
@@ -99,5 +99,21 @@ public sealed class Jupiter3DSceneComposer
     {
         double wrapped = angle % 360.0;
         return wrapped < 0.0 ? wrapped + 360.0 : wrapped;
+    }
+
+    /// <summary>
+    /// Adjusts horizontal FieldOfView dynamically from viewport dimensions to keep constant vertical framing even when maximized.
+    /// </summary>
+    public void UpdateViewportAspect(double width, double height)
+    {
+        if (width <= 0.0 || height <= 0.0)
+        {
+            return;
+        }
+
+        double effectiveAspect = Math.Max(1.0, width / height);
+        double halfVerticalRad = TargetVerticalFovDegrees * (Math.PI / 360.0);
+        double halfHorizontalRad = Math.Atan(Math.Tan(halfVerticalRad) * effectiveAspect);
+        Camera.FieldOfView = halfHorizontalRad * (360.0 / Math.PI);
     }
 }

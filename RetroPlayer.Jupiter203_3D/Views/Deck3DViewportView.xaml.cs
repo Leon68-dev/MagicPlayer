@@ -52,6 +52,7 @@ public partial class Deck3DViewportView : UserControl
         DeckViewport.MouseMove += OnViewportMouseMove;
         DeckViewport.MouseUp += OnViewportMouseUp;
         DeckViewport.MouseLeave += OnViewportMouseLeave;
+        DeckViewport.SizeChanged += OnViewportSizeChanged;
     }
 
     /// <summary>
@@ -68,6 +69,7 @@ public partial class Deck3DViewportView : UserControl
         _hostWindow.AllowDrop = true;
         _hostWindow.Loaded += OnHostLoaded;
         _hostWindow.Closed += OnHostClosed;
+        _hostWindow.StateChanged += OnHostStateChanged;
         _hostWindow.DragOver += OnHostDragOver;
         _hostWindow.Drop += OnHostDrop;
         _hostWindow.KeyDown += OnHostKeyDown;
@@ -97,9 +99,15 @@ public partial class Deck3DViewportView : UserControl
         DeckViewport.Camera = _scene.Camera;
         LightsVisual.Content = _scene.LightsGroup;
         DeckVisual.Content = _scene.DeckRootGroup;
+
+        _scene.UpdateViewportAspect(DeckViewport.ActualWidth, DeckViewport.ActualHeight);
     }
 
-    private void OnHostLoaded(object sender, RoutedEventArgs e) => RenderFrame();
+    private void OnHostLoaded(object sender, RoutedEventArgs e)
+    {
+        _scene?.UpdateViewportAspect(DeckViewport.ActualWidth, DeckViewport.ActualHeight);
+        RenderFrame();
+    }
 
     private void OnHostClosed(object? sender, EventArgs e)
     {
@@ -107,6 +115,7 @@ public partial class Deck3DViewportView : UserControl
         {
             _hostWindow.Loaded -= OnHostLoaded;
             _hostWindow.Closed -= OnHostClosed;
+            _hostWindow.StateChanged -= OnHostStateChanged;
             _hostWindow.DragOver -= OnHostDragOver;
             _hostWindow.Drop -= OnHostDrop;
             _hostWindow.KeyDown -= OnHostKeyDown;
@@ -124,6 +133,29 @@ public partial class Deck3DViewportView : UserControl
         }
 
         _playlistWindow?.Close();
+    }
+
+    private void OnHostStateChanged(object? sender, EventArgs e)
+    {
+        if (_hostWindow is null)
+        {
+            return;
+        }
+
+        if (_hostWindow.WindowState == WindowState.Maximized)
+        {
+            double bottomPad = _hostWindow.ActualHeight > SystemParameters.WorkArea.Height + 4.0 ? 56.0 : 12.0;
+            Padding = new Thickness(12.0, 12.0, 12.0, bottomPad);
+        }
+        else
+        {
+            Padding = new Thickness(0.0);
+        }
+    }
+
+    private void OnViewportSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        _scene?.UpdateViewportAspect(e.NewSize.Width, e.NewSize.Height);
     }
 
     private void OnRenderInvalidated() => RenderFrame();
