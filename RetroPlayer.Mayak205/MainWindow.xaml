@@ -8,6 +8,7 @@
         Title="RetroPlayer • Маяк-205"
         Width="1200" Height="974"
         WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">

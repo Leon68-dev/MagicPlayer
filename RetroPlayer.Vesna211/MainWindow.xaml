@@ -8,6 +8,7 @@
         Title="RetroPlayer • Весна-211 Стерео"
         Width="820" Height="580"
         WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">

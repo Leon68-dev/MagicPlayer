@@ -8,6 +8,7 @@
         Title="RetroPlayer • Нота-203-1 Стерео"
         Width="1200" Height="974"
         WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">

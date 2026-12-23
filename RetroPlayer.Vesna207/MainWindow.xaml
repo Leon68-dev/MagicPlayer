@@ -8,6 +8,7 @@
         Title="RetroPlayer • Весна-207 Стерео"
         Width="820" Height="585"
         WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">

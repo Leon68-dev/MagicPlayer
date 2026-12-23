@@ -8,6 +8,7 @@
         Title="RetroPlayer • Юпитер МК-106С"
         Width="940" Height="965"
         WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">

@@ -8,6 +8,7 @@
         Title="RetroPlayer • Астра-110-1 Стерео"
         Width="1044" Height="900"
         WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">
