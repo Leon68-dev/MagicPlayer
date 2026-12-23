@@ -128,16 +128,75 @@ public sealed class Jupiter3DCabinetPart : Deck3DPartBase
 
     private void BuildProtrudingFrontHousing(Material darkPlastic, Material liveFrontMaterial)
     {
-        // Protruding black front bezel extending forward from the wooden frame (matching side-view photos)
-        MeshGeometry3D outerBezel = MeshBuilder3D.CreateBeveledPlate(InnerLeftX - 0.04, InnerRightX + 0.04, InnerBottomY - 0.04, InnerTopY + 0.04, WoodFrontZ, FrontFaceZ, bevelInset: 0.04, includeFrontFace: false);
-        AddMesh(outerBezel, darkPlastic, Deck3DHitZone.Body);
+        // Protruding black front bezel with vertical upper section and outward-slanted lower control section
+        MeshGeometry3D outerShell = BuildSlantedHousingShell();
+        AddMesh(outerShell, darkPlastic, Deck3DHitZone.Body);
 
         // Two side mounting screw caps on the protruding black front bezel
         AddMesh(MeshBuilder3D.CreateBox(InnerLeftX - 0.10, InnerLeftX - 0.02, -1.04, -0.84, 2.16, 2.34), darkPlastic, Deck3DHitZone.Body);
         AddMesh(MeshBuilder3D.CreateBox(InnerRightX + 0.02, InnerRightX + 0.10, -1.04, -0.84, 2.16, 2.34), darkPlastic, Deck3DHitZone.Body);
 
-        // Live SkiaSharp-textured front panel face mapping 3D raycast hits directly to 2D logical deck coordinates
-        MeshGeometry3D frontQuad = MeshBuilder3D.CreateTexturedQuad(new Point3D(InnerLeftX, InnerBottomY, FrontFaceZ), new Point3D(InnerRightX, InnerBottomY, FrontFaceZ), new Point3D(InnerRightX, InnerTopY, FrontFaceZ), new Point3D(InnerLeftX, InnerTopY, FrontFaceZ));
-        AddMesh(frontQuad, liveFrontMaterial, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
+        double vSplit = (InnerTopY - LowerPanelTopWorldY) / (InnerTopY - InnerBottomY);
+
+        // Combined single MeshGeometry3D spanning full [0..1, 0..1] UV space across vertical upper and slanted lower panels
+        MeshGeometry3D combinedFrontMesh = new();
+        AddCustomQuad(combinedFrontMesh, new Point3D(InnerLeftX, LowerPanelTopWorldY, FrontFaceZ), new Point3D(InnerRightX, LowerPanelTopWorldY, FrontFaceZ), new Point3D(InnerRightX, InnerTopY, FrontFaceZ), new Point3D(InnerLeftX, InnerTopY, FrontFaceZ), new System.Windows.Point(0.0, vSplit), new System.Windows.Point(1.0, vSplit), new System.Windows.Point(1.0, 0.0), new System.Windows.Point(0.0, 0.0));
+        AddCustomQuad(combinedFrontMesh, new Point3D(InnerLeftX, InnerBottomY, LowerPanelBottomZ), new Point3D(InnerRightX, InnerBottomY, LowerPanelBottomZ), new Point3D(InnerRightX, LowerPanelTopWorldY, FrontFaceZ), new Point3D(InnerLeftX, LowerPanelTopWorldY, FrontFaceZ), new System.Windows.Point(0.0, 1.0), new System.Windows.Point(1.0, 1.0), new System.Windows.Point(1.0, vSplit), new System.Windows.Point(0.0, vSplit));
+        combinedFrontMesh.Freeze();
+
+        AddMesh(combinedFrontMesh, liveFrontMaterial, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
     }
+
+    private static MeshGeometry3D BuildSlantedHousingShell()
+    {
+        MeshGeometry3D mesh = new();
+        double bL = InnerLeftX - 0.04;
+        double bR = InnerRightX + 0.04;
+        double bT = InnerTopY + 0.04;
+        double bB = InnerBottomY - 0.04;
+
+        System.Windows.Point uv0 = new(0.0, 1.0);
+        System.Windows.Point uv1 = new(1.0, 1.0);
+        System.Windows.Point uv2 = new(1.0, 0.0);
+        System.Windows.Point uv3 = new(0.0, 0.0);
+
+        // Top bezel wall
+        AddCustomQuad(mesh, new Point3D(InnerLeftX, InnerTopY, FrontFaceZ), new Point3D(InnerRightX, InnerTopY, FrontFaceZ), new Point3D(bR, bT, WoodFrontZ), new Point3D(bL, bT, WoodFrontZ), uv0, uv1, uv2, uv3);
+
+        // Left bezel walls (upper vertical + lower slanted)
+        AddCustomQuad(mesh, new Point3D(bL, LowerPanelTopWorldY, WoodFrontZ), new Point3D(InnerLeftX, LowerPanelTopWorldY, FrontFaceZ), new Point3D(InnerLeftX, InnerTopY, FrontFaceZ), new Point3D(bL, bT, WoodFrontZ), uv0, uv1, uv2, uv3);
+        AddCustomQuad(mesh, new Point3D(bL, bB, WoodFrontZ), new Point3D(InnerLeftX, InnerBottomY, LowerPanelBottomZ), new Point3D(InnerLeftX, LowerPanelTopWorldY, FrontFaceZ), new Point3D(bL, LowerPanelTopWorldY, WoodFrontZ), uv0, uv1, uv2, uv3);
+
+        // Right bezel walls (upper vertical + lower slanted)
+        AddCustomQuad(mesh, new Point3D(InnerRightX, LowerPanelTopWorldY, FrontFaceZ), new Point3D(bR, LowerPanelTopWorldY, WoodFrontZ), new Point3D(bR, bT, WoodFrontZ), new Point3D(InnerRightX, InnerTopY, FrontFaceZ), uv0, uv1, uv2, uv3);
+        AddCustomQuad(mesh, new Point3D(InnerRightX, InnerBottomY, LowerPanelBottomZ), new Point3D(bR, bB, WoodFrontZ), new Point3D(bR, LowerPanelTopWorldY, WoodFrontZ), new Point3D(InnerRightX, LowerPanelTopWorldY, FrontFaceZ), uv0, uv1, uv2, uv3);
+
+        // Bottom bezel wall
+        AddCustomQuad(mesh, new Point3D(bL, bB, WoodFrontZ), new Point3D(bR, bB, WoodFrontZ), new Point3D(InnerRightX, InnerBottomY, LowerPanelBottomZ), new Point3D(InnerLeftX, InnerBottomY, LowerPanelBottomZ), uv0, uv1, uv2, uv3);
+
+        mesh.Freeze();
+        return mesh;
+    }
+
+    private static void AddCustomQuad(MeshGeometry3D mesh, Point3D bl, Point3D br, Point3D tr, Point3D tl, System.Windows.Point uvBL, System.Windows.Point uvBR, System.Windows.Point uvTR, System.Windows.Point uvTL)
+    {
+        int i = mesh.Positions.Count;
+        mesh.Positions.Add(bl);
+        mesh.Positions.Add(br);
+        mesh.Positions.Add(tr);
+        mesh.Positions.Add(tl);
+
+        mesh.TextureCoordinates.Add(uvBL);
+        mesh.TextureCoordinates.Add(uvBR);
+        mesh.TextureCoordinates.Add(uvTR);
+        mesh.TextureCoordinates.Add(uvTL);
+
+        mesh.TriangleIndices.Add(i);
+        mesh.TriangleIndices.Add(i + 1);
+        mesh.TriangleIndices.Add(i + 2);
+        mesh.TriangleIndices.Add(i);
+        mesh.TriangleIndices.Add(i + 2);
+        mesh.TriangleIndices.Add(i + 3);
+    }
+
 }

@@ -17,6 +17,10 @@ public abstract class Deck3DPartBase : IDeck3DPart
     public const double WoodFrontZ = 2.05;
     public const double FrontFaceZ = 2.50;
 
+    public const double LowerPanelTopWorldY = -2.10;
+    public const double LowerPanelBottomWorldY = -5.10;
+    public const double LowerPanelBottomZ = 2.78;
+
     private readonly Dictionary<GeometryModel3D, Deck3DHitTarget> _localTargets = new();
 
     protected Model3DGroup Group { get; } = new();
@@ -100,4 +104,29 @@ public abstract class Deck3DPartBase : IDeck3DPart
             LocalPointToLogical = localPointToLogical
         };
     }
+
+    /// <summary>
+    /// Returns true when the given world Y coordinate lies on the outward-slanted lower control strip.
+    /// </summary>
+    protected static bool IsOnLowerSlantedPanel(double worldY) => worldY < LowerPanelTopWorldY;
+
+    /// <summary>
+    /// Computes the outward tilt angle in degrees of the lower control panel.
+    /// </summary>
+    protected static double GetLowerPanelSlantDegrees() => Math.Atan2(LowerPanelBottomZ - FrontFaceZ, LowerPanelTopWorldY - LowerPanelBottomWorldY) * (180.0 / Math.PI);
+
+    /// <summary>
+    /// Computes the front surface Z coordinate at a given world Y, accounting for the slanted lower strip.
+    /// </summary>
+    protected static double GetPanelSurfaceZ(double worldY)
+    {
+        if (worldY >= LowerPanelTopWorldY)
+        {
+            return FrontFaceZ;
+        }
+
+        double t = Math.Clamp((LowerPanelTopWorldY - worldY) / (LowerPanelTopWorldY - LowerPanelBottomWorldY), 0.0, 1.0);
+        return FrontFaceZ + t * (LowerPanelBottomZ - FrontFaceZ);
+    }
+
 }

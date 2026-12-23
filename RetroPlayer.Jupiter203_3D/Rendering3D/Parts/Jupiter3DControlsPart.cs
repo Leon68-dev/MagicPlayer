@@ -46,8 +46,14 @@ public sealed class Jupiter3DControlsPart : Deck3DPartBase
             _buttonRigs.Add(BuildPushButtonRig(button, chromeMat, plungerWhiteMat, dimpleDarkMat, recordSideMat, recordFaceMat));
         }
 
-        // Protruding black rubber cap covering the front ТФ headphone socket
-        AddMesh(MeshBuilder3D.CreateCylinderZ(ToWorldX(132.0), ToWorldY(1044.0), FrontFaceZ, FrontFaceZ + 0.14, 0.20, 0.19, segments: 28), rubberCapMat, Deck3DHitZone.Body);
+        // Protruding black rubber cap mounted flush on the slanted lower ТФ headphone socket
+        double tfX = ToWorldX(132.0);
+        double tfY = ToWorldY(1044.0);
+        Model3DGroup tfGroup = new() { Transform = CreatePanelMountTransform(tfX, tfY) };
+        GeometryModel3D tfMesh = new(MeshBuilder3D.CreateCylinderZ(tfX, tfY, FrontFaceZ, FrontFaceZ + 0.14, 0.20, 0.19, segments: 28), rubberCapMat);
+        tfGroup.Children.Add(tfMesh);
+        Group.Children.Add(tfGroup);
+        RegisterNestedMesh(tfMesh, Deck3DHitZone.Body);
     }
 
     /// <summary>
@@ -81,8 +87,11 @@ public sealed class Jupiter3DControlsPart : Deck3DPartBase
         SKPoint hitCenter = new(knob.Bounds.MidX, knob.Bounds.MidY);
 
         AxisAngleRotation3D rotation = new(new Vector3D(0.0, 0.0, 1.0), 0.0);
-        RotateTransform3D rotateTransform = new(rotation, cx, cy, FrontFaceZ);
-        Model3DGroup knobGroup = new() { Transform = rotateTransform };
+        Transform3DGroup knobTransform = new();
+        knobTransform.Children.Add(new RotateTransform3D(rotation, cx, cy, FrontFaceZ));
+        knobTransform.Children.Add(CreatePanelMountTransform(cx, cy));
+
+        Model3DGroup knobGroup = new() { Transform = knobTransform };
 
         GeometryModel3D skirt = new(MeshBuilder3D.CreateFlutedKnobSkirtZ(cx, cy, FrontFaceZ, FrontFaceZ + 0.34, knobRadius * 1.02, knobRadius * 0.84, flutes: 20, fluteDepth: 0.022), skirtMat);
         GeometryModel3D cap = new(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ + 0.33, FrontFaceZ + 0.38, knobRadius * 0.84, knobRadius * 0.80, segments: 36), capMat);
@@ -149,6 +158,10 @@ public sealed class Jupiter3DControlsPart : Deck3DPartBase
         TranslateTransform3D plunge = new(0.0, 0.0, 0.0);
         Model3DGroup movingGroup = new() { Transform = plunge };
         SKPoint hitCenter = new(button.Bounds.MidX, button.Bounds.MidY);
+        double cx = ToWorldX(button.Bounds.MidX);
+        double cy = ToWorldY(button.Bounds.MidY);
+
+        Model3DGroup mountGroup = new() { Transform = CreatePanelMountTransform(cx, cy) };
 
         if (button.ButtonStyle == Jupiter3DButtonStyle.RecordKey)
         {
@@ -163,20 +176,21 @@ public sealed class Jupiter3DControlsPart : Deck3DPartBase
 
             movingGroup.Children.Add(sides);
             movingGroup.Children.Add(face);
-            Group.Children.Add(movingGroup);
+            mountGroup.Children.Add(movingGroup);
+            Group.Children.Add(mountGroup);
 
             RegisterNestedMesh(sides, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
             RegisterNestedMesh(face, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
             return new PushButtonRig(button, plunge);
         }
 
-        double cx = ToWorldX(button.Bounds.MidX);
-        double cy = ToWorldY(button.Bounds.MidY);
         double r = ToWorldSize(Math.Min(button.Bounds.Width, button.Bounds.Height) * 0.5);
         double plungerRadius = r * 0.88;
 
         // Flush chrome rim seated at panel depth so the button body has one uniform diameter
-        AddMesh(MeshBuilder3D.CreateAnnulusDiscZ(cx, cy, FrontFaceZ + 0.015, plungerRadius, r + 0.016, segments: 24), chromeMat, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
+        GeometryModel3D rim = new(MeshBuilder3D.CreateAnnulusDiscZ(cx, cy, FrontFaceZ + 0.015, plungerRadius, r + 0.016, segments: 24), chromeMat);
+        mountGroup.Children.Add(rim);
+        RegisterNestedMesh(rim, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
 
         // Straight uniform-diameter cylindrical button plunger with center pinhole dimple
         GeometryModel3D plunger = new(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ, FrontFaceZ + 0.21, plungerRadius, plungerRadius, segments: 28), plungerWhiteMat);
@@ -184,12 +198,26 @@ public sealed class Jupiter3DControlsPart : Deck3DPartBase
 
         movingGroup.Children.Add(plunger);
         movingGroup.Children.Add(dimple);
-        Group.Children.Add(movingGroup);
+        mountGroup.Children.Add(movingGroup);
+        Group.Children.Add(mountGroup);
 
         RegisterNestedMesh(plunger, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
         RegisterNestedMesh(dimple, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
 
         return new PushButtonRig(button, plunge);
+    }
+
+    private static Transform3D CreatePanelMountTransform(double cx, double cy)
+    {
+        if (!IsOnLowerSlantedPanel(cy))
+        {
+            return Transform3D.Identity;
+        }
+
+        Transform3DGroup mount = new();
+        mount.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1.0, 0.0, 0.0), -GetLowerPanelSlantDegrees()), cx, cy, FrontFaceZ));
+        mount.Children.Add(new TranslateTransform3D(0.0, 0.0, GetPanelSurfaceZ(cy) - FrontFaceZ));
+        return mount;
     }
 
     private sealed record KnobRig(Jupiter3DKnobElement Element, AxisAngleRotation3D Rotation);
