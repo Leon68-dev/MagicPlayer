@@ -9,6 +9,7 @@ namespace RetroPlayer.Jupiter203_3D.Services;
 public sealed class Jupiter203_3DSettings : DeckSettingsBase
 {
     public ReelStyle ReelStyle { get; set; } = ReelStyle.ThreeRectangularSlots;
+    public double YawAngleDegrees { get; set; } = 0.0;
 
     public Jupiter203_3DSettings()
     {

@@ -1,17 +1,18 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Media.Media3D;
-using RetroPlayer.Base.ViewModels;
+﻿using RetroPlayer.Base.ViewModels;
 using RetroPlayer.Base.Views;
 using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Core;
 using RetroPlayer.Jupiter203_3D.Decks;
 using RetroPlayer.Jupiter203_3D.Rendering3D.Abstractions;
 using RetroPlayer.Jupiter203_3D.Rendering3D.Core;
+using RetroPlayer.Jupiter203_3D.ViewModels;
 using SkiaSharp;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Media.Media3D;
 
 namespace RetroPlayer.Jupiter203_3D.Views;
 
@@ -95,6 +96,10 @@ public partial class Deck3DViewportView : UserControl
 
         _frontSurfaceBitmap = new WriteableBitmap(FrontTextureWidth, FrontTextureHeight, 96.0, 96.0, PixelFormats.Pbgra32, null);
         _scene = new Jupiter3DSceneComposer(deck, _frontSurfaceBitmap);
+        if (_viewModel is MainViewModel mainVm)
+        {
+            _scene.YawAngleDegrees = mainVm.YawAngleDegrees;
+        }
 
         DeckViewport.Camera = _scene.Camera;
         LightsVisual.Content = _scene.LightsGroup;
@@ -262,6 +267,10 @@ public partial class Deck3DViewportView : UserControl
         {
             double deltaX = screenPos.X - _rotateStartScreenX;
             _scene.YawAngleDegrees = _rotateStartYaw + deltaX * DegreesPerPixel;
+            if (_viewModel is MainViewModel mainVm)
+            {
+                mainVm.YawAngleDegrees = _scene.YawAngleDegrees;
+            }
             e.Handled = true;
             return;
         }

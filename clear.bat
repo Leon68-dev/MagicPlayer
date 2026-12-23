@@ -15,6 +15,9 @@ rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Elements\obj"
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter106\bin"
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter106\obj"
 
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203_3D\bin"
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203_3D\obj"
+
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203\bin"
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203\obj"
 

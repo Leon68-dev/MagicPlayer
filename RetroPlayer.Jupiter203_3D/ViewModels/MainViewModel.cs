@@ -12,6 +12,8 @@ namespace RetroPlayer.Jupiter203_3D.ViewModels;
 /// </summary>
 public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203_3DSettings>
 {
+    public double YawAngleDegrees { get; set; }
+
     public MainViewModel(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<Jupiter203_3DSettings> settingsService) : base(audioService, filePickerService, settingsService)
     {
     }
@@ -22,10 +24,12 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203_3DSettings>
     protected override IDeckDefinition CreateDeck() => new Jupiter3DFrontDeckDefinition();
 
     /// <summary>
-    /// Restores track latches, tape speed, reel style, and power dial position from persisted settings.
+    /// Restores track latches, tape speed, reel style, power dial position, and 3D yaw angle from persisted settings.
     /// </summary>
     protected override void OnSettingsLoaded(Jupiter203_3DSettings settings)
     {
+        YawAngleDegrees = settings.YawAngleDegrees;
+
         if (ActiveDeck is Jupiter3DFrontDeckDefinition jupiterDeck)
         {
             jupiterDeck.TrackState.ApplyMonoState(settings.IsMono);
@@ -39,10 +43,12 @@ public sealed class MainViewModel : DeckMainViewModelBase<Jupiter203_3DSettings>
     }
 
     /// <summary>
-    /// Saves the selected tape speed and reel style into persistent settings.
+    /// Saves the selected tape speed, reel style, and 3D yaw angle into persistent settings.
     /// </summary>
     protected override void OnSavingSettings(Jupiter203_3DSettings settings)
     {
+        settings.YawAngleDegrees = YawAngleDegrees;
+
         if (ActiveDeck is Jupiter3DFrontDeckDefinition jupiterDeck)
         {
             settings.TapeSpeed = jupiterDeck.ModeDialState.TapeSpeed;
