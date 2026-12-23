@@ -29,8 +29,9 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     private readonly IAudioPlayerService _audioService;
     private readonly IFilePickerService _filePickerService;
     private readonly IPlaylistFileService _playlistFileService;
+    private readonly IScreenSaverInhibitor _screenSaverInhibitor;
     private readonly DispatcherTimer _animationTimer;
-
+    
     private IDeckDefinition _activeDeck;
     private TrackItem? _currentTrack;
     private TrackItem? _selectedTrack;
@@ -121,12 +122,13 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     public event Action? RequestTogglePlaylist;
     public event Action? RenderInvalidated;
 
-    protected DeckMainViewModelBase(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<TSettings> settingsService, IPlaylistFileService? playlistFileService = null)
+    protected DeckMainViewModelBase(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<TSettings> settingsService, IPlaylistFileService? playlistFileService = null, IScreenSaverInhibitor? screenSaverInhibitor = null)
     {
         _audioService = audioService ?? throw new ArgumentNullException(nameof(audioService));
         _filePickerService = filePickerService ?? throw new ArgumentNullException(nameof(filePickerService));
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _playlistFileService = playlistFileService ?? new WinampPlaylistFileService();
+        _screenSaverInhibitor = screenSaverInhibitor ?? new WindowsScreenSaverInhibitor();
 
         _activeDeck = CreateDeck();
         _audioService.VolumeMode = _activeDeck.VolumeMode == DeckVolumeMode.DualChannels ? AudioVolumeMode.DualChannels : AudioVolumeMode.MasterAndBalance;
@@ -782,7 +784,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     }
 
     /// <summary>
-    /// Disposes ViewModel resources, timers, and playback pipelines.
+    /// Disposes ViewModel resources, timers, screensaver inhibition, and playback pipelines.
     /// </summary>
     public void Dispose()
     {
@@ -794,6 +796,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         _isDisposed = true;
         SaveSettings();
         _animationTimer.Stop();
+        _screenSaverInhibitor.Dispose();
         _audioService.PlaybackEnded -= OnPlaybackEnded;
         _audioService.Dispose();
     }
@@ -1127,6 +1130,9 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     private void OnAnimationTick(object? sender, EventArgs e)
     {
+        bool isActivelyPlaying = (!RequiresPowerForPlayback || _isPowered) && _audioService.Status == AudioPlaybackStatus.Playing;
+        _screenSaverInhibitor.SetPreventScreenSaver(isActivelyPlaying);
+
         if (_seekMode != DeckSeekMode.None)
         {
             if (DateTime.UtcNow >= _seekEndUtc)
@@ -1149,7 +1155,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
                 _reelAngle = (_reelAngle + seekStep + 360.0f) % 360.0f;
             }
         }
-        else if ((!RequiresPowerForPlayback || _isPowered) && _audioService.Status == AudioPlaybackStatus.Playing)
+        else if (isActivelyPlaying)
         {
             float angleStep = GetReelRotationStep();
             _reelAngle = (_reelAngle - angleStep + 360.0f) % 360.0f;
