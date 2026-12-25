@@ -15,32 +15,20 @@ namespace rp_audio
     {
     public:
         static constexpr size_t kMaxChannels = 8;
-
         AudioDspProcessor();
-
         void Configure(uint32_t sampleRate, uint32_t channels) noexcept;
-
         void ResetState() noexcept;
-
         void ResetMeters() noexcept;
-
         void TriggerFadeIn() noexcept;
-
         void SetParam(ParamId id, float value) noexcept;
-
         float GetTelemetry(TelemetryId id) const noexcept;
-
         void Process(float* buffer, size_t frameCount) noexcept;
 
     private:
         void UpdateFiltersIfNeeded(bool force) noexcept;
-
         void ComputeTargetGains(double& targetL, double& targetR) const noexcept;
-
         static double VolumeToLinear(double normalized) noexcept;
-
         static double SoftLimit(double sample) noexcept;
-
         void UpdateMeters(double peakL, double peakR, size_t frameCount) noexcept;
 
         uint32_t _sampleRate = 44100;
@@ -91,6 +79,8 @@ namespace rp_audio
         double _currentGainR = 0.0;
         double _fadeGain = 1.0;
         double _fadeStep = 0.004;
-        bool _fadeActive = false;
+        double _limiterGain = 1.0;
+        bool _fadeActive = false;        
+        
     };
 }

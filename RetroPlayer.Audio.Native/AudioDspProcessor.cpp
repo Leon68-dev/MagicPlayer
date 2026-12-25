@@ -8,9 +8,10 @@ namespace rp_audio
     namespace
     {
         constexpr double kNeutralEpsilon = 0.001;
-        constexpr double kSoftLimitThreshold = 0.92;
+        constexpr double kSoftLimitThreshold = 0.96;
         constexpr double kSoftLimitHeadroom = 1.0 - kSoftLimitThreshold;
-        constexpr double kMinDb = -60.0;
+        constexpr double kLimiterCeiling = 0.97;
+        constexpr double kLimiterReleaseSeconds = 0.180;
         constexpr double kFadeInSeconds = 0.006;
         constexpr double kGainSmoothSeconds = 0.008;
         constexpr double kVuAttackSeconds = 0.032;
@@ -54,6 +55,7 @@ namespace rp_audio
         _currentGainL = targetL;
         _currentGainR = targetR;
         _fadeGain = 1.0;
+        _limiterGain = 1.0;
         _fadeActive = false;
     }
 
@@ -172,8 +174,14 @@ namespace rp_audio
         const bool isMono = _isMono.load(std::memory_order_relaxed);
         const double sr = static_cast<double>(_sampleRate);
         const double gainSmooth = 1.0 - std::exp(-1.0 / (sr * kGainSmoothSeconds));
+        const double limiterRelease = 1.0 - std::exp(-1.0 / (sr * kLimiterReleaseSeconds));
         const uint32_t channels = _channels;
         const bool anyFilterActive = _eq40Active || _eq125Active || _eq630Active || _eq4kActive || _eq14kActive || _bassActive || _trebleActive || _noiseActive;
+
+        if (!anyFilterActive)
+        {
+            _limiterGain = 1.0;
+        }
 
         double peakL = 0.0;
         double peakR = 0.0;
@@ -222,7 +230,17 @@ namespace rp_audio
             if (channels == 1)
             {
                 const double monoGain = isMono ? gL : gMid;
-                const double s = SoftLimit(static_cast<double>(samplePtr[0]) * monoGain);
+                double s = static_cast<double>(samplePtr[0]) * monoGain;
+
+                if (anyFilterActive)
+                {
+                    const double absRaw = std::abs(s);
+                    const double desiredGain = absRaw > kLimiterCeiling ? (kLimiterCeiling / absRaw) : 1.0;
+                    _limiterGain = desiredGain < _limiterGain ? desiredGain : (_limiterGain + (desiredGain - _limiterGain) * limiterRelease);
+                    if (_limiterGain > 0.999999) { _limiterGain = 1.0; }
+                    s *= _limiterGain;
+                }
+
                 samplePtr[0] = static_cast<float>(s);
                 const double absS = std::abs(s);
                 if (absS > peakL) { peakL = absS; }
@@ -240,8 +258,27 @@ namespace rp_audio
                     r = mono;
                 }
 
-                l = SoftLimit(l * gL);
-                r = SoftLimit(r * gR);
+                l *= gL;
+                r *= gR;
+
+                if (anyFilterActive)
+                {
+                    // Stereo-linked peak limiting preserves stereo balance while keeping full loudness on quiet passages.
+                    double framePeak = std::max(std::abs(l), std::abs(r));
+                    for (uint32_t ch = 2; ch < channels; ++ch)
+                    {
+                        const double absExtra = std::abs(static_cast<double>(samplePtr[ch]) * gMid);
+                        if (absExtra > framePeak) { framePeak = absExtra; }
+                    }
+
+                    const double desiredGain = framePeak > kLimiterCeiling ? (kLimiterCeiling / framePeak) : 1.0;
+                    _limiterGain = desiredGain < _limiterGain ? desiredGain : (_limiterGain + (desiredGain - _limiterGain) * limiterRelease);
+                    if (_limiterGain > 0.999999) { _limiterGain = 1.0; }
+
+                    l *= _limiterGain;
+                    r *= _limiterGain;
+                }
+
                 samplePtr[0] = static_cast<float>(l);
                 samplePtr[1] = static_cast<float>(r);
 
@@ -252,7 +289,12 @@ namespace rp_audio
 
                 for (uint32_t ch = 2; ch < channels; ++ch)
                 {
-                    const double extra = SoftLimit(static_cast<double>(samplePtr[ch]) * gMid);
+                    double extra = static_cast<double>(samplePtr[ch]) * gMid;
+                    if (anyFilterActive)
+                    {
+                        extra *= _limiterGain;
+                    }
+
                     samplePtr[ch] = static_cast<float>(extra);
                 }
             }
@@ -324,9 +366,9 @@ namespace rp_audio
             else { _eq4kFilters[ch].SetIdentity(); }
             if (_eq14kActive) { _eq14kFilters[ch].SetPeakingEq(sr, 14000.0, 0.9, db14k); }
             else { _eq14kFilters[ch].SetIdentity(); }
-            if (_bassActive) { _bassFilters[ch].SetLowShelf(sr, 140.0, 0.8, bassDb); }
+            if (_bassActive) { _bassFilters[ch].SetLowShelf(sr, 100.0, 0.707, bassDb); }
             else { _bassFilters[ch].SetIdentity(); }
-            if (_trebleActive) { _trebleFilters[ch].SetHighShelf(sr, 4500.0, 0.8, trebleDb); }
+            if (_trebleActive) { _trebleFilters[ch].SetHighShelf(sr, 4500.0, 0.707, trebleDb); }
             else { _trebleFilters[ch].SetIdentity(); }
             if (_noiseActive) { _noiseFilters[ch].SetLowPass(sr, nrCutoff, 0.707); }
             else { _noiseFilters[ch].SetIdentity(); }
@@ -380,14 +422,8 @@ namespace rp_audio
             return 1.0;
         }
 
-        const double db = kMinDb * (1.0 - normalized);
-        double linear = std::pow(10.0, db / 20.0);
-        if (normalized < 0.05)
-        {
-            linear *= normalized / 0.05;
-        }
-
-        return linear;
+        // Power curve matches vintage deck taper while keeping 70-100% loud and full.
+        return std::pow(normalized, 1.5);
     }
 
     double AudioDspProcessor::SoftLimit(double sample) noexcept
