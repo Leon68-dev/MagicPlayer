@@ -11,6 +11,8 @@ namespace rp_audio
         constexpr double kSoftLimitThreshold = 0.96;
         constexpr double kSoftLimitHeadroom = 1.0 - kSoftLimitThreshold;
         constexpr double kLimiterCeiling = 0.97;
+        constexpr double kLimiterLookaheadSeconds = 0.005;
+        constexpr double kLimiterAttackSeconds = 0.0008;
         constexpr double kLimiterReleaseSeconds = 0.180;
         constexpr double kFadeInSeconds = 0.006;
         constexpr double kGainSmoothSeconds = 0.008;
@@ -30,6 +32,12 @@ namespace rp_audio
         _sampleRate = std::max<uint32_t>(8000, sampleRate);
         _channels = std::clamp<uint32_t>(channels, 1u, static_cast<uint32_t>(kMaxChannels));
         _fadeStep = 1.0 / (static_cast<double>(_sampleRate) * kFadeInSeconds);
+
+        _lookaheadFrames = std::max<size_t>(16, static_cast<size_t>(std::lround(static_cast<double>(_sampleRate) * kLimiterLookaheadSeconds)));
+        _delayBuffer.assign(_lookaheadFrames * _channels, 0.0f);
+        const size_t dequeCapacity = _lookaheadFrames + 2;
+        _dequePeaks.assign(dequeCapacity, 0.0);
+        _dequeIndices.assign(dequeCapacity, 0);
 
         ResetState();
         UpdateFiltersIfNeeded(true);
@@ -55,8 +63,19 @@ namespace rp_audio
         _currentGainL = targetL;
         _currentGainR = targetR;
         _fadeGain = 1.0;
-        _limiterGain = 1.0;
         _fadeActive = false;
+        _limiterWasActive = false;
+        ResetLimiter();
+    }
+
+    void AudioDspProcessor::ResetLimiter() noexcept
+    {
+        _limiterGain = 1.0;
+        _delayPos = 0;
+        _dequeHead = 0;
+        _dequeTail = 0;
+        _sampleIndex = 0;
+        std::fill(_delayBuffer.begin(), _delayBuffer.end(), 0.0f);
     }
 
     void AudioDspProcessor::ResetMeters() noexcept
@@ -174,13 +193,16 @@ namespace rp_audio
         const bool isMono = _isMono.load(std::memory_order_relaxed);
         const double sr = static_cast<double>(_sampleRate);
         const double gainSmooth = 1.0 - std::exp(-1.0 / (sr * kGainSmoothSeconds));
+        const double limiterAttack = 1.0 - std::exp(-1.0 / (sr * kLimiterAttackSeconds));
         const double limiterRelease = 1.0 - std::exp(-1.0 / (sr * kLimiterReleaseSeconds));
         const uint32_t channels = _channels;
         const bool anyFilterActive = _eq40Active || _eq125Active || _eq630Active || _eq4kActive || _eq14kActive || _bassActive || _trebleActive || _noiseActive;
+        const size_t dequeCapacity = _dequePeaks.size();
 
-        if (!anyFilterActive)
+        if (anyFilterActive != _limiterWasActive)
         {
-            _limiterGain = 1.0;
+            ResetLimiter();
+            _limiterWasActive = anyFilterActive;
         }
 
         double peakL = 0.0;
@@ -227,24 +249,57 @@ namespace rp_audio
                 }
             }
 
+            if (!anyFilterActive)
+            {
+                if (channels == 1)
+                {
+                    const double monoGain = isMono ? gL : gMid;
+                    const double s = static_cast<double>(samplePtr[0]) * monoGain;
+                    samplePtr[0] = static_cast<float>(s);
+                    const double absS = std::abs(s);
+                    if (absS > peakL) { peakL = absS; }
+                    peakR = peakL;
+                }
+                else
+                {
+                    double l = static_cast<double>(samplePtr[0]);
+                    double r = static_cast<double>(samplePtr[1]);
+
+                    if (isMono)
+                    {
+                        const double mono = (l + r) * 0.5;
+                        l = mono;
+                        r = mono;
+                    }
+
+                    l *= gL;
+                    r *= gR;
+                    samplePtr[0] = static_cast<float>(l);
+                    samplePtr[1] = static_cast<float>(r);
+
+                    const double absL = std::abs(l);
+                    const double absR = std::abs(r);
+                    if (absL > peakL) { peakL = absL; }
+                    if (absR > peakR) { peakR = absR; }
+
+                    for (uint32_t ch = 2; ch < channels; ++ch)
+                    {
+                        samplePtr[ch] = static_cast<float>(static_cast<double>(samplePtr[ch]) * gMid);
+                    }
+                }
+
+                continue;
+            }
+
+            float current[kMaxChannels]{};
+            double framePeak = 0.0;
+
             if (channels == 1)
             {
                 const double monoGain = isMono ? gL : gMid;
-                double s = static_cast<double>(samplePtr[0]) * monoGain;
-
-                if (anyFilterActive)
-                {
-                    const double absRaw = std::abs(s);
-                    const double desiredGain = absRaw > kLimiterCeiling ? (kLimiterCeiling / absRaw) : 1.0;
-                    _limiterGain = desiredGain < _limiterGain ? desiredGain : (_limiterGain + (desiredGain - _limiterGain) * limiterRelease);
-                    if (_limiterGain > 0.999999) { _limiterGain = 1.0; }
-                    s *= _limiterGain;
-                }
-
-                samplePtr[0] = static_cast<float>(s);
-                const double absS = std::abs(s);
-                if (absS > peakL) { peakL = absS; }
-                peakR = peakL;
+                const double s = static_cast<double>(samplePtr[0]) * monoGain;
+                current[0] = static_cast<float>(s);
+                framePeak = std::abs(s);
             }
             else
             {
@@ -260,43 +315,80 @@ namespace rp_audio
 
                 l *= gL;
                 r *= gR;
-
-                if (anyFilterActive)
-                {
-                    // Stereo-linked peak limiting preserves stereo balance while keeping full loudness on quiet passages.
-                    double framePeak = std::max(std::abs(l), std::abs(r));
-                    for (uint32_t ch = 2; ch < channels; ++ch)
-                    {
-                        const double absExtra = std::abs(static_cast<double>(samplePtr[ch]) * gMid);
-                        if (absExtra > framePeak) { framePeak = absExtra; }
-                    }
-
-                    const double desiredGain = framePeak > kLimiterCeiling ? (kLimiterCeiling / framePeak) : 1.0;
-                    _limiterGain = desiredGain < _limiterGain ? desiredGain : (_limiterGain + (desiredGain - _limiterGain) * limiterRelease);
-                    if (_limiterGain > 0.999999) { _limiterGain = 1.0; }
-
-                    l *= _limiterGain;
-                    r *= _limiterGain;
-                }
-
-                samplePtr[0] = static_cast<float>(l);
-                samplePtr[1] = static_cast<float>(r);
-
-                const double absL = std::abs(l);
-                const double absR = std::abs(r);
-                if (absL > peakL) { peakL = absL; }
-                if (absR > peakR) { peakR = absR; }
+                current[0] = static_cast<float>(l);
+                current[1] = static_cast<float>(r);
+                framePeak = std::max(std::abs(l), std::abs(r));
 
                 for (uint32_t ch = 2; ch < channels; ++ch)
                 {
-                    double extra = static_cast<double>(samplePtr[ch]) * gMid;
-                    if (anyFilterActive)
-                    {
-                        extra *= _limiterGain;
-                    }
-
-                    samplePtr[ch] = static_cast<float>(extra);
+                    const double extra = static_cast<double>(samplePtr[ch]) * gMid;
+                    current[ch] = static_cast<float>(extra);
+                    const double absExtra = std::abs(extra);
+                    if (absExtra > framePeak) { framePeak = absExtra; }
                 }
+            }
+
+            // Lookahead delay buffer with O(1) monotonic deque for click-free peak limiting.
+            float* delaySlot = _delayBuffer.data() + _delayPos * channels;
+            float delayed[kMaxChannels]{};
+            for (uint32_t ch = 0; ch < channels; ++ch)
+            {
+                delayed[ch] = delaySlot[ch];
+                delaySlot[ch] = current[ch];
+            }
+
+            _delayPos = (_delayPos + 1) % _lookaheadFrames;
+
+            if (dequeCapacity >= 2)
+            {
+                while (_dequeHead != _dequeTail)
+                {
+                    const size_t backIdx = (_dequeTail + dequeCapacity - 1) % dequeCapacity;
+                    if (_dequePeaks[backIdx] <= framePeak)
+                    {
+                        _dequeTail = backIdx;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                _dequePeaks[_dequeTail] = framePeak;
+                _dequeIndices[_dequeTail] = _sampleIndex;
+                _dequeTail = (_dequeTail + 1) % dequeCapacity;
+
+                while (_dequeHead != _dequeTail && _sampleIndex > _lookaheadFrames && _dequeIndices[_dequeHead] < _sampleIndex - _lookaheadFrames)
+                {
+                    _dequeHead = (_dequeHead + 1) % dequeCapacity;
+                }
+
+                const double windowPeak = _dequePeaks[_dequeHead];
+                const double desiredGain = windowPeak > kLimiterCeiling ? (kLimiterCeiling / windowPeak) : 1.0;
+                const double coeff = desiredGain < _limiterGain ? limiterAttack : limiterRelease;
+                _limiterGain += (desiredGain - _limiterGain) * coeff;
+                if (_limiterGain > 0.999999) { _limiterGain = 1.0; }
+                ++_sampleIndex;
+            }
+
+            for (uint32_t ch = 0; ch < channels; ++ch)
+            {
+                const double out = std::clamp(static_cast<double>(delayed[ch]) * _limiterGain, -1.0, 1.0);
+                samplePtr[ch] = static_cast<float>(out);
+            }
+
+            if (channels == 1)
+            {
+                const double absS = std::abs(static_cast<double>(samplePtr[0]));
+                if (absS > peakL) { peakL = absS; }
+                peakR = peakL;
+            }
+            else
+            {
+                const double absL = std::abs(static_cast<double>(samplePtr[0]));
+                const double absR = std::abs(static_cast<double>(samplePtr[1]));
+                if (absL > peakL) { peakL = absL; }
+                if (absR > peakR) { peakR = absR; }
             }
         }
 

@@ -15,7 +15,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        NAudioPlayerService audioService = new() { IsExclusiveMode = true };
+        NAudioPlayerService audioService = new() { IsExclusiveMode = false };
         WpfFilePickerService filePicker = new();
         JsonDeckSettingsService<Astra110Settings> settingsService = new("Astra110");
 

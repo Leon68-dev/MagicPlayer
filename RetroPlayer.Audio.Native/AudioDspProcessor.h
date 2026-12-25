@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace rp_audio
 {
@@ -30,6 +31,7 @@ namespace rp_audio
         static double VolumeToLinear(double normalized) noexcept;
         static double SoftLimit(double sample) noexcept;
         void UpdateMeters(double peakL, double peakR, size_t frameCount) noexcept;
+        void ResetLimiter() noexcept;
 
         uint32_t _sampleRate = 44100;
         uint32_t _channels = 2;
@@ -80,7 +82,16 @@ namespace rp_audio
         double _fadeGain = 1.0;
         double _fadeStep = 0.004;
         double _limiterGain = 1.0;
-        bool _fadeActive = false;        
-        
+        size_t _lookaheadFrames = 220;
+        size_t _delayPos = 0;
+        size_t _dequeHead = 0;
+        size_t _dequeTail = 0;
+        uint64_t _sampleIndex = 0;
+        bool _limiterWasActive = false;
+        std::vector<float> _delayBuffer;
+        std::vector<double> _dequePeaks;
+        std::vector<uint64_t> _dequeIndices;
+        bool _fadeActive = false;
+
     };
 }
