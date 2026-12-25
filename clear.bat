@@ -1,7 +1,7 @@
 @echo off
 
-rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Astra110\bin"                                                                                                                                                                                            
-rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Astra110\obj"                                                                                                                                                                                            
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Astra11013D\bin"                                                                                                                                                                                            
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Astra11013D\obj"                                                                                                                                                                                            
 
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Audio\bin"                                                                                                                                                                                            
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Audio\obj"                                                                                                                                                                                            
@@ -15,11 +15,8 @@ rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Elements\obj"
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter106\bin"
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter106\obj"
 
-rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203_3D\bin"
-rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203_3D\obj"
-
-rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203\bin"
-rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter203\obj"
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter2033D\bin"
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Jupiter2033D\obj"
 
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Mayak205\bin"                                                                                                                                                                                         
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Mayak205\obj"
