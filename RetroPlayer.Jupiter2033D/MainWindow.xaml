@@ -8,6 +8,7 @@
         Title="RetroPlayer • Юпитер-203 Стерео 3D"
         Width="1040" Height="1040"
         WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent">

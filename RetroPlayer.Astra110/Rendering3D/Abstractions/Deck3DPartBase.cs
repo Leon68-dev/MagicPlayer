@@ -13,7 +13,7 @@ public abstract class Deck3DPartBase : IDeck3DPart
     public const double LogicalCenterX = 620.0;
     public const double LogicalCenterY = 529.0;
 
-    public const double CabinetBackZ = -0.35;
+    public const double CabinetBackZ = -0.50;
     public const double CabinetFrontZ = 2.08;
     public const double UpperPlateZ = 1.96;
     public const double MiddleBarZ = 2.17;
