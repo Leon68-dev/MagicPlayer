@@ -113,8 +113,31 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
     {
         _redLedOn = SkiaTextureHelper.CreateLedMaterial(238, 46, 36, isLit: true);
         _redLedOff = SkiaTextureHelper.CreateLedMaterial(180, 38, 32, isLit: false);
-        _greenLedOn = SkiaTextureHelper.CreateLedMaterial(52, 224, 92, isLit: true);
-        _greenLedOff = SkiaTextureHelper.CreateLedMaterial(42, 160, 68, isLit: false);
+        _greenLedOn = CreateSoftGreenLedMaterial(isLit: true);
+        _greenLedOff = CreateSoftGreenLedMaterial(isLit: false);
+    }
+
+    private static Material CreateSoftGreenLedMaterial(bool isLit)
+    {
+        MaterialGroup group = new();
+        System.Windows.Media.SolidColorBrush diffuseBrush = new(isLit
+            ? System.Windows.Media.Color.FromRgb(28, 126, 52)
+            : System.Windows.Media.Color.FromRgb(16, 46, 22));
+        diffuseBrush.Freeze();
+        group.Children.Add(new DiffuseMaterial(diffuseBrush));
+
+        if (isLit)
+        {
+            System.Windows.Media.SolidColorBrush emitBrush = new(System.Windows.Media.Color.FromRgb(18, 76, 30));
+            emitBrush.Freeze();
+            group.Children.Add(new EmissiveMaterial(emitBrush));
+        }
+
+        System.Windows.Media.SolidColorBrush specBrush = new(System.Windows.Media.Color.FromArgb(isLit ? (byte)210 : (byte)160, 225, 255, 230));
+        specBrush.Freeze();
+        group.Children.Add(new SpecularMaterial(specBrush, 110.0));
+        group.Freeze();
+        return group;
     }
 
     private void BuildSpeedSwitch()
@@ -165,36 +188,32 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         Material chromeCup = Astra110TextureFactory.CreateChromeCupMaterial();
         Material polishedChrome = Astra110TextureFactory.CreatePolishedChromeMaterial();
         Material notchDark = SkiaTextureHelper.CreateSolidMaterial(20, 22, 25, 12.0, 20);
-        Material bezelDark = SkiaTextureHelper.CreateSolidMaterial(28, 30, 34, 24.0, 44);
 
         Model3DGroup dialGroup = new() { Transform = mount };
         Group.Children.Add(dialGroup);
 
-        // Dark recessed mounting surround flush on the panel.
-        GeometryModel3D bezel = new(MeshBuilder3D.CreateCylinderZ(cx, cy, DialOuterRadiusWorld * 1.03, 0.0, 0.035, 48), bezelDark);
-        dialGroup.Children.Add(bezel);
-        RegisterNestedMesh(bezel, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
-
-        // Deep concave chrome dish with anisotropic specular reflections.
+        // Recessed cylindrical chrome well sunk inside the front cutout so the outer lip protrudes half as far (+0.145 vs +0.29).
         (double Radius, double Z)[] cupProfile =
         [
-            (0.0, 0.06),
-            (0.54, 0.06),
-            (0.68, 0.14),
-            (0.81, 0.30),
-            (0.88, 0.30),
-            (0.90, 0.03)
+            (0.0, -0.115),
+            (0.76, -0.115),
+            (0.79, -0.085),
+            (0.80, 0.125),
+            (0.82, 0.145),
+            (0.88, 0.145),
+            (0.90, 0.115),
+            (0.90, -0.01)
         ];
-        GeometryModel3D cup = new(MeshBuilder3D.CreateRevolvedProfileZ(cx, cy, cupProfile, 56), chromeCup);
+        GeometryModel3D cup = new(MeshBuilder3D.CreateRevolvedProfileZ(cx, cy, cupProfile, 64), chromeCup);
         dialGroup.Children.Add(cup);
         RegisterNestedMesh(cup, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
 
-        // Continuous chrome inner floor inside the dish.
-        GeometryModel3D floor = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.56, 0.055, 0.075, 40), chromeCup);
+        // Continuous chrome floor disk recessed inside the cutout opening.
+        GeometryModel3D floor = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.77, -0.12, -0.105, 48), chromeCup);
         dialGroup.Children.Add(floor);
         RegisterNestedMesh(floor, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
 
-        // Symmetric rotating chrome handle with centered vertical notch line.
+        // Symmetric straight-edged rotating chrome handle with a 2/3-length indicator notch.
         _transportDialRotation = new AxisAngleRotation3D(new Vector3D(0, 0, 1), 32.0);
         Model3DGroup lever = new()
         {
@@ -202,9 +221,9 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         };
         dialGroup.Children.Add(lever);
 
-        GeometryModel3D hub = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.28, 0.07, 0.26, 36), polishedChrome);
-        GeometryModel3D handle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy, 0.28, 1.38, 0.19, 1.30, 0.10, 0.50), polishedChrome);
-        GeometryModel3D centerNotch = new(MeshBuilder3D.CreateBox(cx - 0.018, cx + 0.018, cy - 0.62, cy + 0.62, 0.495, 0.515), notchDark);
+        GeometryModel3D hub = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.24, -0.11, 0.02, 36), polishedChrome);
+        GeometryModel3D handle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy, 0.24, 1.54, 0.20, 1.50, -0.10, 0.29), polishedChrome);
+        GeometryModel3D centerNotch = new(MeshBuilder3D.CreateBox(cx - 0.016, cx + 0.016, cy - 0.24, cy + 0.71, 0.285, 0.302), notchDark);
 
         lever.Children.Add(hub);
         lever.Children.Add(handle);

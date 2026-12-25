@@ -180,12 +180,12 @@ public sealed class Astra110CabinetPart : Deck3DPartBase
         // Lower visor connecting middle bar to the lower 3-module control panel.
         AddMesh(MeshBuilder3D.CreateSteppedBox(InnerLeftX, InnerRightX, LowerPanelTopWorldY, MiddleBarBottomWorldY, UpperPlateZ - 0.02, MiddleBarZ - 0.015, LowerPanelTopZ - 0.015), charcoal, Deck3DHitZone.Body);
 
-        // Recessed backing block set behind the 0.12 slider bay wells, plus perimeter seal ribs.
-        AddMesh(MeshBuilder3D.CreateBox(InnerLeftX, InnerRightX, LowerPanelBottomWorldY, LowerPanelTopWorldY, UpperPlateZ - 0.02, LowerPanelTopZ - 0.14), charcoal, Deck3DHitZone.Body);
-        AddMesh(MeshBuilder3D.CreateBox(InnerLeftX, InnerLeftX + 0.14, LowerPanelBottomWorldY, LowerPanelTopWorldY, LowerPanelTopZ - 0.14, LowerPanelTopZ - 0.01), charcoal, Deck3DHitZone.Body);
-        AddMesh(MeshBuilder3D.CreateBox(InnerRightX - 0.14, InnerRightX, LowerPanelBottomWorldY, LowerPanelTopWorldY, LowerPanelTopZ - 0.14, LowerPanelTopZ - 0.01), charcoal, Deck3DHitZone.Body);
-        AddMesh(MeshBuilder3D.CreateBox(InnerLeftX, InnerRightX, LowerPanelTopWorldY - 0.12, LowerPanelTopWorldY, LowerPanelTopZ - 0.14, LowerPanelTopZ - 0.01), charcoal, Deck3DHitZone.Body);
-        AddMesh(MeshBuilder3D.CreateBox(InnerLeftX, InnerRightX, LowerPanelBottomWorldY, LowerPanelBottomWorldY + 0.12, LowerPanelTopZ - 0.14, LowerPanelTopZ - 0.01), charcoal, Deck3DHitZone.Body);
+        // Recessed backing block set behind the slider bay wells and recessed transport dial well, plus perimeter seal ribs.
+        AddMesh(MeshBuilder3D.CreateBox(InnerLeftX, InnerRightX, LowerPanelBottomWorldY, LowerPanelTopWorldY, UpperPlateZ - 0.02, LowerPanelTopZ - 0.16), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(InnerLeftX, InnerLeftX + 0.14, LowerPanelBottomWorldY, LowerPanelTopWorldY, LowerPanelTopZ - 0.16, LowerPanelTopZ - 0.01), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(InnerRightX - 0.14, InnerRightX, LowerPanelBottomWorldY, LowerPanelTopWorldY, LowerPanelTopZ - 0.16, LowerPanelTopZ - 0.01), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(InnerLeftX, InnerRightX, LowerPanelTopWorldY - 0.12, LowerPanelTopWorldY, LowerPanelTopZ - 0.16, LowerPanelTopZ - 0.01), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(InnerLeftX, InnerRightX, LowerPanelBottomWorldY, LowerPanelBottomWorldY + 0.12, LowerPanelTopZ - 0.16, LowerPanelTopZ - 0.01), charcoal, Deck3DHitZone.Body);
 
         // Side chassis bolt caps protruding from the lower housing cheeks (visible in side photographs).
         MeshGeometry3D leftBolt = MeshBuilder3D.CreateCylinderZ(0.0, 0.0, 0.14, 0.0, 0.09, 20);
@@ -262,7 +262,7 @@ public sealed class Astra110CabinetPart : Deck3DPartBase
                 new Point(0.0, topV));
         }
 
-        // Lower 3-module control panel segmented around the 3 recessed slider bays (Tone, Volume, Record).
+        // Left + center modules (52..763) segmented around the 3 recessed slider bays (Tone, Volume, Record).
         const double xMin = 52.0;
         const double xMax = 1188.0;
         const double tL = 165.5;
@@ -284,34 +284,40 @@ public sealed class Astra110CabinetPart : Deck3DPartBase
 
         MeshGeometry3D bayWallsMesh = new();
 
-        // Top band above vertical bays.
-        AddFrontPanelPatch(frontMesh, xMin, xMax, yTop, yVertTop, frontZ);
+        AddFrontPanelPatch(frontMesh, xMin, rR, yTop, yVertTop, frontZ);
 
-        // Band 2: vertical bays active, horizontal record bay not started yet.
         AddFrontPanelPatch(frontMesh, xMin, tL, yVertTop, yRecTop, frontZ);
         AddFrontPanelPatch(frontMesh, tL, tR, yVertTop, yRecTop, recessZ);
         AddFrontPanelPatch(frontMesh, tR, vL, yVertTop, yRecTop, frontZ);
         AddFrontPanelPatch(frontMesh, vL, vR, yVertTop, yRecTop, recessZ);
-        AddFrontPanelPatch(frontMesh, vR, xMax, yVertTop, yRecTop, frontZ);
+        AddFrontPanelPatch(frontMesh, vR, rR, yVertTop, yRecTop, frontZ);
 
-        // Band 3: all three recessed bays active.
         AddFrontPanelPatch(frontMesh, xMin, tL, yRecTop, yRecBot, frontZ);
         AddFrontPanelPatch(frontMesh, tL, tR, yRecTop, yRecBot, recessZ);
         AddFrontPanelPatch(frontMesh, tR, vL, yRecTop, yRecBot, frontZ);
         AddFrontPanelPatch(frontMesh, vL, vR, yRecTop, yRecBot, recessZ);
         AddFrontPanelPatch(frontMesh, vR, rL, yRecTop, yRecBot, frontZ);
         AddFrontPanelPatch(frontMesh, rL, rR, yRecTop, yRecBot, recessZ);
-        AddFrontPanelPatch(frontMesh, rR, xMax, yRecTop, yRecBot, frontZ);
 
-        // Band 4: between record bay bottom and vertical bays bottom.
         AddFrontPanelPatch(frontMesh, xMin, tL, yRecBot, yVertBot, frontZ);
         AddFrontPanelPatch(frontMesh, tL, tR, yRecBot, yVertBot, recessZ);
         AddFrontPanelPatch(frontMesh, tR, vL, yRecBot, yVertBot, frontZ);
         AddFrontPanelPatch(frontMesh, vL, vR, yRecBot, yVertBot, recessZ);
-        AddFrontPanelPatch(frontMesh, vR, xMax, yRecBot, yVertBot, frontZ);
+        AddFrontPanelPatch(frontMesh, vR, rR, yRecBot, yVertBot, frontZ);
 
-        // Band 5: bottom strip below all slider bays.
-        AddFrontPanelPatch(frontMesh, xMin, xMax, yVertBot, yBot, frontZ);
+        AddFrontPanelPatch(frontMesh, xMin, rR, yVertBot, yBot, frontZ);
+
+        // Right wing (763..1188) featuring a circular cutout around the recessed 5-position transport dial.
+        const double dL = 908.0;
+        const double dR = 1100.0;
+        const double dT = 782.0;
+        const double dB = 974.0;
+
+        AddFrontPanelPatch(frontMesh, rR, xMax, yTop, dT, frontZ);
+        AddFrontPanelPatch(frontMesh, rR, dL, dT, dB, frontZ);
+        AddFrontPanelPatch(frontMesh, dR, xMax, dT, dB, frontZ);
+        AddFrontPanelPatch(frontMesh, rR, xMax, dB, yBot, frontZ);
+        AddDialCutoutRing(frontMesh, 1004.0, 878.0, 96.0, 83.0, frontZ);
 
         // Inner dark cavity walls for all three recessed slider bays.
         AddFrontRecessWalls(bayWallsMesh, tL, tR, yVertTop, yVertBot, recessZ, frontZ);
@@ -330,6 +336,54 @@ public sealed class Astra110CabinetPart : Deck3DPartBase
 
         Material wallMat = SkiaTextureHelper.CreateSolidMaterial(28, 30, 34, 14.0, 24);
         AddMesh(bayWallsMesh, wallMat, Deck3DHitZone.Body);
+    }
+
+    private static void AddDialCutoutRing(MeshGeometry3D mesh, double centerLogicalX, double centerLogicalY, double squareHalfLogical, double holeRadiusLogical, double z)
+    {
+        double cx = ToWorldX(centerLogicalX);
+        double cy = ToWorldY(centerLogicalY);
+        double halfSq = ToWorldSize(squareHalfLogical);
+        double holeR = ToWorldSize(holeRadiusLogical);
+        Vector3D normal = new(0.0, 0.0, 1.0);
+
+        const int segments = 32;
+        for (int i = 0; i < segments; i++)
+        {
+            double a0 = (double)i / segments * Math.PI * 2.0;
+            double a1 = (double)(i + 1) / segments * Math.PI * 2.0;
+
+            double cos0 = Math.Cos(a0);
+            double sin0 = Math.Sin(a0);
+            double cos1 = Math.Cos(a1);
+            double sin1 = Math.Sin(a1);
+
+            double sq0 = halfSq / Math.Max(Math.Abs(cos0), Math.Abs(sin0));
+            double sq1 = halfSq / Math.Max(Math.Abs(cos1), Math.Abs(sin1));
+
+            Point3D inner0 = new(cx + cos0 * holeR, cy + sin0 * holeR, z);
+            Point3D outer0 = new(cx + cos0 * sq0, cy + sin0 * sq0, z);
+            Point3D outer1 = new(cx + cos1 * sq1, cy + sin1 * sq1, z);
+            Point3D inner1 = new(cx + cos1 * holeR, cy + sin1 * holeR, z);
+
+            AddWallQuad(
+                mesh,
+                inner0,
+                outer0,
+                outer1,
+                inner1,
+                normal,
+                WorldPointToFrontUv(inner0),
+                WorldPointToFrontUv(outer0),
+                WorldPointToFrontUv(outer1),
+                WorldPointToFrontUv(inner1));
+        }
+    }
+
+    private static Point WorldPointToFrontUv(Point3D worldPoint)
+    {
+        double lx = ToLogicalX(worldPoint.X);
+        double ly = ToLogicalY(worldPoint.Y);
+        return new Point((lx - FrontLogicalOriginX) / FrontTextureWidth, (ly - FrontLogicalOriginY) / FrontTextureHeight);
     }
 
     private GeometryModel3D CreateTransformedQuad(double width, double height, Material material, RotateTransform3D rotation, Vector3D translation, Deck3DHitZone zone)
