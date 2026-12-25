@@ -11,6 +11,10 @@
 		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 	</PropertyGroup>
 
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<NoWarn>$(NoWarn);NU1608;CS0162;CS0618;CS8602;CS8600;CS8604;CS8618;XC0025;XC022;CA1422;CS0436;CS8622;CS1570;CS0108</NoWarn>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<ProjectReference Include="..\RetroPlayer.Audio\RetroPlayer.Audio.csproj" />
 		<ProjectReference Include="..\RetroPlayer.Base\RetroPlayer.Base.csproj" />
