@@ -18,7 +18,7 @@ public class Astra110ChassisElement : ChassisElement
     public float LowerPanelBottomY { get; init; } = 1016.0f;
 
     public SKColor CharcoalColor { get; init; } = new SKColor(52, 54, 56);
-    public SKColor AluminumColor { get; init; } = new SKColor(214, 217, 220);
+    public SKColor AluminumColor { get; init; } = new SKColor(204, 207, 211);
 
     /// <summary>
     /// Performs hit-testing across the main cabinet, top bezel lip, and bottom rubber feet.
@@ -220,9 +220,9 @@ public class Astra110ChassisElement : ChassisElement
 
     private void DrawBrushedAluminumPlate(SKCanvas canvas, SKRect rect, float cornerRadius)
     {
-        SKColor topCol = ShiftColor(AluminumColor, 14);
+        SKColor topCol = ShiftColor(AluminumColor, 18);
         SKColor midCol = AluminumColor;
-        SKColor botCol = ShiftColor(AluminumColor, -14);
+        SKColor botCol = ShiftColor(AluminumColor, -18);
 
         using (SKShader shader = SKShader.CreateLinearGradient(new SKPoint(rect.Left, rect.Top), new SKPoint(rect.Right, rect.Bottom), new[] { topCol, midCol, botCol }, new[] { 0.0f, 0.45f, 1.0f }, SKShaderTileMode.Clamp))
         using (SKPaint fillPaint = new() { Shader = shader, IsAntialias = true })
@@ -237,34 +237,34 @@ public class Astra110ChassisElement : ChassisElement
             canvas.ClipRoundRect(clip);
         }
 
-        using (SKPaint lightStreak = new() { Color = new SKColor(255, 255, 255, 16), StrokeWidth = 1.0f })
-        using (SKPaint darkStreak = new() { Color = new SKColor(0, 0, 0, 10), StrokeWidth = 1.0f })
+        using (SKPaint lightStreak = new() { Color = new SKColor(255, 255, 255, 24), StrokeWidth = 1.0f })
+        using (SKPaint darkStreak = new() { Color = new SKColor(0, 0, 0, 18), StrokeWidth = 1.0f })
         {
-            for (float y = rect.Top + 2.0f; y < rect.Bottom; y += 2.5f)
+            for (float y = rect.Top + 1.5f; y < rect.Bottom; y += 2.0f)
             {
                 canvas.DrawLine(rect.Left, y, rect.Right, y, ((int)y % 2 == 0) ? lightStreak : darkStreak);
             }
         }
         canvas.Restore();
 
-        using (SKPaint borderPaint = new() { Color = new SKColor(92, 95, 100), Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f, IsAntialias = true })
+        using (SKPaint borderPaint = new() { Color = new SKColor(78, 82, 88), Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f, IsAntialias = true })
         {
             canvas.DrawRoundRect(rect, cornerRadius, cornerRadius, borderPaint);
         }
 
-        using SKPaint topHighlight = new() { Color = new SKColor(255, 255, 255, 130), StrokeWidth = 1.0f };
+        using SKPaint topHighlight = new() { Color = new SKColor(255, 255, 255, 110), StrokeWidth = 1.0f };
         canvas.DrawLine(rect.Left + 2.0f, rect.Top + 1.0f, rect.Right - 2.0f, rect.Top + 1.0f, topHighlight);
     }
 
     private void DrawVerticalSliderBay(SKCanvas canvas, SKRect rect)
     {
-        using (SKPaint outerFrame = new() { Color = new SKColor(30, 32, 34), IsAntialias = true })
+        using (SKPaint outerFrame = new() { Color = new SKColor(28, 30, 32), IsAntialias = true })
         {
             canvas.DrawRoundRect(rect, 3.0f, 3.0f, outerFrame);
         }
 
         SKRect innerPlate = new(rect.Left + 3.5f, rect.Top + 3.5f, rect.Right - 3.5f, rect.Bottom - 3.5f);
-        using (SKShader shader = SKShader.CreateLinearGradient(new SKPoint(innerPlate.Left, innerPlate.Top), new SKPoint(innerPlate.Right, innerPlate.Top), new[] { new SKColor(200, 203, 206), new SKColor(228, 230, 234), new SKColor(196, 199, 202) }, new[] { 0.0f, 0.5f, 1.0f }, SKShaderTileMode.Clamp))
+        using (SKShader shader = SKShader.CreateLinearGradient(new SKPoint(innerPlate.Left, innerPlate.Top), new SKPoint(innerPlate.Right, innerPlate.Top), new[] { new SKColor(192, 196, 200), new SKColor(218, 221, 225), new SKColor(188, 192, 196) }, new[] { 0.0f, 0.5f, 1.0f }, SKShaderTileMode.Clamp))
         using (SKPaint innerPaint = new() { Shader = shader, IsAntialias = true })
         {
             canvas.DrawRoundRect(innerPlate, 2.0f, 2.0f, innerPaint);
@@ -273,13 +273,13 @@ public class Astra110ChassisElement : ChassisElement
 
     private static void DrawHorizontalSliderBay(SKCanvas canvas, SKRect rect)
     {
-        using (SKPaint outerFrame = new() { Color = new SKColor(32, 34, 36), IsAntialias = true })
+        using (SKPaint outerFrame = new() { Color = new SKColor(30, 32, 34), IsAntialias = true })
         {
             canvas.DrawRoundRect(rect, 2.5f, 2.5f, outerFrame);
         }
 
         SKRect innerPlate = new(rect.Left + 3.0f, rect.Top + 3.0f, rect.Right - 3.0f, rect.Bottom - 3.0f);
-        using (SKPaint innerPaint = new() { Color = new SKColor(210, 213, 216), IsAntialias = true })
+        using (SKPaint innerPaint = new() { Color = new SKColor(200, 203, 207), IsAntialias = true })
         {
             canvas.DrawRoundRect(innerPlate, 1.5f, 1.5f, innerPaint);
         }

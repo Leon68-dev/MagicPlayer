@@ -12,9 +12,9 @@ namespace RetroPlayer.Astra110.Rendering3D.Textures;
 /// </summary>
 public static class Astra110TextureFactory
 {
-    private static readonly SKColor CharcoalBase = new(44, 46, 49);
+    private static readonly SKColor CharcoalBase = new(54, 56, 60);
     private static readonly SKColor CharcoalDeep = new(24, 26, 28);
-    private static readonly SKColor AluminumBase = new(214, 217, 220);
+    private static readonly SKColor AluminumBase = new(204, 207, 211);
     private static readonly SKColor SilkWhite = new(230, 232, 235);
 
     /// <summary>
@@ -74,7 +74,7 @@ public static class Astra110TextureFactory
     }
 
     /// <summary>
-    /// Creates a semi-transparent reel flange material rendered via the shared ReelFlangeLibrary.
+    /// Creates a semi-transparent reel flange material without additive specular glare over transparent cutouts.
     /// </summary>
     public static Material CreateReelFlangeMaterial(ReelStyle style)
     {
@@ -83,7 +83,67 @@ public static class Astra110TextureFactory
             const float reelRadius = 248.0f;
             float hubRadius = reelRadius * 0.26f;
             ReelFlangeLibrary.RenderFlange(canvas, style, 256.0f, 256.0f, reelRadius, hubRadius, 0.0f);
-        }, 42.0, 96);
+        }, 0.0, 0);
+    }
+
+    /// <summary>
+    /// Creates a polished specular-streak chrome material for the 9/19 speed switch and 5-position transport lever.
+    /// </summary>
+    public static Material CreatePolishedChromeMaterial()
+    {
+        return SkiaTextureHelper.CreateTexturedMaterial(256, 256, DrawPolishedChrome, 145.0, 235);
+    }
+
+    private static void DrawChromeCup(SKCanvas canvas)
+    {
+        // Horizontal u-axis wraps around 360 degrees of the revolved cup, creating realistic chrome reflections.
+        using SKPaint sweep = new()
+        {
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0),
+                new SKPoint(512, 0),
+                [
+                    new SKColor(152, 158, 166),
+                    new SKColor(238, 242, 246),
+                    new SKColor(102, 108, 118),
+                    new SKColor(210, 214, 220),
+                    new SKColor(246, 248, 252),
+                    new SKColor(116, 122, 132),
+                    new SKColor(186, 192, 200),
+                    new SKColor(152, 158, 166)
+                ],
+                [0.0f, 0.14f, 0.28f, 0.44f, 0.58f, 0.74f, 0.88f, 1.0f],
+                SKShaderTileMode.Repeat)
+        };
+        canvas.DrawRect(0, 0, 512, 256, sweep);
+
+        // Subtle lathe concentric rings along the radial v-axis.
+        using SKPaint ring = new() { StrokeWidth = 1.2f, IsAntialias = false };
+        for (int y = 0; y < 256; y += 3)
+        {
+            ring.Color = (y % 6 == 0) ? new SKColor(255, 255, 255, 24) : new SKColor(18, 22, 28, 22);
+            canvas.DrawLine(0, y, 512, y, ring);
+        }
+    }
+
+    private static void DrawPolishedChrome(SKCanvas canvas)
+    {
+        using SKPaint grad = new()
+        {
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0),
+                new SKPoint(256, 256),
+                [
+                    new SKColor(168, 174, 182),
+                    new SKColor(244, 247, 250),
+                    new SKColor(124, 130, 140),
+                    new SKColor(232, 236, 242),
+                    new SKColor(178, 184, 192)
+                ],
+                [0.0f, 0.24f, 0.52f, 0.76f, 1.0f],
+                SKShaderTileMode.Clamp)
+        };
+        canvas.DrawRect(0, 0, 256, 256, grad);
     }
 
     /// <summary>
@@ -127,7 +187,7 @@ public static class Astra110TextureFactory
             Shader = SKShader.CreateLinearGradient(
                 new SKPoint(0, 0),
                 new SKPoint(0, 128),
-                [new SKColor(224, 227, 230), AluminumBase, new SKColor(198, 202, 206)],
+                [new SKColor(194, 198, 203), AluminumBase, new SKColor(162, 166, 171)],
                 [0.0f, 0.5f, 1.0f],
                 SKShaderTileMode.Clamp)
         };
@@ -137,8 +197,8 @@ public static class Astra110TextureFactory
         using SKPaint line = new() { StrokeWidth = 1.0f, IsAntialias = false };
         for (int y = 0; y < 128; y += 2)
         {
-            byte alpha = (byte)rng.Next(8, 22);
-            line.Color = rng.Next(2) == 0 ? new SKColor(255, 255, 255, alpha) : new SKColor(90, 96, 102, alpha);
+            byte alpha = (byte)rng.Next(10, 26);
+            line.Color = rng.Next(2) == 0 ? new SKColor(255, 255, 255, alpha) : new SKColor(40, 44, 50, alpha);
             canvas.DrawLine(0, y, 256, y, line);
         }
     }
@@ -463,7 +523,7 @@ public static class Astra110TextureFactory
             Shader = SKShader.CreateLinearGradient(
                 new SKPoint(0, 0),
                 new SKPoint(0, 132),
-                [new SKColor(226, 229, 232), new SKColor(208, 211, 214), new SKColor(192, 196, 200)],
+                [new SKColor(216, 219, 223), new SKColor(202, 205, 209), new SKColor(186, 190, 195)],
                 [0.0f, 0.55f, 1.0f],
                 SKShaderTileMode.Clamp)
         };
@@ -473,26 +533,23 @@ public static class Astra110TextureFactory
         using SKPaint streak = new() { StrokeWidth = 1.0f, IsAntialias = false };
         for (int y = 0; y < 132; y += 2)
         {
-            byte a = (byte)rng.Next(6, 18);
-            streak.Color = rng.Next(2) == 0 ? new SKColor(255, 255, 255, a) : new SKColor(80, 84, 88, a);
+            byte a = (byte)rng.Next(8, 22);
+            streak.Color = rng.Next(2) == 0 ? new SKColor(255, 255, 255, a) : new SKColor(52, 56, 62, a);
             canvas.DrawLine(0, y, 680, y, streak);
         }
 
         // Top and bottom chamfer hairlines.
-        using SKPaint topHi = new() { Color = new SKColor(246, 248, 250), StrokeWidth = 2.0f };
-        using SKPaint botSh = new() { Color = new SKColor(96, 100, 104), StrokeWidth = 2.5f };
+        using SKPaint topHi = new() { Color = new SKColor(242, 244, 246), StrokeWidth = 2.0f };
+        using SKPaint botSh = new() { Color = new SKColor(88, 92, 98), StrokeWidth = 2.5f };
         canvas.DrawLine(0, 1, 680, 1, topHi);
         canvas.DrawLine(0, 130, 680, 130, botSh);
 
         // Factory emblem on the left side.
-        DrawFactoryEmblem(canvas, 78, 72, 26, new SKColor(34, 36, 39));
+        DrawFactoryEmblem(canvas, 78, 72, 26, new SKColor(30, 32, 36));
 
         // Model title typography matching real Astra-110-1 badge.
-        SKFont subFont = DeckFonts.GetSans(22.0f, bold: true);
-        DeckFonts.DrawText(canvas, "стерео", 412, 46, subFont, new SKColor(38, 40, 44), SKTextAlign.Left);
-
-        using SKPaint mainFill = new() { Color = new SKColor(242, 244, 246), IsAntialias = true };
-        using SKPaint mainStroke = new() { Color = new SKColor(28, 30, 32), Style = SKPaintStyle.Stroke, StrokeWidth = 3.2f, IsAntialias = true };
+        using SKPaint mainFill = new() { Color = new SKColor(238, 240, 244), IsAntialias = true };
+        using SKPaint mainStroke = new() { Color = new SKColor(24, 26, 28), Style = SKPaintStyle.Stroke, StrokeWidth = 3.2f, IsAntialias = true };
         SKFont mainFont = DeckFonts.GetSans(72.0f, bold: true);
         canvas.DrawText("астра•110•1", 162, 102, SKTextAlign.Left, mainFont, mainFill);
         canvas.DrawText("астра•110•1", 162, 102, SKTextAlign.Left, mainFont, mainStroke);
@@ -703,4 +760,13 @@ public static class Astra110TextureFactory
         SKFont font = DeckFonts.GetSans(13.0f, bold: true);
         DeckFonts.DrawText(canvas, text, cx, cy + 5.0f, font, SilkWhite, SKTextAlign.Center);
     }
+
+    /// <summary>
+    /// Creates a radial anisotropic chrome reflection material for the recessed 5-position transport dial dish.
+    /// </summary>
+    public static Material CreateChromeCupMaterial()
+    {
+        return SkiaTextureHelper.CreateTexturedMaterial(512, 256, DrawChromeCup, 140.0, 220);
+    }
+    
 }

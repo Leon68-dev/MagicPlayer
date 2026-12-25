@@ -186,11 +186,11 @@ public sealed class Astra110SceneComposer
     private static ModelVisual3D BuildLighting()
     {
         Model3DGroup lights = new();
-        lights.Children.Add(new AmbientLight(Color.FromRgb(86, 88, 92)));
-        lights.Children.Add(new DirectionalLight(Color.FromRgb(220, 222, 226), new Vector3D(-0.45, -0.55, -1.0)));
-        lights.Children.Add(new DirectionalLight(Color.FromRgb(128, 132, 140), new Vector3D(0.85, -0.25, -0.55)));
-        lights.Children.Add(new DirectionalLight(Color.FromRgb(138, 140, 146), new Vector3D(0.35, -0.35, 0.95)));
-        lights.Children.Add(new DirectionalLight(Color.FromRgb(72, 74, 80), new Vector3D(-0.75, 0.45, 0.65)));
+        lights.Children.Add(new AmbientLight(Color.FromRgb(124, 126, 130)));
+        lights.Children.Add(new DirectionalLight(Color.FromRgb(255, 255, 255), new Vector3D(-0.38, -0.48, -1.0)));
+        lights.Children.Add(new DirectionalLight(Color.FromRgb(168, 172, 178), new Vector3D(0.75, -0.20, -0.65)));
+        lights.Children.Add(new DirectionalLight(Color.FromRgb(176, 178, 184), new Vector3D(0.35, -0.35, 0.95)));
+        lights.Children.Add(new DirectionalLight(Color.FromRgb(110, 112, 118), new Vector3D(-0.75, 0.45, 0.65)));
 
         return new ModelVisual3D
         {

@@ -17,7 +17,7 @@ public sealed class Astra110HeadBlockPart : Deck3DPartBase
     public const float TensionRollerLogicalRadius = 10.5f;
 
     public const double HeadBackZ = 1.92;
-    public const double HeadFrontZ = 2.98;
+    public const double HeadFrontZ = LowerPanelTopZ;
 
     public Astra110HeadBlockPart()
     {
@@ -31,7 +31,7 @@ public sealed class Astra110HeadBlockPart : Deck3DPartBase
         double minX = ToWorldX(HeadBlockLeftLogicalX);
         double maxX = ToWorldX(HeadBlockRightLogicalX);
 
-        double hoodTopY = ToWorldY(554.0);
+        double hoodTopY = ToWorldY(556.0);
         double hoodBottomY = ToWorldY(612.0);
         double badgeBottomY = ToWorldY(668.0);
         double trimBottomY = ToWorldY(680.0);
@@ -43,31 +43,32 @@ public sealed class Astra110HeadBlockPart : Deck3DPartBase
         Material aluminum = Astra110TextureFactory.CreateBrushedAluminumMaterial();
         Material badgeMat = Astra110TextureFactory.CreateHeadBlockBadgeMaterial();
 
-        // Upper beveled dark charcoal hood matching the Astra-110-1 silhouette.
-        AddMesh(MeshBuilder3D.CreateSteppedBox(minX, maxX, hoodBottomY, hoodTopY, HeadBackZ, HeadFrontZ - 0.16, HeadFrontZ), charcoal, Deck3DHitZone.Body);
+        // Flat-topped dark charcoal hood with a subtle 0.05 front chamfer, flush with the lower control panel plane.
+        AddMesh(MeshBuilder3D.CreateBox(minX, maxX, hoodBottomY, hoodTopY - 0.05, HeadBackZ, HeadFrontZ), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateSteppedBox(minX, maxX, hoodTopY - 0.05, hoodTopY, HeadBackZ, HeadFrontZ - 0.05, HeadFrontZ), charcoal, Deck3DHitZone.Body);
 
         // Side walls and central backing of the badge band.
-        AddMesh(MeshBuilder3D.CreateBox(minX, maxX, badgeBottomY, hoodBottomY, HeadBackZ, HeadFrontZ - 0.02), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(minX, maxX, badgeBottomY, hoodBottomY, HeadBackZ, HeadFrontZ - 0.015), charcoal, Deck3DHitZone.Body);
 
         // Front brushed aluminum nameplate ("стерео / астра•110•1").
         AddMesh(MeshBuilder3D.CreateQuadZ(minX + 0.04, maxX - 0.04, badgeBottomY + 0.01, hoodBottomY - 0.01, HeadFrontZ), badgeMat, Deck3DHitZone.Body);
 
-        // Thin aluminum top bevel strip directly behind the hood front lip.
-        AddMesh(MeshBuilder3D.CreateBox(minX + 0.02, maxX - 0.02, hoodBottomY - 0.015, hoodBottomY + 0.015, HeadFrontZ - 0.03, HeadFrontZ + 0.01), aluminum, Deck3DHitZone.Body);
+        // Thin aluminum top bevel strip directly beneath the hood front lip.
+        AddMesh(MeshBuilder3D.CreateBox(minX + 0.02, maxX - 0.02, hoodBottomY - 0.015, hoodBottomY + 0.015, HeadFrontZ - 0.03, HeadFrontZ + 0.005), aluminum, Deck3DHitZone.Body);
 
         // Dark charcoal horizontal molding immediately below the nameplate.
-        AddMesh(MeshBuilder3D.CreateBox(minX, maxX, trimBottomY, badgeBottomY, HeadBackZ, HeadFrontZ - 0.01), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(minX, maxX, trimBottomY, badgeBottomY, HeadBackZ, HeadFrontZ - 0.005), charcoal, Deck3DHitZone.Body);
 
         // Recessed dark cavity backing (no magnetic tape drawn inside the head block slot).
         AddMesh(MeshBuilder3D.CreateBox(minX + 0.06, maxX - 0.06, slotBottomY, trimBottomY, HeadBackZ, HeadFrontZ - 0.44), deepBlack, Deck3DHitZone.Body);
 
         // Left and right side pillars enclosing the recessed head slot.
-        AddMesh(MeshBuilder3D.CreateBox(minX, minX + 0.16, slotBottomY, trimBottomY, HeadBackZ, HeadFrontZ - 0.06), charcoal, Deck3DHitZone.Body);
-        AddMesh(MeshBuilder3D.CreateBox(maxX - 0.16, maxX, slotBottomY, trimBottomY, HeadBackZ, HeadFrontZ - 0.06), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(minX, minX + 0.16, slotBottomY, trimBottomY, HeadBackZ, HeadFrontZ - 0.04), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(maxX - 0.16, maxX, slotBottomY, trimBottomY, HeadBackZ, HeadFrontZ - 0.04), charcoal, Deck3DHitZone.Body);
 
-        // Bottom molded tray / shelf under the head opening.
-        AddMesh(MeshBuilder3D.CreateSteppedBox(minX - 0.04, maxX + 0.04, trayBottomY, slotBottomY, HeadBackZ, HeadFrontZ + 0.06, HeadFrontZ + 0.02), charcoal, Deck3DHitZone.Body);
-        AddMesh(MeshBuilder3D.CreateBox(minX + 0.02, maxX - 0.02, slotBottomY - 0.02, slotBottomY + 0.01, HeadFrontZ - 0.02, HeadFrontZ + 0.07), aluminum, Deck3DHitZone.Body);
+        // Bottom molded tray flush with the lower panel plane (no forward protrusion).
+        AddMesh(MeshBuilder3D.CreateBox(minX - 0.04, maxX + 0.04, trayBottomY, slotBottomY, HeadBackZ, HeadFrontZ), charcoal, Deck3DHitZone.Body);
+        AddMesh(MeshBuilder3D.CreateBox(minX + 0.02, maxX - 0.02, slotBottomY - 0.02, slotBottomY + 0.01, HeadFrontZ - 0.03, HeadFrontZ + 0.005), aluminum, Deck3DHitZone.Body);
     }
 
     private void BuildInternalHeads()

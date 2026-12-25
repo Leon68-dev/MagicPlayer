@@ -1,9 +1,8 @@
-﻿using NAudio.Wave;
-using RetroPlayer.Astra110.Decks;
+﻿using RetroPlayer.Astra110.Decks;
 using RetroPlayer.Astra110.Rendering3D.Abstractions;
 using RetroPlayer.Astra110.Rendering3D.Core;
+using RetroPlayer.Astra110.Rendering3D.Textures;
 using RetroPlayer.Astra110.Widgets;
-using RetroPlayer.Audio.Models;
 using RetroPlayer.Base.ViewModels;
 using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Abstractions;
@@ -13,7 +12,7 @@ using System.Windows.Media.Media3D;
 namespace RetroPlayer.Astra110.Rendering3D.Parts;
 
 /// <summary>
-/// Builds all animated 3D Astra-110-1 controls: symmetric 5-position transport dial with center notch in a deep chrome cup, speed lever, 6 sliding knobs, 12 push buttons, and 3 LED domes.
+/// Builds all animated 3D Astra-110-1 controls: polished chrome 5-position transport dial and speed lever, 6 recessed-well sliding knobs, 11 push buttons, and 3 LED domes.
 /// </summary>
 public sealed class Astra110ControlsPart : Deck3DPartBase
 {
@@ -124,19 +123,19 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         double cy = ToWorldY(SpeedLogicalY);
         Transform3D mount = CreateSurfaceMountTransform(cx, cy);
 
-        Material chrome = SkiaTextureHelper.CreateMetallicMaterial(218, 222, 228, 255, 255, 255, 118.0);
-        Material brushed = SkiaTextureHelper.CreateMetallicMaterial(182, 186, 192, 245, 248, 252, 76.0);
-        Material darkRing = SkiaTextureHelper.CreateSolidMaterial(26, 28, 30, 18.0, 32);
+        Material polishedChrome = Astra110TextureFactory.CreatePolishedChromeMaterial();
+        Material chromeSide = SkiaTextureHelper.CreateMetallicMaterial(162, 166, 174, 255, 255, 255, 128.0);
+        Material darkRing = SkiaTextureHelper.CreateSolidMaterial(22, 24, 26, 18.0, 32);
 
         Model3DGroup switchGroup = new() { Transform = mount };
         Group.Children.Add(switchGroup);
 
-        // Fixed recessed collar around the speed switch spindle.
+        // Dark recessed collar separating the chrome speed lever from the brushed panel.
         GeometryModel3D collar = new(MeshBuilder3D.CreateCylinderZ(cx, cy, SpeedBossRadiusWorld * 1.18, 0.0, 0.04, 28), darkRing);
         switchGroup.Children.Add(collar);
         RegisterNestedMesh(collar, Deck3DHitZone.FrontInteractive, new SKPoint((float)SpeedLogicalX, (float)SpeedLogicalY));
 
-        // Rotating lever assembly (boss + elongated tapered paddle pointing upward at 0 degrees).
+        // Rotating full-chrome speed lever matching the Astra-110-1 photograph.
         _speedRotation = new AxisAngleRotation3D(new Vector3D(0, 0, 1), -90.0);
         Model3DGroup rotor = new()
         {
@@ -144,9 +143,9 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         };
         switchGroup.Children.Add(rotor);
 
-        GeometryModel3D boss = new(MeshBuilder3D.CreateCylinderZ(cx, cy, SpeedBossRadiusWorld, 0.03, 0.24, 28), brushed);
-        GeometryModel3D paddle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy + 0.22, 0.11, 0.52, 0.075, 0.46, 0.06, 0.30), chrome);
-        GeometryModel3D cap = new(MeshBuilder3D.CreateCylinderZ(cx, cy, SpeedBossRadiusWorld * 0.90, 0.24, 0.27, 28), chrome);
+        GeometryModel3D boss = new(MeshBuilder3D.CreateCylinderZ(cx, cy, SpeedBossRadiusWorld, 0.03, 0.24, 28), chromeSide);
+        GeometryModel3D paddle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy + 0.22, 0.11, 0.52, 0.075, 0.46, 0.06, 0.30), polishedChrome);
+        GeometryModel3D cap = new(MeshBuilder3D.CreateCylinderZ(cx, cy, SpeedBossRadiusWorld * 0.90, 0.24, 0.28, 28), polishedChrome);
 
         rotor.Children.Add(boss);
         rotor.Children.Add(paddle);
@@ -163,21 +162,20 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         double cy = ToWorldY(DialLogicalY);
         Transform3D mount = CreateSurfaceMountTransform(cx, cy);
 
-        Material chromeCup = SkiaTextureHelper.CreateMetallicMaterial(206, 210, 216, 255, 255, 255, 132.0);
-        Material chromeBar = SkiaTextureHelper.CreateMetallicMaterial(222, 226, 232, 255, 255, 255, 128.0);
-        Material innerWell = SkiaTextureHelper.CreateMetallicMaterial(64, 68, 74, 185, 190, 198, 52.0);
-        Material notchDark = SkiaTextureHelper.CreateSolidMaterial(22, 24, 28, 12.0, 20);
-        Material bezelDark = SkiaTextureHelper.CreateSolidMaterial(30, 32, 36, 24.0, 44);
+        Material chromeCup = Astra110TextureFactory.CreateChromeCupMaterial();
+        Material polishedChrome = Astra110TextureFactory.CreatePolishedChromeMaterial();
+        Material notchDark = SkiaTextureHelper.CreateSolidMaterial(20, 22, 25, 12.0, 20);
+        Material bezelDark = SkiaTextureHelper.CreateSolidMaterial(28, 30, 34, 24.0, 44);
 
         Model3DGroup dialGroup = new() { Transform = mount };
         Group.Children.Add(dialGroup);
 
-        // Dark recessed mounting surround flush on the slanted panel.
+        // Dark recessed mounting surround flush on the panel.
         GeometryModel3D bezel = new(MeshBuilder3D.CreateCylinderZ(cx, cy, DialOuterRadiusWorld * 1.03, 0.0, 0.035, 48), bezelDark);
         dialGroup.Children.Add(bezel);
         RegisterNestedMesh(bezel, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
 
-        // Deep concave chrome dish matching real Astra-110-1 photos without clipping behind the panel.
+        // Deep concave chrome dish with anisotropic specular reflections.
         (double Radius, double Z)[] cupProfile =
         [
             (0.0, 0.06),
@@ -191,12 +189,12 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         dialGroup.Children.Add(cup);
         RegisterNestedMesh(cup, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
 
-        // Slightly darker floor inside the cup to accentuate depth.
-        GeometryModel3D floor = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.56, 0.055, 0.075, 40), innerWell);
+        // Continuous chrome inner floor inside the dish.
+        GeometryModel3D floor = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.56, 0.055, 0.075, 40), chromeCup);
         dialGroup.Children.Add(floor);
         RegisterNestedMesh(floor, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
 
-        // Symmetric rotating handle with centered vertical groove/notch line.
+        // Symmetric rotating chrome handle with centered vertical notch line.
         _transportDialRotation = new AxisAngleRotation3D(new Vector3D(0, 0, 1), 32.0);
         Model3DGroup lever = new()
         {
@@ -204,11 +202,8 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         };
         dialGroup.Children.Add(lever);
 
-        // Central symmetric boss seated on the cup floor.
-        GeometryModel3D hub = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.28, 0.07, 0.26, 36), chromeBar);
-        // Symmetric two-sided grip bar spanning evenly across the center of the dish.
-        GeometryModel3D handle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy, 0.28, 1.38, 0.19, 1.30, 0.10, 0.50), chromeBar);
-        // Centered crisp indicator groove running symmetrically along the entire front face of the handle.
+        GeometryModel3D hub = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.28, 0.07, 0.26, 36), polishedChrome);
+        GeometryModel3D handle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy, 0.28, 1.38, 0.19, 1.30, 0.10, 0.50), polishedChrome);
         GeometryModel3D centerNotch = new(MeshBuilder3D.CreateBox(cx - 0.018, cx + 0.018, cy - 0.62, cy + 0.62, 0.495, 0.515), notchDark);
 
         lever.Children.Add(hub);
@@ -223,11 +218,11 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
 
     private void BuildPushButtons()
     {
-        Material chromeSide = SkiaTextureHelper.CreateMetallicMaterial(194, 198, 204, 255, 255, 255, 110.0);
-        Material brushedFace = SkiaTextureHelper.CreateMetallicMaterial(222, 225, 230, 255, 255, 255, 86.0);
+        Material chromeSide = SkiaTextureHelper.CreateMetallicMaterial(184, 188, 194, 255, 255, 255, 118.0);
+        Material brushedFace = SkiaTextureHelper.CreateMetallicMaterial(218, 222, 226, 255, 255, 255, 96.0);
         Material darkWell = SkiaTextureHelper.CreateSolidMaterial(18, 20, 22, 10.0, 16);
         Material redDot = SkiaTextureHelper.CreateSolidMaterial(218, 38, 32, 64.0, 150);
-        Material blackKey = SkiaTextureHelper.CreateSolidMaterial(28, 30, 34, 28.0, 58);
+        Material blackKey = SkiaTextureHelper.CreateSolidMaterial(26, 28, 32, 28.0, 58);
 
         AddCylinderButton("btn_input_source", false, (d, _) => d.DecorativeState.IsInputButtonLatched, darkWell, chromeSide, brushedFace, redDot);
         AddCylinderButton("btn_speaker_switch", false, (d, _) => d.DecorativeState.IsSwitchButtonLatched, darkWell, chromeSide, brushedFace, redDot);
@@ -315,14 +310,14 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
 
     private void BuildSliders()
     {
-        Material chromeKnob = SkiaTextureHelper.CreateMetallicMaterial(216, 220, 226, 255, 255, 255, 118.0);
-        Material knobSide = SkiaTextureHelper.CreateMetallicMaterial(152, 156, 162, 232, 236, 240, 64.0);
-        Material grooveDark = SkiaTextureHelper.CreateSolidMaterial(28, 30, 34, 12.0, 22);
+        Material chromeKnob = SkiaTextureHelper.CreateMetallicMaterial(206, 210, 216, 255, 255, 255, 132.0);
+        Material knobSide = SkiaTextureHelper.CreateMetallicMaterial(148, 152, 158, 240, 244, 248, 86.0);
+        Material grooveDark = SkiaTextureHelper.CreateSolidMaterial(26, 28, 32, 12.0, 22);
 
-        AddVerticalSlider("slider_bass", (d, s) => s.Bass, 24.0, 18.0, chromeKnob, knobSide, grooveDark);
-        AddVerticalSlider("slider_treble", (d, s) => s.Treble, 24.0, 18.0, chromeKnob, knobSide, grooveDark);
-        AddVerticalSlider("slider_vol_left", (d, s) => s.VolumeLeft, 24.0, 18.0, chromeKnob, knobSide, grooveDark);
-        AddVerticalSlider("slider_vol_right", (d, s) => s.VolumeRight, 24.0, 18.0, chromeKnob, knobSide, grooveDark);
+        AddVerticalSlider("slider_bass", (_, s) => s.Bass, 24.0, 18.0, chromeKnob, knobSide, grooveDark);
+        AddVerticalSlider("slider_treble", (_, s) => s.Treble, 24.0, 18.0, chromeKnob, knobSide, grooveDark);
+        AddVerticalSlider("slider_vol_left", (_, s) => s.VolumeLeft, 24.0, 18.0, chromeKnob, knobSide, grooveDark);
+        AddVerticalSlider("slider_vol_right", (_, s) => s.VolumeRight, 24.0, 18.0, chromeKnob, knobSide, grooveDark);
 
         AddHorizontalSlider("slider_rec_left", (d, _) => d.DecorativeState.RecordLevelLeft, 15.0, 24.0, chromeKnob, knobSide, grooveDark);
         AddHorizontalSlider("slider_rec_right", (d, _) => d.DecorativeState.RecordLevelRight, 15.0, 24.0, chromeKnob, knobSide, grooveDark);
@@ -353,10 +348,10 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         Model3DGroup knobGroup = new() { Transform = move };
         mountGroup.Children.Add(knobGroup);
 
-        GeometryModel3D stem = new(MeshBuilder3D.CreateBox(cx - kw * 0.24, cx + kw * 0.24, originWorldY - kh * 0.28, originWorldY + kh * 0.28, 0.0, 0.14), grooveMat);
-        GeometryModel3D body = new(MeshBuilder3D.CreateChamferedBarZ(cx, originWorldY, kw, kh, kw * 0.88, kh * 0.72, 0.12, 0.34), sideMat);
-        GeometryModel3D cap = new(MeshBuilder3D.CreateChamferedBarZ(cx, originWorldY, kw * 0.88, kh * 0.68, kw * 0.80, kh * 0.44, 0.34, 0.37), topMat);
-        GeometryModel3D groove = new(MeshBuilder3D.CreateBox(cx - kw * 0.38, cx + kw * 0.38, originWorldY - 0.016, originWorldY + 0.016, 0.365, 0.382), grooveMat);
+        GeometryModel3D stem = new(MeshBuilder3D.CreateBox(cx - kw * 0.24, cx + kw * 0.24, originWorldY - kh * 0.28, originWorldY + kh * 0.28, -0.13, 0.08), grooveMat);
+        GeometryModel3D body = new(MeshBuilder3D.CreateChamferedBarZ(cx, originWorldY, kw, kh, kw * 0.88, kh * 0.72, 0.04, 0.28), sideMat);
+        GeometryModel3D cap = new(MeshBuilder3D.CreateChamferedBarZ(cx, originWorldY, kw * 0.88, kh * 0.68, kw * 0.80, kh * 0.44, 0.28, 0.31), topMat);
+        GeometryModel3D groove = new(MeshBuilder3D.CreateBox(cx - kw * 0.38, cx + kw * 0.38, originWorldY - 0.016, originWorldY + 0.016, 0.305, 0.322), grooveMat);
 
         knobGroup.Children.Add(stem);
         knobGroup.Children.Add(body);
@@ -398,10 +393,10 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         Model3DGroup knobGroup = new() { Transform = move };
         mountGroup.Children.Add(knobGroup);
 
-        GeometryModel3D stem = new(MeshBuilder3D.CreateBox(originWorldX - kw * 0.28, originWorldX + kw * 0.28, cy - kh * 0.24, cy + kh * 0.24, 0.0, 0.14), grooveMat);
-        GeometryModel3D body = new(MeshBuilder3D.CreateChamferedBarZ(originWorldX, cy, kw, kh, kw * 0.72, kh * 0.88, 0.12, 0.34), sideMat);
-        GeometryModel3D cap = new(MeshBuilder3D.CreateChamferedBarZ(originWorldX, cy, kw * 0.68, kh * 0.88, kw * 0.44, kh * 0.80, 0.34, 0.37), topMat);
-        GeometryModel3D groove = new(MeshBuilder3D.CreateBox(originWorldX - 0.016, originWorldX + 0.016, cy - kh * 0.38, cy + kh * 0.38, 0.365, 0.382), grooveMat);
+        GeometryModel3D stem = new(MeshBuilder3D.CreateBox(originWorldX - kw * 0.28, originWorldX + kw * 0.28, cy - kh * 0.24, cy + kh * 0.24, -0.13, 0.08), grooveMat);
+        GeometryModel3D body = new(MeshBuilder3D.CreateChamferedBarZ(originWorldX, cy, kw, kh, kw * 0.72, kh * 0.88, 0.04, 0.28), sideMat);
+        GeometryModel3D cap = new(MeshBuilder3D.CreateChamferedBarZ(originWorldX, cy, kw * 0.68, kh * 0.88, kw * 0.44, kh * 0.80, 0.28, 0.31), topMat);
+        GeometryModel3D groove = new(MeshBuilder3D.CreateBox(originWorldX - 0.016, originWorldX + 0.016, cy - kh * 0.38, cy + kh * 0.38, 0.305, 0.322), grooveMat);
 
         knobGroup.Children.Add(stem);
         knobGroup.Children.Add(body);
