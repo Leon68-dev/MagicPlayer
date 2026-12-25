@@ -20,6 +20,6 @@ public partial class MainWindow : Window
         JsonDeckSettingsService<Astra110Settings> settingsService = new("Astra110");
 
         MainViewModel viewModel = new(audioService, filePicker, settingsService);
-        DeckCanvas.Attach(this, viewModel, "Reel-to-Reel Tape • Playlist", "TAPE PLAYLIST");
+        DeckViewportView.Attach(this, viewModel, "Reel-to-Reel Tape • Playlist", "TAPE PLAYLIST");
     }
 }

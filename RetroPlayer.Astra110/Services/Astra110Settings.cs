@@ -9,9 +9,12 @@ namespace RetroPlayer.Astra110.Services;
 public sealed class Astra110Settings : DeckSettingsBase
 {
     public ReelStyle ReelStyle { get; set; } = ReelStyle.FourRectangularSlots;
+    public double YawAngleDegrees { get; set; }
+
 
     public Astra110Settings()
     {
         TapeSpeed = 19;
     }
+
 }

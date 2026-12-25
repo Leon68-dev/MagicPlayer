@@ -12,6 +12,8 @@ namespace RetroPlayer.Astra110.ViewModels;
 /// </summary>
 public sealed class MainViewModel : DeckMainViewModelBase<Astra110Settings>
 {
+    public double YawAngleDegrees { get; set; }
+
     public MainViewModel(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<Astra110Settings> settingsService) : base(audioService, filePickerService, settingsService)
     {
     }
@@ -31,9 +33,11 @@ public sealed class MainViewModel : DeckMainViewModelBase<Astra110Settings>
             return;
         }
 
+        YawAngleDegrees = settings.YawAngleDegrees;
         deck.TrackState.ApplyMonoState(settings.IsMono);
         deck.SpeedState.TapeSpeed = settings.TapeSpeed == 9 ? 9 : 19;
         deck.ReelState.CurrentStyle = settings.ReelStyle;
+        
     }
 
     /// <summary>
@@ -46,6 +50,7 @@ public sealed class MainViewModel : DeckMainViewModelBase<Astra110Settings>
             return;
         }
 
+        settings.YawAngleDegrees = YawAngleDegrees;
         settings.TapeSpeed = deck.SpeedState.TapeSpeed;
         settings.ReelStyle = deck.ReelState.CurrentStyle;
     }

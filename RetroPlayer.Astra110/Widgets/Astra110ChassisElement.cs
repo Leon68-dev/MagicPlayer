@@ -127,18 +127,6 @@ public class Astra110ChassisElement : ChassisElement
     {
         DrawBrushedAluminumPlate(canvas, deckRect, cornerRadius: 2.0f);
 
-        // Horizontal slot on the lower-left where the tape tension guide roller travels
-        SKRect rollerSlot = new(268.0f, 514.0f, 340.0f, 534.0f);
-        using (SKPaint slotFill = new() { Color = new SKColor(14, 15, 17), IsAntialias = true })
-        {
-            canvas.DrawRoundRect(rollerSlot, 9.0f, 9.0f, slotFill);
-        }
-
-        using (SKPaint slotRim = new() { Color = new SKColor(128, 132, 136), Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f, IsAntialias = true })
-        {
-            canvas.DrawRoundRect(rollerSlot, 9.0f, 9.0f, slotRim);
-        }
-
         // Slotted mounting screws at the upper left and upper right corners
         DrawSlottedScrew(canvas, new SKPoint(deckRect.Left + 48.0f, deckRect.Top + 92.0f), radius: 7.5f, slotAngleDeg: -22.0f);
         DrawSlottedScrew(canvas, new SKPoint(deckRect.Right - 48.0f, deckRect.Top + 92.0f), radius: 7.5f, slotAngleDeg: 28.0f);
