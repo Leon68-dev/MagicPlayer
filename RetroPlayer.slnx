@@ -1,5 +1,11 @@
 <Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
   <Project Path="RetroPlayer.Astra11013D/RetroPlayer.Astra11013D.csproj" Id="345baa92-64c6-48bc-a68e-a92596e5174f" />
+  <Project Path="RetroPlayer.Audio.Native/RetroPlayer.Audio.Native.vcxproj" Id="7a4c2e91-3b18-4d6f-9a55-12e8c0b4d701" />
   <Project Path="RetroPlayer.Audio/RetroPlayer.Audio.csproj" Id="ee6988fe-cad3-4e4d-96cc-6554634fce2d" />
   <Project Path="RetroPlayer.Base/RetroPlayer.Base.csproj" Id="8c8a9b5b-ab3c-41b0-bd6a-00445a1e8256" />
   <Project Path="RetroPlayer.Elements/RetroPlayer.Elements.csproj" Id="6850f3b1-8401-49d8-9ad0-b810738a72b5" />

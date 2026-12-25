@@ -1,5 +1,10 @@
 @echo off
 
+
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Audio.Native\bin"
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Audio.Native\obj"
+rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Audio.Native\x64"
+
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Astra11013D\bin"                                                                                                                                                                                            
 rmdir /s /q "D:\Work\RetroPlayer\RetroPlayer.Astra11013D\obj"                                                                                                                                                                                            
 

@@ -8,6 +8,9 @@ set "DEST_ROOT=D:\!!!Publish\RetroPlayer"
 set "COMMON_RAW=%ROOT_DIR%_publish_common_raw"
 set "COMMON_OUT=%ROOT_DIR%_publish_common_out"
 set "COMMON_CFG=%ROOT_DIR%_obfuscar_common.generated.xml"
+set "NATIVE_PROJ=%ROOT_DIR%RetroPlayer.Audio.Native\RetroPlayer.Audio.Native.vcxproj"
+set "NATIVE_DLL=%ROOT_DIR%RetroPlayer.Audio.Native\bin\Release\x64\RetroPlayer.Audio.Native.dll"
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 
 echo ===============================================================
 echo   RetroPlayer Batch Publish ^& Obfuscation (All Deck Projects)
@@ -16,7 +19,7 @@ echo ===============================================================
 echo.
 
 :: 1. Ensure Obfuscar global tool is installed and up-to-date once before loop
-echo [1/3] Checking Obfuscar tool...
+echo [1/4] Checking Obfuscar tool...
 dotnet tool update -g Obfuscar.GlobalTool >nul 2>&1
 if errorlevel 1 (
     echo [INFO] Installing Obfuscar tool globally...
@@ -30,8 +33,55 @@ if exist "%COMMON_CFG%" del /f /q "%COMMON_CFG%"
 mkdir "%COMMON_RAW%"
 mkdir "%COMMON_OUT%"
 
-:: 2. Publish and obfuscate each deck assembly individually, staging shared runtime files once
-echo [2/3] Publishing deck executables...
+:: 2. Build native C++ audio engine (Release|x64)
+echo.
+echo [2/4] Building RetroPlayer.Audio.Native (Release^|x64)...
+
+if not exist "%NATIVE_PROJ%" (
+    echo [ERROR] Native project not found: %NATIVE_PROJ%
+    pause
+    exit /b 1
+)
+
+set "MSBUILD_EXE="
+if exist "%VSWHERE%" (
+    for /f "usebackq tokens=*" %%I in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find MSBuild\**\Bin\MSBuild.exe`) do (
+        set "MSBUILD_EXE=%%I"
+        goto :MsbuildFound
+    )
+)
+
+for /f "tokens=*" %%I in ('where msbuild.exe 2^>nul') do (
+    set "MSBUILD_EXE=%%I"
+    goto :MsbuildFound
+)
+
+:MsbuildFound
+if "%MSBUILD_EXE%"=="" (
+    echo [ERROR] MSBuild.exe with C++ x64 tools not found!
+    pause
+    exit /b 1
+)
+
+echo [INFO] Using MSBuild: %MSBUILD_EXE%
+"%MSBUILD_EXE%" "%NATIVE_PROJ%" /t:Rebuild /p:Configuration=Release /p:Platform=x64 /v:minimal /m
+if errorlevel 1 (
+    echo [ERROR] Native C++ build failed!
+    pause
+    exit /b 1
+)
+
+if not exist "%NATIVE_DLL%" (
+    echo [ERROR] Expected native DLL not found: %NATIVE_DLL%
+    pause
+    exit /b 1
+)
+
+echo [OK] Native audio engine built: %NATIVE_DLL%
+echo.
+
+:: 3. Publish and obfuscate each deck assembly individually, staging shared runtime files once
+echo [3/4] Publishing deck executables...
 echo.
 
 set "TOTAL_COUNT=0"
@@ -46,9 +96,9 @@ for /d %%D in ("%ROOT_DIR%RetroPlayer.*") do (
     )
 )
 
-:: 3. Obfuscate shared RetroPlayer libraries and copy all common files (including libSkiaSharp.dll) once at the end
+:: 4. Obfuscate shared RetroPlayer libraries and copy all common files (including libSkiaSharp.dll) once at the end
 echo.
-echo [3/3] Obfuscating shared libraries and copying common files once...
+echo [4/4] Obfuscating shared libraries and copying common files once...
 
 if "%TOTAL_COUNT%"=="0" goto :CleanupCommon
 

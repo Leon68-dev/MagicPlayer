@@ -1,23 +1,43 @@
-﻿using RetroPlayer.Audio.Abstractions;
+﻿using System.Runtime.InteropServices;
+using RetroPlayer.Audio.Abstractions;
 using RetroPlayer.Audio.Models;
-using NAudio.Wave;
 
 namespace RetroPlayer.Audio.Services;
 
 /// <summary>
-/// NAudio-based implementation of IAudioPlayerService with real-time DSP and VU metering.
+/// Native C++ WASAPI and double-precision DSP implementation of IAudioPlayerService.
 /// </summary>
 public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizerService
 {
-    private WaveOut? _waveOut;
-    private AudioFileReader? _audioReader;
-    private TapeDspSampleProvider? _dsp;
-    private GraphicEqualizerSampleProvider? _equalizer;
+    private const int ParamVolumeMode = 1;
+    private const int ParamMasterVolume = 2;
+    private const int ParamVolumeLeft = 3;
+    private const int ParamVolumeRight = 4;
+    private const int ParamBalance = 5;
+    private const int ParamBass = 6;
+    private const int ParamTreble = 7;
+    private const int ParamNoiseReductionEnabled = 8;
+    private const int ParamNoiseReductionAmount = 9;
+    private const int ParamMono = 10;
+    private const int ParamMuted = 11;
+    private const int ParamEq40Hz = 12;
+    private const int ParamEq125Hz = 13;
+    private const int ParamEq630Hz = 14;
+    private const int ParamEq4kHz = 15;
+    private const int ParamEq14kHz = 16;
+    private const int ParamExclusiveMode = 17;
+
+    private const int TelemetryVuLeft = 1;
+    private const int TelemetryVuRight = 2;
+    private const int TelemetryPeakLeft = 3;
+    private const int TelemetryPeakRight = 4;
+
+    private IntPtr _handle;
+    private readonly EndedNativeCallback _endedCallback;
+    private readonly StatusNativeCallback _statusCallback;
+    private volatile bool _disposed;
 
     private AudioPlaybackStatus _status = AudioPlaybackStatus.Stopped;
-    private bool _suppressPlaybackEnded;
-    private bool _disposed;
-
     private AudioVolumeMode _volumeMode = AudioVolumeMode.MasterAndBalance;
     private float _masterVolume = 0.75f;
     private float _volumeLeft = 0.75f;
@@ -29,17 +49,21 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
     private float _noiseReductionAmount = 0.6f;
     private bool _isMono;
     private bool _isMuted;
+    private bool _isExclusiveMode;
     private float _eq40Hz = 0.5f;
     private float _eq125Hz = 0.5f;
     private float _eq630Hz = 0.5f;
     private float _eq4kHz = 0.5f;
     private float _eq14kHz = 0.5f;
+
     public event EventHandler? PlaybackEnded;
     public event EventHandler<AudioPlaybackStatus>? StatusChanged;
 
     public AudioPlaybackStatus Status => _status;
-    public TimeSpan CurrentPosition => _audioReader?.CurrentTime ?? TimeSpan.Zero;
-    public TimeSpan TotalDuration => _audioReader?.TotalTime ?? TimeSpan.Zero;
+
+    public TimeSpan CurrentPosition => _disposed || _handle == IntPtr.Zero ? TimeSpan.Zero : SafeSecondsToTimeSpan(NativeMethods.GetPosition(_handle));
+
+    public TimeSpan TotalDuration => _disposed || _handle == IntPtr.Zero ? TimeSpan.Zero : SafeSecondsToTimeSpan(NativeMethods.GetDuration(_handle));
 
     public AudioVolumeMode VolumeMode
     {
@@ -47,8 +71,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _volumeMode = value;
-            if (_dsp is not null)
-                _dsp.VolumeMode = value;
+            SetNativeParam(ParamVolumeMode, value == AudioVolumeMode.DualChannels ? 1.0f : 0.0f);
         }
     }
 
@@ -58,8 +81,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _masterVolume = Math.Clamp(value, 0.0f, 1.0f);
-            if (_dsp is not null)
-                _dsp.MasterVolume = _masterVolume;
+            SetNativeParam(ParamMasterVolume, _masterVolume);
         }
     }
 
@@ -69,8 +91,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _volumeLeft = Math.Clamp(value, 0.0f, 1.0f);
-            if (_dsp is not null)
-                _dsp.VolumeLeft = _volumeLeft;
+            SetNativeParam(ParamVolumeLeft, _volumeLeft);
         }
     }
 
@@ -80,8 +101,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _volumeRight = Math.Clamp(value, 0.0f, 1.0f);
-            if (_dsp is not null)
-                _dsp.VolumeRight = _volumeRight;
+            SetNativeParam(ParamVolumeRight, _volumeRight);
         }
     }
 
@@ -91,8 +111,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _balance = Math.Clamp(value, 0.0f, 1.0f);
-            if (_dsp is not null)
-                _dsp.Balance = _balance;
+            SetNativeParam(ParamBalance, _balance);
         }
     }
 
@@ -102,8 +121,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _bass = Math.Clamp(value, 0.0f, 1.0f);
-            if (_dsp is not null)
-                _dsp.Bass = _bass;
+            SetNativeParam(ParamBass, _bass);
         }
     }
 
@@ -113,8 +131,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _treble = Math.Clamp(value, 0.0f, 1.0f);
-            if (_dsp is not null)
-                _dsp.Treble = _treble;
+            SetNativeParam(ParamTreble, _treble);
         }
     }
 
@@ -124,8 +141,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _isNoiseReductionEnabled = value;
-            if (_dsp is not null)
-                _dsp.IsNoiseReductionEnabled = value;
+            SetNativeParam(ParamNoiseReductionEnabled, value ? 1.0f : 0.0f);
         }
     }
 
@@ -135,8 +151,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _noiseReductionAmount = Math.Clamp(value, 0.0f, 1.0f);
-            if (_dsp is not null)
-                _dsp.NoiseReductionAmount = _noiseReductionAmount;
+            SetNativeParam(ParamNoiseReductionAmount, _noiseReductionAmount);
         }
     }
 
@@ -146,8 +161,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _isMono = value;
-            if (_dsp is not null)
-                _dsp.IsMono = value;
+            SetNativeParam(ParamMono, value ? 1.0f : 0.0f);
         }
     }
 
@@ -157,8 +171,17 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _isMuted = value;
-            if (_dsp is not null)
-                _dsp.IsMuted = value;
+            SetNativeParam(ParamMuted, value ? 1.0f : 0.0f);
+        }
+    }
+
+    public bool IsExclusiveMode
+    {
+        get => _isExclusiveMode;
+        set
+        {
+            _isExclusiveMode = value;
+            SetNativeParam(ParamExclusiveMode, value ? 1.0f : 0.0f);
         }
     }
 
@@ -168,8 +191,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _eq40Hz = Math.Clamp(value, 0.0f, 1.0f);
-            if (_equalizer is not null)
-                _equalizer.Eq40Hz = _eq40Hz;
+            SetNativeParam(ParamEq40Hz, _eq40Hz);
         }
     }
 
@@ -179,8 +201,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _eq125Hz = Math.Clamp(value, 0.0f, 1.0f);
-            if (_equalizer is not null)
-                _equalizer.Eq125Hz = _eq125Hz;
+            SetNativeParam(ParamEq125Hz, _eq125Hz);
         }
     }
 
@@ -190,8 +211,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _eq630Hz = Math.Clamp(value, 0.0f, 1.0f);
-            if (_equalizer is not null)
-                _equalizer.Eq630Hz = _eq630Hz;
+            SetNativeParam(ParamEq630Hz, _eq630Hz);
         }
     }
 
@@ -201,8 +221,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _eq4kHz = Math.Clamp(value, 0.0f, 1.0f);
-            if (_equalizer is not null)
-                _equalizer.Eq4kHz = _eq4kHz;
+            SetNativeParam(ParamEq4kHz, _eq4kHz);
         }
     }
 
@@ -212,15 +231,38 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
         set
         {
             _eq14kHz = Math.Clamp(value, 0.0f, 1.0f);
-            if (_equalizer is not null)
-                _equalizer.Eq14kHz = _eq14kHz;
+            SetNativeParam(ParamEq14kHz, _eq14kHz);
         }
     }
 
-    public float VuLeft => _status == AudioPlaybackStatus.Playing ? (_dsp?.VuLeft ?? 0.0f) : 0.0f;
-    public float VuRight => _status == AudioPlaybackStatus.Playing ? (_dsp?.VuRight ?? 0.0f) : 0.0f;
-    public bool PeakLeft => _status == AudioPlaybackStatus.Playing && (_dsp?.PeakLeft ?? false);
-    public bool PeakRight => _status == AudioPlaybackStatus.Playing && (_dsp?.PeakRight ?? false);
+    public float VuLeft => GetNativeTelemetry(TelemetryVuLeft);
+
+    public float VuRight => GetNativeTelemetry(TelemetryVuRight);
+
+    public bool PeakLeft => GetNativeTelemetry(TelemetryPeakLeft) > 0.5f;
+
+    public bool PeakRight => GetNativeTelemetry(TelemetryPeakRight) > 0.5f;
+
+    /// <summary>
+    /// Initializes the native audio engine and registers lifecycle callbacks.
+    /// </summary>
+    public NAudioPlayerService()
+    {
+        _handle = NativeMethods.Create();
+        if (_handle == IntPtr.Zero)
+        {
+            throw new InvalidOperationException("Failed to initialize native audio engine.");
+        }
+
+        _endedCallback = OnNativePlaybackEnded;
+        _statusCallback = OnNativeStatusChanged;
+        NativeMethods.SetCallbacks(_handle, _endedCallback, IntPtr.Zero, _statusCallback, IntPtr.Zero);
+    }
+
+    ~NAudioPlayerService()
+    {
+        Dispose(false);
+    }
 
     /// <summary>
     /// Loads an audio file into the playback pipeline and prepares the DSP chain.
@@ -228,38 +270,12 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
     public void Load(string filePath)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        UnloadCurrent();
-
-        _audioReader = new AudioFileReader(filePath);
-        _equalizer = new GraphicEqualizerSampleProvider(_audioReader)
+        if (string.IsNullOrWhiteSpace(filePath))
         {
-            Eq40Hz = _eq40Hz,
-            Eq125Hz = _eq125Hz,
-            Eq630Hz = _eq630Hz,
-            Eq4kHz = _eq4kHz,
-            Eq14kHz = _eq14kHz
-        };
+            return;
+        }
 
-        _dsp = new TapeDspSampleProvider(_equalizer)
-        {
-            VolumeMode = _volumeMode,
-            MasterVolume = _masterVolume,
-            VolumeLeft = _volumeLeft,
-            VolumeRight = _volumeRight,
-            Balance = _balance,
-            Bass = _bass,
-            Treble = _treble,
-            IsNoiseReductionEnabled = _isNoiseReductionEnabled,
-            NoiseReductionAmount = _noiseReductionAmount,
-            IsMono = _isMono,
-            IsMuted = _isMuted
-        };
-
-        _waveOut = new WaveOut { BufferMilliseconds = 40 };
-        _waveOut.PlaybackStopped += OnWaveOutPlaybackStopped;
-        _waveOut.Init(_dsp);
-
-        SetStatus(AudioPlaybackStatus.Stopped);
+        NativeMethods.Open(_handle, filePath);
     }
 
     /// <summary>
@@ -268,14 +284,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
     public void Play()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_waveOut is null || _audioReader is null)
-        {
-            return;
-        }
-
-        _suppressPlaybackEnded = false;
-        _waveOut.Play();
-        SetStatus(AudioPlaybackStatus.Playing);
+        NativeMethods.Play(_handle);
     }
 
     /// <summary>
@@ -284,14 +293,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
     public void Pause()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_waveOut is null || _status != AudioPlaybackStatus.Playing)
-        {
-            return;
-        }
-
-        _waveOut.Pause();
-        _dsp?.ResetMeters();
-        SetStatus(AudioPlaybackStatus.Paused);
+        NativeMethods.Pause(_handle);
     }
 
     /// <summary>
@@ -300,18 +302,7 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
     public void Stop()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_waveOut is null || _audioReader is null)
-        {
-            SetStatus(AudioPlaybackStatus.Stopped);
-            return;
-        }
-
-        _suppressPlaybackEnded = true;
-        SetStatus(AudioPlaybackStatus.Stopped);
-        _waveOut.Stop();
-
-        _audioReader.Position = 0;
-        _dsp?.ResetMeters();
+        NativeMethods.Stop(_handle);
     }
 
     /// <summary>
@@ -320,13 +311,8 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
     public void Seek(TimeSpan position)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_audioReader is null)
-        {
-            return;
-        }
-
-        TimeSpan clamped = position < TimeSpan.Zero ? TimeSpan.Zero : (position > _audioReader.TotalTime ? _audioReader.TotalTime : position);
-        _audioReader.CurrentTime = clamped;
+        double seconds = Math.Max(0.0, position.TotalSeconds);
+        NativeMethods.Seek(_handle, seconds);
     }
 
     /// <summary>
@@ -334,10 +320,14 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
     /// </summary>
     public TimeSpan ReadDuration(string filePath)
     {
+        if (_disposed || _handle == IntPtr.Zero || string.IsNullOrWhiteSpace(filePath))
+        {
+            return TimeSpan.Zero;
+        }
+
         try
         {
-            using AudioFileReader probe = new(filePath);
-            return probe.TotalTime;
+            return SafeSecondsToTimeSpan(NativeMethods.ProbeDuration(_handle, filePath));
         }
         catch
         {
@@ -350,57 +340,149 @@ public sealed class NAudioPlayerService : IAudioPlayerService, IGraphicEqualizer
     /// </summary>
     public void Dispose()
     {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    private void Dispose(bool disposing)
+    {
         if (_disposed)
         {
             return;
         }
 
         _disposed = true;
-        UnloadCurrent();
-    }
-
-    private void UnloadCurrent()
-    {
-        if (_waveOut is not null)
+        IntPtr handle = Interlocked.Exchange(ref _handle, IntPtr.Zero);
+        if (handle != IntPtr.Zero)
         {
-            _suppressPlaybackEnded = true;
-            _waveOut.PlaybackStopped -= OnWaveOutPlaybackStopped;
-            _waveOut.Stop();
-            _waveOut.Dispose();
-            _waveOut = null;
-            _suppressPlaybackEnded = false;
+            NativeMethods.SetCallbacks(handle, null, IntPtr.Zero, null, IntPtr.Zero);
+            NativeMethods.Destroy(handle);
         }
 
-        _dsp = null;
-        _equalizer = null;
-
-        if (_audioReader is not null)
+        if (disposing)
         {
-            _audioReader.Dispose();
-            _audioReader = null;
+            _status = AudioPlaybackStatus.Stopped;
         }
     }
 
-    private void OnWaveOutPlaybackStopped(object? sender, StoppedEventArgs e)
+    private void SetNativeParam(int paramId, float value)
     {
-        if (_suppressPlaybackEnded || _disposed || _status != AudioPlaybackStatus.Playing || _waveOut?.PlaybackState != PlaybackState.Stopped)
+        if (!_disposed && _handle != IntPtr.Zero)
+        {
+            NativeMethods.SetParam(_handle, paramId, value);
+        }
+    }
+
+    private float GetNativeTelemetry(int telemetryId)
+    {
+        if (_disposed || _handle == IntPtr.Zero || _status != AudioPlaybackStatus.Playing)
+        {
+            return 0.0f;
+        }
+
+        return NativeMethods.GetTelemetry(_handle, telemetryId);
+    }
+
+    private void OnNativePlaybackEnded(IntPtr userData)
+    {
+        if (_disposed)
         {
             return;
         }
 
-        _dsp?.ResetMeters();
-        SetStatus(AudioPlaybackStatus.Stopped);
-        PlaybackEnded?.Invoke(this, EventArgs.Empty);
+        // Dispatch asynchronously so subscribers can safely call Load/Play/Stop without joining the renderer thread.
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            if (!_disposed)
+            {
+                PlaybackEnded?.Invoke(this, EventArgs.Empty);
+            }
+        });
     }
 
-    private void SetStatus(AudioPlaybackStatus status)
+    private void OnNativeStatusChanged(IntPtr userData, int status)
     {
-        if (_status == status)
+        if (_disposed)
         {
             return;
         }
 
-        _status = status;
-        StatusChanged?.Invoke(this, status);
+        AudioPlaybackStatus nextStatus = status switch
+        {
+            1 => AudioPlaybackStatus.Playing,
+            2 => AudioPlaybackStatus.Paused,
+            _ => AudioPlaybackStatus.Stopped
+        };
+
+        if (_status == nextStatus)
+        {
+            return;
+        }
+
+        _status = nextStatus;
+        StatusChanged?.Invoke(this, nextStatus);
+    }
+
+    private static TimeSpan SafeSecondsToTimeSpan(double seconds)
+    {
+        if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds <= 0.0)
+        {
+            return TimeSpan.Zero;
+        }
+
+        return TimeSpan.FromSeconds(seconds);
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void EndedNativeCallback(IntPtr userData);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void StatusNativeCallback(IntPtr userData, int status);
+
+    private static class NativeMethods
+    {
+        private const string DllName = "RetroPlayer.Audio.Native.dll";
+
+        [DllImport(DllName, EntryPoint = "rp_a_new", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern IntPtr Create();
+
+        [DllImport(DllName, EntryPoint = "rp_a_del", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern void Destroy(IntPtr handle);
+
+        [DllImport(DllName, EntryPoint = "rp_a_cb", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern void SetCallbacks(IntPtr handle, EndedNativeCallback? endedCb, IntPtr endedUser, StatusNativeCallback? statusCb, IntPtr statusUser);
+
+        [DllImport(DllName, EntryPoint = "rp_a_open", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode, ExactSpelling = true)]
+        public static extern int Open(IntPtr handle, string path);
+
+        [DllImport(DllName, EntryPoint = "rp_a_play", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern int Play(IntPtr handle);
+
+        [DllImport(DllName, EntryPoint = "rp_a_pause", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern void Pause(IntPtr handle);
+
+        [DllImport(DllName, EntryPoint = "rp_a_stop", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern void Stop(IntPtr handle);
+
+        [DllImport(DllName, EntryPoint = "rp_a_seek", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern void Seek(IntPtr handle, double seconds);
+
+        [DllImport(DllName, EntryPoint = "rp_a_pos", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern double GetPosition(IntPtr handle);
+
+        [DllImport(DllName, EntryPoint = "rp_a_dur", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern double GetDuration(IntPtr handle);
+
+        [DllImport(DllName, EntryPoint = "rp_a_stat", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern int GetStatus(IntPtr handle);
+
+        [DllImport(DllName, EntryPoint = "rp_a_set", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern void SetParam(IntPtr handle, int paramId, float value);
+
+        [DllImport(DllName, EntryPoint = "rp_a_get", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern float GetTelemetry(IntPtr handle, int telemetryId);
+
+        [DllImport(DllName, EntryPoint = "rp_a_probe", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode, ExactSpelling = true)]
+        public static extern double ProbeDuration(IntPtr handle, string path);
     }
 }

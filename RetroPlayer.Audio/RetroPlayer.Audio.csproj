@@ -8,7 +8,21 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="NAudio" Version="3.3.0" />
+		<Compile Remove="Services\GraphicEqualizerSampleProvider.cs" />
+		<Compile Remove="Services\TapeDspSampleProvider.cs" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<None Include="..\RetroPlayer.Audio.Native\bin\$(Configuration)\x64\RetroPlayer.Audio.Native.dll" Condition="Exists('..\RetroPlayer.Audio.Native\bin\$(Configuration)\x64\RetroPlayer.Audio.Native.dll')">
+			<Link>RetroPlayer.Audio.Native.dll</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+		<None Include="..\RetroPlayer.Audio.Native\bin\Release\x64\RetroPlayer.Audio.Native.dll" Condition="!Exists('..\RetroPlayer.Audio.Native\bin\$(Configuration)\x64\RetroPlayer.Audio.Native.dll') And Exists('..\RetroPlayer.Audio.Native\bin\Release\x64\RetroPlayer.Audio.Native.dll')">
+			<Link>RetroPlayer.Audio.Native.dll</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+	
 </Project>
