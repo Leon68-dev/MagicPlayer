@@ -15,11 +15,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        NAudioPlayerService audioService = new();
+        NAudioPlayerService audioService = new() { IsExclusiveMode = false };
         WpfFilePickerService filePicker = new();
         JsonDeckSettingsService<Jupiter2033DSettings> settingsService = new("Jupiter2033D");
 
         MainViewModel viewModel = new(audioService, filePicker, settingsService);
-        DeckViewportView.Attach(this, viewModel, "Reel-to-Reel Tape • Playlist", "TAPE PLAYLIST");
+        DeckViewportView.Attach(this, viewModel, "Playlist", "TAPE PLAYLIST");
     }
 }

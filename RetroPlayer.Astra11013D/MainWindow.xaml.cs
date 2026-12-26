@@ -17,9 +17,9 @@ public partial class MainWindow : Window
 
         NAudioPlayerService audioService = new() { IsExclusiveMode = false };
         WpfFilePickerService filePicker = new();
-        JsonDeckSettingsService<Astra110Settings> settingsService = new("Astra110");
+        JsonDeckSettingsService<Astra110Settings> settingsService = new("Astra11013D");
 
         MainViewModel viewModel = new(audioService, filePicker, settingsService);
-        DeckViewportView.Attach(this, viewModel, "Reel-to-Reel Tape • Playlist", "TAPE PLAYLIST");
+        DeckViewportView.Attach(this, viewModel, "Playlist", "TAPE PLAYLIST");
     }
 }

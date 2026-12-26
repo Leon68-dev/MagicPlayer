@@ -15,11 +15,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        NAudioPlayerService audioService = new();
+        NAudioPlayerService audioService = new() { IsExclusiveMode = false };
         WpfFilePickerService filePicker = new();
         JsonDeckSettingsService<Mayak232Settings> settingsService = new("Mayak232");
 
         MainViewModel viewModel = new(audioService, filePicker, settingsService);
-        DeckCanvas.Attach(this, viewModel, "Mayak-232 • Audio Cassette Playlist", "TAPE PLAYLIST");
+        DeckCanvas.Attach(this, viewModel, "Playlist", "TAPE PLAYLIST");
     }
 }

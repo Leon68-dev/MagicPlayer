@@ -15,11 +15,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        NAudioPlayerService audioService = new();
+        NAudioPlayerService audioService = new() { IsExclusiveMode = false };
         WpfFilePickerService filePicker = new();
         JsonDeckSettingsService<Vesna211Settings> settingsService = new("Vesna211");
 
         MainViewModel viewModel = new(audioService, filePicker, settingsService);
-        DeckCanvas.Attach(this, viewModel, "Audio Cassette • Playlist", "TAPE PLAYLIST");
+        DeckCanvas.Attach(this, viewModel, "Playlist", "TAPE PLAYLIST");
     }
 }
