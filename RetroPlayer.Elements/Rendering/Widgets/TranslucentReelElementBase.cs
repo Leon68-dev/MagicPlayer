@@ -174,7 +174,7 @@ public abstract class TranslucentReelElementBase : ReelToReelElement
         using (SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, 70), IsAntialias = true })
         {
             canvas.Save();
-            canvas.Translate(2.0f, 4.0f);
+            canvas.Translate(2.0f, 3.0f);
             canvas.DrawPath(discPath, shadowPaint);
             canvas.Restore();
         }

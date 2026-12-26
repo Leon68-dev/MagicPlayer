@@ -1,13 +1,14 @@
-﻿using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Media3D;
-using RetroPlayer.Astra11013D.Decks;
+﻿using RetroPlayer.Astra11013D.Decks;
 using RetroPlayer.Astra11013D.Rendering3D.Abstractions;
 using RetroPlayer.Astra11013D.Rendering3D.Parts;
+using RetroPlayer.Astra11013D.Widgets;
 using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Abstractions;
 using RetroPlayer.Elements.Rendering.Core;
 using SkiaSharp;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
 
 namespace RetroPlayer.Astra11013D.Rendering3D.Core;
 
@@ -77,6 +78,15 @@ public sealed class Astra110SceneComposer
     /// </summary>
     public void Update(DeckRenderState state)
     {
+        // Sync 3D reel mount state so left-click cycles reel styles when a track is loaded.
+        foreach (IDeckElement element in _sortedElements)
+        {
+            if (element is Astra110ReelElement reel)
+            {
+                reel.IsMountedIn3D = state.HasTrack;
+            }
+        }
+
         foreach (IDeck3DPart part in _parts)
         {
             part.Update(state);

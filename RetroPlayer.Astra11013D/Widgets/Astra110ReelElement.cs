@@ -93,4 +93,22 @@ public class Astra110ReelElement : TranslucentReelElementBase
         canvas.DrawLine(takeUpExitX, takeUpExitY + 1.5f, TapeGuidePoint.X, TapeGuidePoint.Y + 1.5f, ribbonShadow);
         canvas.DrawLine(takeUpExitX, takeUpExitY, TapeGuidePoint.X, TapeGuidePoint.Y, ribbonPaint);
     }
+
+    internal bool IsMountedIn3D { get; set; }
+
+    /// <summary>
+    /// Cycles the shared reel flange style on left-click when a 3D reel is mounted.
+    /// </summary>
+    public override bool OnPointerUp(SKPoint point, bool isRightButton)
+    {
+        if (IsPressed && CycleStyleOnClick && IsMountedIn3D && ReelState is not null && !isRightButton && HitTest(point))
+        {
+            IsPressed = false;
+            ReelState.CycleNext();
+            return true;
+        }
+
+        return base.OnPointerUp(point, isRightButton);
+    }
+
 }
