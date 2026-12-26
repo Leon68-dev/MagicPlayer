@@ -91,26 +91,42 @@ public static class Astra110TextureFactory
     /// </summary>
     public static Material CreatePolishedChromeMaterial()
     {
-        return SkiaTextureHelper.CreateTexturedMaterial(256, 256, DrawPolishedChrome, 145.0, 235);
+        return SkiaTextureHelper.CreateTexturedMaterial(256, 256, DrawPolishedChrome, 88.0, 115);
+    }
+
+    /// <summary>
+    /// Creates a calm satin chrome material for the 5-position transport handle body so thin edge chamfers stand out cleanly.
+    /// </summary>
+    public static Material CreateTransportHandleMaterial()
+    {
+        return SkiaTextureHelper.CreateTexturedMaterial(256, 256, DrawTransportHandle, 76.0, 105);
+    }
+
+    /// <summary>
+    /// Creates a calm recessed satin chrome floor material for the bottom of the 5-position transport dial cup without radial stripes.
+    /// </summary>
+    public static Material CreateChromeCupFloorMaterial()
+    {
+        return SkiaTextureHelper.CreateTexturedMaterial(512, 512, DrawChromeCupFloor, 48.0, 68);
     }
 
     private static void DrawChromeCup(SKCanvas canvas)
     {
-        // Horizontal u-axis wraps around 360 degrees of the revolved cup, creating realistic chrome reflections.
+        // Gentle satin chrome wrap around the cup wall without harsh dark-to-white zebra banding.
         using SKPaint sweep = new()
         {
             Shader = SKShader.CreateLinearGradient(
                 new SKPoint(0, 0),
                 new SKPoint(512, 0),
                 [
-                    new SKColor(152, 158, 166),
-                    new SKColor(238, 242, 246),
-                    new SKColor(102, 108, 118),
-                    new SKColor(210, 214, 220),
-                    new SKColor(246, 248, 252),
-                    new SKColor(116, 122, 132),
-                    new SKColor(186, 192, 200),
-                    new SKColor(152, 158, 166)
+                    new SKColor(172, 176, 182),
+                    new SKColor(208, 212, 218),
+                    new SKColor(156, 160, 168),
+                    new SKColor(192, 196, 202),
+                    new SKColor(212, 216, 222),
+                    new SKColor(160, 164, 172),
+                    new SKColor(184, 188, 195),
+                    new SKColor(172, 176, 182)
                 ],
                 [0.0f, 0.14f, 0.28f, 0.44f, 0.58f, 0.74f, 0.88f, 1.0f],
                 SKShaderTileMode.Repeat)
@@ -118,11 +134,37 @@ public static class Astra110TextureFactory
         canvas.DrawRect(0, 0, 512, 256, sweep);
 
         // Subtle lathe concentric rings along the radial v-axis.
-        using SKPaint ring = new() { StrokeWidth = 1.2f, IsAntialias = false };
-        for (int y = 0; y < 256; y += 3)
+        using SKPaint ring = new() { StrokeWidth = 1.0f, IsAntialias = false };
+        for (int y = 0; y < 256; y += 2)
         {
-            ring.Color = (y % 6 == 0) ? new SKColor(255, 255, 255, 24) : new SKColor(18, 22, 28, 22);
+            ring.Color = (y % 4 == 0) ? new SKColor(255, 255, 255, 8) : new SKColor(24, 28, 34, 7);
             canvas.DrawLine(0, y, 512, y, ring);
+        }
+    }
+
+    private static void DrawChromeCupFloor(SKCanvas canvas)
+    {
+        // Radial satin steel-chrome shading with soft perimeter darkening inside the recessed cup.
+        using SKPaint bg = new()
+        {
+            Shader = SKShader.CreateRadialGradient(
+                new SKPoint(224, 220),
+                290.0f,
+                [
+                    new SKColor(168, 172, 178),
+                    new SKColor(144, 148, 154),
+                    new SKColor(112, 116, 122)
+                ],
+                [0.0f, 0.62f, 1.0f],
+                SKShaderTileMode.Clamp)
+        };
+        canvas.DrawRect(0, 0, 512, 512, bg);
+
+        using SKPaint latheRing = new() { Style = SKPaintStyle.Stroke, StrokeWidth = 1.0f, IsAntialias = true };
+        for (float r = 12.0f; r < 252.0f; r += 3.0f)
+        {
+            latheRing.Color = ((int)r % 2 == 0) ? new SKColor(255, 255, 255, 10) : new SKColor(16, 18, 22, 10);
+            canvas.DrawCircle(256, 256, r, latheRing);
         }
     }
 
@@ -134,16 +176,49 @@ public static class Astra110TextureFactory
                 new SKPoint(0, 0),
                 new SKPoint(256, 256),
                 [
-                    new SKColor(168, 174, 182),
-                    new SKColor(244, 247, 250),
-                    new SKColor(124, 130, 140),
-                    new SKColor(232, 236, 242),
-                    new SKColor(178, 184, 192)
+                    new SKColor(196, 200, 206),
+                    new SKColor(216, 220, 225),
+                    new SKColor(186, 190, 197),
+                    new SKColor(208, 212, 218),
+                    new SKColor(194, 198, 204)
                 ],
                 [0.0f, 0.24f, 0.52f, 0.76f, 1.0f],
                 SKShaderTileMode.Clamp)
         };
         canvas.DrawRect(0, 0, 256, 256, grad);
+
+        using SKPaint brush = new() { StrokeWidth = 1.0f, IsAntialias = false };
+        for (int y = 0; y < 256; y += 2)
+        {
+            brush.Color = (y % 4 == 0) ? new SKColor(255, 255, 255, 7) : new SKColor(30, 34, 40, 6);
+            canvas.DrawLine(0, y, 256, y, brush);
+        }
+    }
+
+    private static void DrawTransportHandle(SKCanvas canvas)
+    {
+        using SKPaint grad = new()
+        {
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0),
+                new SKPoint(256, 0),
+                [
+                    new SKColor(174, 178, 185),
+                    new SKColor(198, 202, 208),
+                    new SKColor(178, 182, 188),
+                    new SKColor(168, 172, 178)
+                ],
+                [0.0f, 0.35f, 0.70f, 1.0f],
+                SKShaderTileMode.Clamp)
+        };
+        canvas.DrawRect(0, 0, 256, 256, grad);
+
+        using SKPaint grain = new() { StrokeWidth = 1.0f, IsAntialias = false };
+        for (int y = 0; y < 256; y += 2)
+        {
+            grain.Color = (y % 4 == 0) ? new SKColor(255, 255, 255, 6) : new SKColor(22, 26, 30, 6);
+            canvas.DrawLine(0, y, 256, y, grain);
+        }
     }
 
     /// <summary>
@@ -766,7 +841,6 @@ public static class Astra110TextureFactory
     /// </summary>
     public static Material CreateChromeCupMaterial()
     {
-        return SkiaTextureHelper.CreateTexturedMaterial(512, 256, DrawChromeCup, 140.0, 220);
+        return SkiaTextureHelper.CreateTexturedMaterial(512, 256, DrawChromeCup, 96.0, 130);
     }
-    
 }

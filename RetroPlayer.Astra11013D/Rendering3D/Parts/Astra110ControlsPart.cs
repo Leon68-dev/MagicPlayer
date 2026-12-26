@@ -147,7 +147,8 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         Transform3D mount = CreateSurfaceMountTransform(cx, cy);
 
         Material polishedChrome = Astra110TextureFactory.CreatePolishedChromeMaterial();
-        Material chromeSide = SkiaTextureHelper.CreateMetallicMaterial(162, 166, 174, 255, 255, 255, 128.0);
+        Material chromeSide = SkiaTextureHelper.CreateMetallicMaterial(174, 178, 184, 245, 248, 252, 96.0);
+        Material chromeRim = SkiaTextureHelper.CreateMetallicMaterial(226, 230, 236, 255, 255, 255, 118.0);
         Material darkRing = SkiaTextureHelper.CreateSolidMaterial(22, 24, 26, 18.0, 32);
 
         Model3DGroup switchGroup = new() { Transform = mount };
@@ -167,16 +168,27 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         switchGroup.Children.Add(rotor);
 
         GeometryModel3D boss = new(MeshBuilder3D.CreateCylinderZ(cx, cy, SpeedBossRadiusWorld, 0.03, 0.24, 28), chromeSide);
-        GeometryModel3D paddle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy + 0.22, 0.11, 0.52, 0.075, 0.46, 0.06, 0.30), polishedChrome);
-        GeometryModel3D cap = new(MeshBuilder3D.CreateCylinderZ(cx, cy, SpeedBossRadiusWorld * 0.90, 0.24, 0.28, 28), polishedChrome);
+        // Side-mounted lever arm seated behind the front cap Z plane so no seam crosses the round face.
+        GeometryModel3D paddle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy + 0.27, 0.115, 0.38, 0.088, 0.36, 0.06, 0.215), polishedChrome);
+        GeometryModel3D paddleRim = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy + 0.27, 0.094, 0.364, 0.074, 0.342, 0.212, 0.232), chromeRim);
+        GeometryModel3D paddleInset = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy + 0.27, 0.054, 0.322, 0.050, 0.318, 0.230, 0.237), polishedChrome);
+        GeometryModel3D capChamfer = new(MeshBuilder3D.CreateFrustumZ(cx, cy, SpeedBossRadiusWorld, SpeedBossRadiusWorld * 0.87, 0.24, 0.285, 28, capFront: true, capBack: false), chromeRim);
+        GeometryModel3D capFace = new(MeshBuilder3D.CreateCylinderZ(cx, cy, SpeedBossRadiusWorld * 0.81, 0.278, 0.290, 28), polishedChrome);
 
         rotor.Children.Add(boss);
         rotor.Children.Add(paddle);
-        rotor.Children.Add(cap);
+        rotor.Children.Add(paddleRim);
+        rotor.Children.Add(paddleInset);
+        rotor.Children.Add(capChamfer);
+        rotor.Children.Add(capFace);
 
-        RegisterNestedMesh(boss, Deck3DHitZone.FrontInteractive, new SKPoint((float)SpeedLogicalX, (float)SpeedLogicalY));
-        RegisterNestedMesh(paddle, Deck3DHitZone.FrontInteractive, new SKPoint((float)SpeedLogicalX, (float)SpeedLogicalY));
-        RegisterNestedMesh(cap, Deck3DHitZone.FrontInteractive, new SKPoint((float)SpeedLogicalX, (float)SpeedLogicalY));
+        SKPoint speedCenter = new((float)SpeedLogicalX, (float)SpeedLogicalY);
+        RegisterNestedMesh(boss, Deck3DHitZone.FrontInteractive, speedCenter);
+        RegisterNestedMesh(paddle, Deck3DHitZone.FrontInteractive, speedCenter);
+        RegisterNestedMesh(paddleRim, Deck3DHitZone.FrontInteractive, speedCenter);
+        RegisterNestedMesh(paddleInset, Deck3DHitZone.FrontInteractive, speedCenter);
+        RegisterNestedMesh(capChamfer, Deck3DHitZone.FrontInteractive, speedCenter);
+        RegisterNestedMesh(capFace, Deck3DHitZone.FrontInteractive, speedCenter);
     }
 
     private void BuildTransportDial()
@@ -186,8 +198,10 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         Transform3D mount = CreateSurfaceMountTransform(cx, cy);
 
         Material chromeCup = Astra110TextureFactory.CreateChromeCupMaterial();
-        Material polishedChrome = Astra110TextureFactory.CreatePolishedChromeMaterial();
-        Material notchDark = SkiaTextureHelper.CreateSolidMaterial(20, 22, 25, 12.0, 20);
+        Material cupFloorMat = Astra110TextureFactory.CreateChromeCupFloorMaterial();
+        Material handleMat = Astra110TextureFactory.CreateTransportHandleMaterial();
+        Material chromeRim = SkiaTextureHelper.CreateMetallicMaterial(230, 234, 240, 255, 255, 255, 118.0);
+        Material notchDark = SkiaTextureHelper.CreateSolidMaterial(44, 48, 54, 24.0, 48);
 
         Model3DGroup dialGroup = new() { Transform = mount };
         Group.Children.Add(dialGroup);
@@ -208,8 +222,8 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         dialGroup.Children.Add(cup);
         RegisterNestedMesh(cup, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
 
-        // Continuous chrome floor disk recessed inside the cutout opening.
-        GeometryModel3D floor = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.77, -0.12, -0.105, 48), chromeCup);
+        // Calm satin chrome floor disk recessed inside the cutout opening without radial stripes.
+        GeometryModel3D floor = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.775, -0.118, -0.102, 48), cupFloorMat);
         dialGroup.Children.Add(floor);
         RegisterNestedMesh(floor, Deck3DHitZone.FrontInteractive, localPointToLogical: p => new SKPoint(ToLogicalX(p.X), ToLogicalY(p.Y)));
 
@@ -221,17 +235,27 @@ public sealed class Astra110ControlsPart : Deck3DPartBase
         };
         dialGroup.Children.Add(lever);
 
-        GeometryModel3D hub = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.24, -0.11, 0.02, 36), polishedChrome);
-        GeometryModel3D handle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy, 0.24, 1.54, 0.20, 1.50, -0.10, 0.29), polishedChrome);
-        GeometryModel3D centerNotch = new(MeshBuilder3D.CreateBox(cx - 0.016, cx + 0.016, cy - 0.24, cy + 0.71, 0.285, 0.302), notchDark);
+        GeometryModel3D hub = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.24, -0.11, 0.02, 36), handleMat);
+        GeometryModel3D handle = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy, 0.24, 1.54, 0.20, 1.50, -0.10, 0.282), handleMat);
+        // Thin bright chrome bevel border framing the handle face and central indicator slot.
+        GeometryModel3D handleRim = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy, 0.206, 1.506, 0.194, 1.494, 0.278, 0.290), chromeRim);
+        GeometryModel3D handleFace = new(MeshBuilder3D.CreateChamferedBarZ(cx, cy, 0.172, 1.472, 0.168, 1.468, 0.288, 0.295), handleMat);
+        GeometryModel3D notchRim = new(MeshBuilder3D.CreateBox(cx - 0.018, cx + 0.018, cy - 0.248, cy + 0.718, 0.293, 0.300), chromeRim);
+        GeometryModel3D centerNotch = new(MeshBuilder3D.CreateBox(cx - 0.011, cx + 0.011, cy - 0.24, cy + 0.71, 0.298, 0.306), notchDark);
 
         lever.Children.Add(hub);
         lever.Children.Add(handle);
+        lever.Children.Add(handleRim);
+        lever.Children.Add(handleFace);
+        lever.Children.Add(notchRim);
         lever.Children.Add(centerNotch);
 
         SKPoint dialCenterLogical = new((float)DialLogicalX, (float)DialLogicalY);
         RegisterNestedMesh(hub, Deck3DHitZone.FrontInteractive, dialCenterLogical);
         RegisterNestedMesh(handle, Deck3DHitZone.FrontInteractive, dialCenterLogical);
+        RegisterNestedMesh(handleRim, Deck3DHitZone.FrontInteractive, dialCenterLogical);
+        RegisterNestedMesh(handleFace, Deck3DHitZone.FrontInteractive, dialCenterLogical);
+        RegisterNestedMesh(notchRim, Deck3DHitZone.FrontInteractive, dialCenterLogical);
         RegisterNestedMesh(centerNotch, Deck3DHitZone.FrontInteractive, dialCenterLogical);
     }
 
