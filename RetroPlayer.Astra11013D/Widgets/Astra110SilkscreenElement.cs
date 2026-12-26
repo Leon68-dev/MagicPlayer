@@ -101,7 +101,7 @@ public class Astra110SilkscreenElement : DeckElementBase
         // Left column transport/record vector icons to the right of buttons (cx = 884)
         DrawCircleDiamondVector(canvas, 884.0f, 812.0f, 7.2f, paint);
         DrawPauseSymbolVector(canvas, 884.0f, 876.0f, 7.2f, paint);
-        DrawTwinReelDownArrowVector(canvas, 884.0f, 938.0f, 4.4f, stemLength: 7.5f, withDot: false, paint);
+        DrawTwinReelDownArrowVector(canvas, 884.0f, 938.0f, 4.4f, stemLength: 7.5f, pointDown: false, paint);
 
         // Five pure-vector transport symbols aligned closer above the enlarged dial
         SKPoint dialCenter = new(1004.0f, 878.0f);
@@ -116,7 +116,7 @@ public class Astra110SilkscreenElement : DeckElementBase
 
         DrawDoubleArrowsVector(canvas, xRewind + 5.0f, iconRowY, 13.0f, pointingRight: false, paint);
         DrawCircleDownTriangleVector(canvas, xStopLeft, iconRowY, 7.2f, paint);
-        DrawTwinReelDownArrowVector(canvas, xPlay, iconRowY - 2.0f, 4.5f, stemLength: 6.5f, withDot: true, paint);
+        DrawTwinReelDownArrowVector(canvas, xPlay, iconRowY - 2.0f, 4.4f, stemLength: 7.5f, pointDown: true, paint);
         DrawCircleDownTriangleVector(canvas, xStopRight, iconRowY, 7.2f, paint);
         DrawDoubleArrowsVector(canvas, xFastFwd - 5.0f, iconRowY, 13.0f, pointingRight: true, paint);
 
@@ -241,7 +241,7 @@ public class Astra110SilkscreenElement : DeckElementBase
         canvas.DrawLine(rightStemX + 5.0f, barY + 8.7f, rightStemX + 7.5f, barY + 6.5f, paint);
     }
 
-    private static void DrawTwinReelDownArrowVector(SKCanvas canvas, float cx, float cy, float r, float stemLength, bool withDot, SKPaint paint)
+    private static void DrawTwinReelDownArrowVector(SKCanvas canvas, float cx, float cy, float r, float stemLength, bool pointDown, SKPaint paint)
     {
         float offset = r * 1.25f;
         float barY = cy + r;
@@ -249,14 +249,28 @@ public class Astra110SilkscreenElement : DeckElementBase
         canvas.DrawCircle(cx + offset, cy, r, paint);
         canvas.DrawLine(cx - offset, barY, cx + offset, barY, paint);
 
-        if (withDot)
+        using SKPath arrowHead = new();
+        if (pointDown)
         {
-            using SKPaint dotPaint = new() { Color = paint.Color, Style = SKPaintStyle.Fill, IsAntialias = true };
-            canvas.DrawCircle(cx, barY + 2.0f, 1.8f, dotPaint);
-            return;
+            // Downward playback arrow matching the 7.5f stem length and 2.2f x 2.5f head proportions.
+            float tipY = barY + stemLength;
+            canvas.DrawLine(cx, barY, cx, tipY, paint);
+            arrowHead.MoveTo(cx - 2.2f, tipY - 2.5f);
+            arrowHead.LineTo(cx, tipY);
+            arrowHead.LineTo(cx + 2.2f, tipY - 2.5f);
+        }
+        else
+        {
+            // Upward record arrow matching the off-tape monitor arrow gap, length, and head size.
+            float tipY = barY + 1.5f;
+            float tailY = tipY + stemLength;
+            canvas.DrawLine(cx, tailY, cx, tipY, paint);
+            arrowHead.MoveTo(cx - 2.2f, tipY + 2.5f);
+            arrowHead.LineTo(cx, tipY);
+            arrowHead.LineTo(cx + 2.2f, tipY + 2.5f);
         }
 
-        canvas.DrawLine(cx, barY, cx, barY + stemLength, paint);
+        canvas.DrawPath(arrowHead, paint);
     }
 
     private static void DrawStereoCirclesVector(SKCanvas canvas, float cx, float cy, float r, SKPaint paint)
