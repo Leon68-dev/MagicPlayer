@@ -134,6 +134,8 @@ public sealed class Astra110ReelAssemblyPart : Deck3DPartBase
         SKPoint logicalCenter = new((float)logicalX, (float)logicalY);
 
         Material padMat = Astra110TextureFactory.CreateTurntableMaterial();
+        // Darker anodized metal for the protruding turntable sleeve to contrast against the aluminum front plate.
+        Material sleeveMetal = SkiaTextureHelper.CreateMetallicMaterial(122, 126, 132, 205, 210, 216, 72.0);
         Material rimChrome = SkiaTextureHelper.CreateMetallicMaterial(202, 206, 212, 255, 255, 255, 110.0);
         Material darkPlastic = SkiaTextureHelper.CreateSolidMaterial(26, 28, 30, 20.0, 42);
 
@@ -144,7 +146,7 @@ public sealed class Astra110ReelAssemblyPart : Deck3DPartBase
         };
         Group.Children.Add(tableGroup);
 
-        GeometryModel3D rim = new(MeshBuilder3D.CreateCylinderZ(cx, cy, TurntableRadiusWorld, TurntableBaseZ, TurntableTopZ, 48), rimChrome);
+        GeometryModel3D rim = new(MeshBuilder3D.CreateCylinderZ(cx, cy, TurntableRadiusWorld, TurntableBaseZ, TurntableTopZ, 48), sleeveMetal);
         GeometryModel3D pad = new(MeshBuilder3D.CreateAnnulusDiskZ(cx, cy, 0.0, TurntableRadiusWorld * 0.985, TurntableTopZ + 0.004, 48), padMat);
         GeometryModel3D hubBase = new(MeshBuilder3D.CreateCylinderZ(cx, cy, 0.34, TurntableTopZ, TurntableTopZ + 0.14, 32), darkPlastic);
 

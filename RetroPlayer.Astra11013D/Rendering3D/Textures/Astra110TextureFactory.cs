@@ -537,14 +537,9 @@ public static class Astra110TextureFactory
         DrawFuseCap(canvas, 782, 524, 16);
         DrawFuseCap(canvas, 816, 492, 17);
 
-        // Subtle power cord grommet & curled cord tail inside bay edge.
+        // Subtle power cord grommet inside bay edge.
         using SKPaint cordGrommet = new() { Color = new SKColor(135, 138, 142), IsAntialias = true };
         canvas.DrawCircle(886, 502, 8, cordGrommet);
-        using SKPaint cord = new() { Color = new SKColor(214, 212, 204), Style = SKPaintStyle.Stroke, StrokeWidth = 5.0f, StrokeCap = SKStrokeCap.Round, IsAntialias = true };
-        using SKPath cordPath = new();
-        cordPath.MoveTo(886, 502);
-        cordPath.CubicTo(912, 530, 898, 560, 914, 594);
-        canvas.DrawPath(cordPath, cord);
     }
 
     private static void DrawRearVerticalSlotRow(SKCanvas canvas, float startX, float endX, float topY, float bottomY, int count)
@@ -651,7 +646,8 @@ public static class Astra110TextureFactory
     private static void DrawTurntablePad(SKCanvas canvas)
     {
         canvas.Clear(SKColors.Transparent);
-        using SKPaint outer = new() { Color = new SKColor(186, 190, 196), IsAntialias = true };
+        // Match the darker anodized turntable sleeve tone on the front bezel rim.
+        using SKPaint outer = new() { Color = new SKColor(126, 130, 136), IsAntialias = true };
         canvas.DrawCircle(192, 192, 188, outer);
         using SKPaint face = new() { Color = new SKColor(26, 28, 30), IsAntialias = true };
         canvas.DrawCircle(192, 192, 178, face);
