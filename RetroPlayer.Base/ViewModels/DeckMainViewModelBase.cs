@@ -714,6 +714,21 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     /// </summary>
     public virtual void HandleControlValueChanged(DeckControlTarget target, float value)
     {
+        bool syncDualVolume = _activeDeck.VolumeMode == DeckVolumeMode.DualChannels
+            && (target == DeckControlTarget.VolumeLeft || target == DeckControlTarget.VolumeRight)
+            && (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+
+        if (syncDualVolume)
+        {
+            // Holding Ctrl synchronizes left and right channel volume controls to the same value.
+            _audioService.VolumeLeft = value;
+            _audioService.VolumeRight = value;
+            RenderState = BuildRenderState();
+            OnAfterControlValueChanged(DeckControlTarget.VolumeLeft, value);
+            OnAfterControlValueChanged(DeckControlTarget.VolumeRight, value);
+            return;
+        }
+
         switch (target)
         {
             case DeckControlTarget.MasterVolume:
@@ -745,6 +760,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
                 break;
         }
 
+        RenderState = BuildRenderState();
         OnAfterControlValueChanged(target, value);
     }
 
