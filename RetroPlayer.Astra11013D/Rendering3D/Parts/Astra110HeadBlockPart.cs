@@ -12,7 +12,7 @@ public sealed class Astra110HeadBlockPart : Deck3DPartBase
 {
     public const float HeadBlockLeftLogicalX = 446.0f;
     public const float HeadBlockRightLogicalX = 794.0f;
-    public const float TensionRollerLogicalX = 212.0f;
+    public const float TensionRollerLogicalX = 232.0f;
     public const float TensionRollerLogicalY = 542.0f;
     public const float TensionRollerLogicalRadius = 10.5f;
 
