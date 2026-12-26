@@ -82,7 +82,7 @@ public static class Astra110TextureFactory
         {
             const float reelRadius = 248.0f;
             float hubRadius = reelRadius * 0.26f;
-            ReelFlangeLibrary.RenderFlange(canvas, style, 256.0f, 256.0f, reelRadius, hubRadius, 0.0f);
+            ReelFlangeLibrary.RenderFlange3D(canvas, style, 256.0f, 256.0f, reelRadius, hubRadius, 0.0f);
         }, 0.0, 0);
     }
 

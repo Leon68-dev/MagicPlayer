@@ -13,6 +13,19 @@ public static class ReelFlangeLibrary
     /// </summary>
     public static void RenderFlange(SKCanvas canvas, ReelStyle style, float cx, float cy, float reelRadius, float hubRadius, float angleDeg)
     {
+        RenderFlangeInternal(canvas, style, cx, cy, reelRadius, hubRadius, angleDeg, fixedLighting: true);
+    }
+
+    /// <summary>
+    /// Renders a rotationally invariant translucent reel flange without directional shadow offset or diagonal glare for rotating 3D meshes.
+    /// </summary>
+    public static void RenderFlange3D(SKCanvas canvas, ReelStyle style, float cx, float cy, float reelRadius, float hubRadius, float angleDeg)
+    {
+        RenderFlangeInternal(canvas, style, cx, cy, reelRadius, hubRadius, angleDeg, fixedLighting: false);
+    }
+
+    private static void RenderFlangeInternal(SKCanvas canvas, ReelStyle style, float cx, float cy, float reelRadius, float hubRadius, float angleDeg, bool fixedLighting)
+    {
         GetStylePalette(style, out SKColor flangeColor, out SKColor rimColor, out SKColor cutoutBevelColor);
 
         using SKPath discPath = new() { FillType = SKPathFillType.EvenOdd };
@@ -22,19 +35,28 @@ public static class ReelFlangeLibrary
         BuildCutoutsForStyle(cutoutPath, style, cx, cy, reelRadius, hubRadius, angleDeg);
         discPath.AddPath(cutoutPath);
 
-        // Soft cast shadow on the tape pack beneath the flange
-        using (SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, 72), IsAntialias = true })
+        if (fixedLighting)
         {
-            canvas.Save();
-            canvas.Translate(2.0f, 4.0f);
-            canvas.DrawPath(discPath, shadowPaint);
-            canvas.Restore();
-        }
+            // Soft cast shadow on the tape pack beneath the flange
+            using (SKPaint shadowPaint = new() { Color = new SKColor(0, 0, 0, 72), IsAntialias = true })
+            {
+                canvas.Save();
+                canvas.Translate(2.0f, 4.0f);
+                canvas.DrawPath(discPath, shadowPaint);
+                canvas.Restore();
+            }
 
-        // Translucent acrylic body with stationary top-left studio lighting gradient
-        using (SKShader glareShader = SKShader.CreateLinearGradient(new SKPoint(cx - reelRadius, cy - reelRadius), new SKPoint(cx + reelRadius, cy + reelRadius), new[] { flangeColor.WithAlpha((byte)Math.Min(255, flangeColor.Alpha + 40)), flangeColor, flangeColor.WithAlpha((byte)Math.Max(20, flangeColor.Alpha - 28)) }, new[] { 0.0f, 0.5f, 1.0f }, SKShaderTileMode.Clamp))
-        using (SKPaint flangePaint = new() { Shader = glareShader, IsAntialias = true })
+            // Translucent acrylic body with stationary top-left studio lighting gradient
+            using (SKShader glareShader = SKShader.CreateLinearGradient(new SKPoint(cx - reelRadius, cy - reelRadius), new SKPoint(cx + reelRadius, cy + reelRadius), new[] { flangeColor.WithAlpha((byte)Math.Min(255, flangeColor.Alpha + 40)), flangeColor, flangeColor.WithAlpha((byte)Math.Max(20, flangeColor.Alpha - 28)) }, new[] { 0.0f, 0.5f, 1.0f }, SKShaderTileMode.Clamp))
+            using (SKPaint flangePaint = new() { Shader = glareShader, IsAntialias = true })
+            {
+                canvas.DrawPath(discPath, flangePaint);
+            }
+        }
+        else
         {
+            // Uniform radially symmetric fill so rotating 3D textures do not wobble.
+            using SKPaint flangePaint = new() { Color = flangeColor, IsAntialias = true };
             canvas.DrawPath(discPath, flangePaint);
         }
 
