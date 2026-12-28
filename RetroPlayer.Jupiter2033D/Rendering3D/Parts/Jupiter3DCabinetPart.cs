@@ -30,13 +30,14 @@ public sealed class Jupiter3DCabinetPart : Deck3DPartBase
         Material horizontalWood = Jupiter3DTextureFactory.CreateWoodMaterial(verticalGrain: false);
         Material leftSideMaterial = Jupiter3DTextureFactory.CreateLeftSidePanelMaterial();
         Material rightSideMaterial = Jupiter3DTextureFactory.CreateRightSidePanelMaterial();
+        Material rightSocketMaterial = Jupiter3DTextureFactory.CreateRightSocketPanelMaterial();
         Material backCoverMaterial = Jupiter3DTextureFactory.CreateBackPanelMaterial();
         Material darkPlastic = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(24, 25, 28), isGlossy: true, specularPower: 32.0, specularAlpha: 45);
         Material rubberMaterial = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(18, 19, 22), isGlossy: false);
         Material chromeMaterial = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(210, 215, 222), isGlossy: true, specularPower: 72.0, specularAlpha: 160);
         Material liveFrontMaterial = SkiaTextureHelper.CreateMaterialFromBitmap(liveFrontPanelBitmap, isGlossy: false);
 
-        BuildWoodenCheeks(verticalWood, leftSideMaterial, rightSideMaterial);
+        BuildWoodenCheeks(verticalWood, leftSideMaterial, rightSideMaterial, rightSocketMaterial, darkPlastic);
         BuildWoodenBridgesAndScrews(horizontalWood, chromeMaterial);
         BuildBackPanelAndRearBumpers(backCoverMaterial, rubberMaterial);
         BuildBottomRubberFeet(rubberMaterial);
@@ -44,15 +45,60 @@ public sealed class Jupiter3DCabinetPart : Deck3DPartBase
         BuildProtrudingFrontHousing(darkPlastic, liveFrontMaterial);
     }
 
-    private void BuildWoodenCheeks(Material verticalWood, Material leftSideMaterial, Material rightSideMaterial)
+    private void BuildWoodenCheeks(Material verticalWood, Material leftSideMaterial, Material rightSideMaterial, Material rightSocketMaterial, Material darkPlastic)
     {
         // Left wooden cheek body (outer -X face carries left louvered grille & speaker/headphone niche)
         AddMesh(MeshBuilder3D.CreateBox(OuterLeftX, InnerLeftX, OuterBottomY, CheekTopY, WoodBackZ, WoodFrontZ, includeLeft: false), verticalWood, Deck3DHitZone.Body);
         AddMesh(MeshBuilder3D.CreateBox(OuterLeftX, InnerLeftX, OuterBottomY, CheekTopY, WoodBackZ, WoodFrontZ, includeFront: false, includeBack: false, includeLeft: true, includeRight: false, includeTop: false, includeBottom: false), leftSideMaterial, Deck3DHitZone.Body);
 
-        // Right wooden cheek body (outer +X face carries right louvered grille & 4 DIN-5 mic/line sockets)
+        // Right wooden cheek body (outer +X face is split around the recessed DIN-5 connection niche)
         AddMesh(MeshBuilder3D.CreateBox(InnerRightX, OuterRightX, OuterBottomY, CheekTopY, WoodBackZ, WoodFrontZ, includeRight: false), verticalWood, Deck3DHitZone.Body);
-        AddMesh(MeshBuilder3D.CreateBox(InnerRightX, OuterRightX, OuterBottomY, CheekTopY, WoodBackZ, WoodFrontZ, includeFront: false, includeBack: false, includeLeft: false, includeRight: true, includeTop: false, includeBottom: false), rightSideMaterial, Deck3DHitZone.Body);
+
+        double spanZ = WoodFrontZ - WoodBackZ;
+        double spanY = CheekTopY - OuterBottomY;
+        double nicheMaxZ = WoodFrontZ - 0.14 * spanZ;
+        double nicheMinZ = WoodFrontZ - 0.86 * spanZ;
+        double nicheMaxY = CheekTopY - 0.675 * spanY;
+        double nicheMinY = CheekTopY - 0.915 * spanY;
+        const double recessDepth = 0.17;
+        double recessX = OuterRightX - recessDepth;
+
+        MeshGeometry3D outerRightWood = new();
+        AddRightCheekStrip(outerRightWood, nicheMaxY, CheekTopY, WoodBackZ, WoodFrontZ);
+        AddRightCheekStrip(outerRightWood, OuterBottomY, nicheMinY, WoodBackZ, WoodFrontZ);
+        AddRightCheekStrip(outerRightWood, nicheMinY, nicheMaxY, nicheMaxZ, WoodFrontZ);
+        AddRightCheekStrip(outerRightWood, nicheMinY, nicheMaxY, WoodBackZ, nicheMinZ);
+        outerRightWood.Freeze();
+        AddMesh(outerRightWood, rightSideMaterial, Deck3DHitZone.Body);
+
+        // 4 dark cavity walls recessed ~6-7 mm inward
+        MeshGeometry3D cavityWalls = new();
+        System.Windows.Point uv0 = new(0.0, 1.0);
+        System.Windows.Point uv1 = new(1.0, 1.0);
+        System.Windows.Point uv2 = new(1.0, 0.0);
+        System.Windows.Point uv3 = new(0.0, 0.0);
+        AddCustomQuad(cavityWalls, new Point3D(recessX, nicheMaxY, nicheMaxZ), new Point3D(recessX, nicheMaxY, nicheMinZ), new Point3D(OuterRightX, nicheMaxY, nicheMinZ), new Point3D(OuterRightX, nicheMaxY, nicheMaxZ), uv0, uv1, uv2, uv3);
+        AddCustomQuad(cavityWalls, new Point3D(OuterRightX, nicheMinY, nicheMaxZ), new Point3D(OuterRightX, nicheMinY, nicheMinZ), new Point3D(recessX, nicheMinY, nicheMinZ), new Point3D(recessX, nicheMinY, nicheMaxZ), uv0, uv1, uv2, uv3);
+        AddCustomQuad(cavityWalls, new Point3D(OuterRightX, nicheMinY, nicheMaxZ), new Point3D(recessX, nicheMinY, nicheMaxZ), new Point3D(recessX, nicheMaxY, nicheMaxZ), new Point3D(OuterRightX, nicheMaxY, nicheMaxZ), uv0, uv1, uv2, uv3);
+        AddCustomQuad(cavityWalls, new Point3D(recessX, nicheMinY, nicheMinZ), new Point3D(OuterRightX, nicheMinY, nicheMinZ), new Point3D(OuterRightX, nicheMaxY, nicheMinZ), new Point3D(recessX, nicheMaxY, nicheMinZ), uv0, uv1, uv2, uv3);
+        cavityWalls.Freeze();
+        AddMesh(cavityWalls, darkPlastic, Deck3DHitZone.Body);
+
+        // Recessed 5-socket DIN-5 plate inside the right cheek cavity
+        MeshGeometry3D socketPlate = MeshBuilder3D.CreateTexturedQuad(new Point3D(recessX, nicheMinY, nicheMaxZ), new Point3D(recessX, nicheMinY, nicheMinZ), new Point3D(recessX, nicheMaxY, nicheMinZ), new Point3D(recessX, nicheMaxY, nicheMaxZ));
+        AddMesh(socketPlate, rightSocketMaterial, Deck3DHitZone.Body);
+    }
+
+    private static void AddRightCheekStrip(MeshGeometry3D mesh, double minY, double maxY, double minZ, double maxZ)
+    {
+        double spanZ = WoodFrontZ - WoodBackZ;
+        double spanY = CheekTopY - OuterBottomY;
+        double u0 = (WoodFrontZ - maxZ) / spanZ;
+        double u1 = (WoodFrontZ - minZ) / spanZ;
+        double v0 = (CheekTopY - maxY) / spanY;
+        double v1 = (CheekTopY - minY) / spanY;
+
+        AddCustomQuad(mesh, new Point3D(OuterRightX, minY, maxZ), new Point3D(OuterRightX, minY, minZ), new Point3D(OuterRightX, maxY, minZ), new Point3D(OuterRightX, maxY, maxZ), new System.Windows.Point(u0, v1), new System.Windows.Point(u1, v1), new System.Windows.Point(u1, v0), new System.Windows.Point(u0, v0));
     }
 
     private void BuildWoodenBridgesAndScrews(Material horizontalWood, Material chromeMaterial)
@@ -62,7 +108,7 @@ public sealed class Jupiter3DCabinetPart : Deck3DPartBase
 
         // Four corner assembly screws visible on the top wooden panel
         double[] screwXs = { -4.65, 4.65 };
-        double[] screwZs = { 1.45, -1.75 };
+        double[] screwZs = { 1.45, -0.54 };
         foreach (double sx in screwXs)
         {
             foreach (double sz in screwZs)
@@ -93,7 +139,7 @@ public sealed class Jupiter3DCabinetPart : Deck3DPartBase
     private void BuildBottomRubberFeet(Material rubberMaterial)
     {
         double[] footXs = { -4.72, -4.02, 4.02, 4.72 };
-        double[] footZs = { 1.35, -1.65 };
+        double[] footZs = { 1.35, -0.44 };
 
         // Left and right front/rear rubber feet under the bottom wooden frame
         for (int i = 0; i < 2; i++)
@@ -109,7 +155,7 @@ public sealed class Jupiter3DCabinetPart : Deck3DPartBase
 
     private void BuildTopCarryHandle(Material chromeMaterial, Material rubberMaterial)
     {
-        const double handleZ = 0.35;
+        const double handleZ = 0.55;
         double[] postXs = { -1.78, 1.78 };
         Material handleBarMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(26, 27, 30), isGlossy: true, specularPower: 56.0, specularAlpha: 120);
         Material handleRimMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(135, 140, 148), isGlossy: true, specularPower: 64.0, specularAlpha: 140);

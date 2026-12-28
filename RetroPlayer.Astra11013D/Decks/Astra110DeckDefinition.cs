@@ -300,7 +300,7 @@ public sealed class Astra110DeckDefinition : DeckDefinition
         Add(new Astra110ReelElement
         {
             Id = "reel_left",
-            Bounds = new SKRect(116.0f, 46.0f, 612.0f, 542.0f),
+            Bounds = new SKRect(106.0f, 38.0f, 618.0f, 550.0f),
             IsTakeUpReel = false,
             UseTensionRoller = true,
             TensionRollerPoint = new SKPoint(282.0f, 524.0f),
@@ -314,7 +314,7 @@ public sealed class Astra110DeckDefinition : DeckDefinition
         Add(new Astra110ReelElement
         {
             Id = "reel_right",
-            Bounds = new SKRect(628.0f, 46.0f, 1124.0f, 542.0f),
+            Bounds = new SKRect(622.0f, 38.0f, 1134.0f, 550.0f),
             IsTakeUpReel = true,
             UseTensionRoller = false,
             TurntableRadius = 114.0f,

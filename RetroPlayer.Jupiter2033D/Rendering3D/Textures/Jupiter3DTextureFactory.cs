@@ -132,15 +132,6 @@ public static class Jupiter3DTextureFactory
         float padX = w * 0.14f;
         SKRect grilleRect = new(padX, h * 0.065f, w - padX, h * 0.565f);
         DrawPerforatedSpeakerGrille(canvas, grilleRect);
-
-        if (isLeftCheek)
-        {
-            return;
-        }
-
-        // Right cheek lower recessed niche with 5 DIN-5 sockets per Jupiter-203 manual (Fig. 2)
-        SKRect nicheRect = new(padX, h * 0.675f, w - padX, h * 0.915f);
-        DrawRightFiveSocketNiche(canvas, nicheRect);
     }
 
     private static void DrawPerforatedSpeakerGrille(SKCanvas canvas, SKRect rect)
@@ -192,31 +183,14 @@ public static class Jupiter3DTextureFactory
 
     private static void DrawRightFiveSocketNiche(SKCanvas canvas, SKRect rect)
     {
-        // Outer black beveled collar frame
-        using (SKPaint outerShadow = new() { Color = new SKColor(12, 6, 4, 155), IsAntialias = true })
-        {
-            canvas.DrawRoundRect(new SKRect(rect.Left + 3.0f, rect.Top + 4.0f, rect.Right + 5.0f, rect.Bottom + 5.0f), 10.0f, 10.0f, outerShadow);
-        }
-
-        using (SKPaint bezelPaint = new() { Color = new SKColor(22, 23, 26), IsAntialias = true })
-        {
-            canvas.DrawRoundRect(rect, 8.0f, 8.0f, bezelPaint);
-        }
-
-        using (SKPaint bezelRim = new() { Color = new SKColor(88, 92, 98), Style = SKPaintStyle.Stroke, StrokeWidth = 2.4f, IsAntialias = true })
-        {
-            canvas.DrawRoundRect(rect, 8.0f, 8.0f, bezelRim);
-        }
-
-        // Deep recessed dark cavity walls
-        SKRect cavity = new(rect.Left + 14.0f, rect.Top + 14.0f, rect.Right - 14.0f, rect.Bottom - 14.0f);
+        // Deep recessed dark cavity background
         using (SKPaint cavityPaint = new() { Color = new SKColor(14, 15, 18), IsAntialias = true })
         {
-            canvas.DrawRoundRect(cavity, 4.0f, 4.0f, cavityPaint);
+            canvas.DrawRect(rect, cavityPaint);
         }
 
         // Recessed light warm-silver connector plate (left = front, right = back)
-        SKRect plate = new(cavity.Left + 16.0f, cavity.Top + 18.0f, cavity.Right - 8.0f, cavity.Bottom - 12.0f);
+        SKRect plate = new(rect.Left + 18.0f, rect.Top + 18.0f, rect.Right - 10.0f, rect.Bottom - 14.0f);
         using (SKShader plateShader = SKShader.CreateLinearGradient(new SKPoint(plate.Left, plate.Top), new SKPoint(plate.Right, plate.Bottom), new[] { new SKColor(198, 195, 186), new SKColor(178, 175, 166), new SKColor(156, 154, 146) }, new[] { 0.0f, 0.5f, 1.0f }, SKShaderTileMode.Clamp))
         using (SKPaint platePaint = new() { Shader = plateShader })
         {
@@ -778,4 +752,13 @@ public static class Jupiter3DTextureFactory
         using SKPaint redDot = new() { Color = new SKColor(225, 38, 32), IsAntialias = true };
         canvas.DrawCircle(w * 0.5f, h * 0.5f, w * 0.22f, redDot);
     }
+
+    /// <summary>
+    /// Creates the recessed 5-socket DIN-5 connection panel material mounted inside the right cheek cavity.
+    /// </summary>
+    public static Material CreateRightSocketPanelMaterial()
+    {
+        return SkiaTextureHelper.CreateTexturedMaterial(384, 256, (canvas, w, h) => DrawRightFiveSocketNiche(canvas, new SKRect(0.0f, 0.0f, w, h)), isGlossy: true, specularPower: 36.0, specularAlpha: 45);
+    }
+
 }

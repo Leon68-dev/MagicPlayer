@@ -14,8 +14,8 @@ namespace RetroPlayer.Astra11013D.Rendering3D.Parts;
 /// </summary>
 public sealed class Astra110ReelAssemblyPart : Deck3DPartBase
 {
-    private const double LeftReelLogicalX = 364.0;
-    private const double RightReelLogicalX = 876.0;
+    private const double LeftReelLogicalX = 374.0;
+    private const double RightReelLogicalX = 866.0;
     private const double ReelLogicalY = 294.0;
     private const double ReelRadiusWorld = 2.48;
     private const double TurntableRadiusWorld = 1.14;

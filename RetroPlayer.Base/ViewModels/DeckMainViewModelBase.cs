@@ -1,12 +1,13 @@
-﻿using System.Collections.ObjectModel;
-using System.IO;
-using System.Windows.Input;
-using System.Windows.Threading;
-using RetroPlayer.Audio.Abstractions;
+﻿using RetroPlayer.Audio.Abstractions;
 using RetroPlayer.Audio.Models;
 using RetroPlayer.Base.Services;
 using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Abstractions;
+using RetroPlayer.Elements.Rendering.Widgets;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace RetroPlayer.Base.ViewModels;
 
@@ -49,6 +50,8 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     private PlaylistRepeatMode _repeatMode = PlaylistRepeatMode.All;
     private DeckSeekMode _seekMode = DeckSeekMode.None;
     private DateTime _seekEndUtc;
+    private const float ReelPlaybackSpeedMultiplier = 1.36f;
+    private readonly bool _isReelDeck;
 
     public ObservableCollection<TrackItem> Playlist { get; } = new();
 
@@ -131,6 +134,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         _screenSaverInhibitor = screenSaverInhibitor ?? new WindowsScreenSaverInhibitor();
 
         _activeDeck = CreateDeck();
+        _isReelDeck = _activeDeck.Elements.OfType<ReelToReelElement>().Any();
         _audioService.VolumeMode = _activeDeck.VolumeMode == DeckVolumeMode.DualChannels ? AudioVolumeMode.DualChannels : AudioVolumeMode.MasterAndBalance;
 
         TSettings settings = _settingsService.Load();
@@ -1174,6 +1178,12 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         else if (isActivelyPlaying)
         {
             float angleStep = GetReelRotationStep();
+            if (_isReelDeck)
+            {
+                // Apply unified speed boost across all reel-to-reel models without altering cassette decks.
+                angleStep *= ReelPlaybackSpeedMultiplier;
+            }
+
             _reelAngle = (_reelAngle - angleStep + 360.0f) % 360.0f;
         }
 
