@@ -35,11 +35,12 @@ public sealed class Jupiter3DReelAssemblyPart : Deck3DPartBase
         Material chromeMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(212, 216, 224), isGlossy: true, specularPower: 76.0, specularAlpha: 165);
         Material collarMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(30, 32, 36), isGlossy: false);
         Material tapePackMat = CreateTapePackMaterial();
+        Material tapeEdgeMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(54, 32, 18), isGlossy: true, specularPower: 22.0, specularAlpha: 32);
         Material tapeRibbonMat = SkiaTextureHelper.CreateSolidMaterial(Color.FromRgb(86, 50, 30), isGlossy: true, specularPower: 28.0, specularAlpha: 45);
         Material initialFlangeMat = GetOrCreateFlangeMaterial(deck.ReelState.CurrentStyle);
 
-        _leftRig = BuildSpoolRig(deck.LeftReel, turntableMat, chromeMat, collarMat, tapePackMat, initialFlangeMat);
-        _rightRig = BuildSpoolRig(deck.RightReel, turntableMat, chromeMat, collarMat, tapePackMat, initialFlangeMat);
+        _leftRig = BuildSpoolRig(deck.LeftReel, turntableMat, chromeMat, collarMat, tapePackMat, tapeEdgeMat, initialFlangeMat);
+        _rightRig = BuildSpoolRig(deck.RightReel, turntableMat, chromeMat, collarMat, tapePackMat, tapeEdgeMat, initialFlangeMat);
         _appliedStyle = deck.ReelState.CurrentStyle;
 
         // 3D magnetic tape ribbons running from each spool tangent into the sides of the head block slit
@@ -119,7 +120,7 @@ public sealed class Jupiter3DReelAssemblyPart : Deck3DPartBase
         MeshBuilder3D.UpdateTapeRibbonMesh(ribbonMesh, exitWorldX, exitWorldY, rig.GuideX, rig.GuideY, FrontFaceZ + 0.14, FrontFaceZ + 0.28);
     }
 
-    private SpoolRig BuildSpoolRig(Jupiter3DReelSlotElement reelElement, Material turntableMat, Material chromeMat, Material collarMat, Material tapePackMat, Material flangeMat)
+    private SpoolRig BuildSpoolRig(Jupiter3DReelSlotElement reelElement, Material turntableMat, Material chromeMat, Material collarMat, Material tapePackMat, Material tapeEdgeMat, Material flangeMat)
     {
         double cx = ToWorldX(reelElement.Bounds.MidX);
         double cy = ToWorldY(reelElement.Bounds.MidY);
@@ -148,12 +149,18 @@ public sealed class Jupiter3DReelAssemblyPart : Deck3DPartBase
 
         Model3DGroup mountedGroup = new() { Transform = mountedTransform };
 
-        // Wound magnetic tape pack cylinder (unit radius 1.0 scaled dynamically by TapeProgress)
+        // Wound magnetic tape pack cylinder (solid side wall + front/back textured discs scaled dynamically by TapeProgress)
         ScaleTransform3D tapePackScale = new(reelRadius * 0.6, reelRadius * 0.6, 1.0, cx, cy, FrontFaceZ + 0.21);
         Model3DGroup tapePackGroup = new() { Transform = tapePackScale };
-        GeometryModel3D tapePackModel = new(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ + 0.13, FrontFaceZ + 0.29, 1.0, 1.0, segments: 48, capBack: true, capFront: true), tapePackMat);
-        tapePackGroup.Children.Add(tapePackModel);
-        RegisterNestedMesh(tapePackModel, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
+        GeometryModel3D tapeSide = new(MeshBuilder3D.CreateCylinderZ(cx, cy, FrontFaceZ + 0.13, FrontFaceZ + 0.29, 1.0, 1.0, segments: 48, capBack: false, capFront: false), tapeEdgeMat);
+        GeometryModel3D tapeFront = new(MeshBuilder3D.CreateAnnulusDiscZ(cx, cy, FrontFaceZ + 0.29, 0.24, 1.0, segments: 48), tapePackMat);
+        GeometryModel3D tapeBack = new(MeshBuilder3D.CreateAnnulusDiscZ(cx, cy, FrontFaceZ + 0.13, 0.24, 1.0, segments: 48), tapePackMat) { BackMaterial = tapePackMat };
+        tapePackGroup.Children.Add(tapeSide);
+        tapePackGroup.Children.Add(tapeFront);
+        tapePackGroup.Children.Add(tapeBack);
+        RegisterNestedMesh(tapeSide, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
+        RegisterNestedMesh(tapeFront, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
+        RegisterNestedMesh(tapeBack, Deck3DHitZone.FrontInteractive, fixedLogicalPoint: hitCenter);
         mountedGroup.Children.Add(tapePackGroup);
 
         // Dual translucent reel flanges (back disc at Z+0.12, front disc at Z+0.31) rendered before spindle lock
