@@ -6,7 +6,10 @@ using RetroPlayer.Elements.Rendering.Abstractions;
 using RetroPlayer.Elements.Rendering.Widgets;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
+using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -43,6 +46,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     private int _counterOffset;
     private bool _isPowered = true;
     private bool _isDisposed;
+    private string _searchQuery = string.Empty;
     private DeckSeekMode _seekMode = DeckSeekMode.None;
     private DateTime _seekEndUtc;
     private const float ReelPlaybackSpeedMultiplier = 1.36f;
@@ -63,6 +67,22 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     public PlaylistRepeatMode RepeatMode { get => _sharedContext.RepeatMode; set => _sharedContext.RepeatMode = value; }
     public string PlaylistSummary => BuildPlaylistSummary();
 
+    public string SearchQuery
+    {
+        get => _searchQuery;
+        set
+        {
+            string normalized = value ?? string.Empty;
+            if (SetProperty(ref _searchQuery, normalized))
+            {
+                OnPropertyChanged(nameof(HasSearchQuery));
+                ApplyPlaylistFilter();
+            }
+        }
+    }
+
+    public bool HasSearchQuery => !string.IsNullOrEmpty(_searchQuery);
+
     protected IAudioPlayerService AudioService => _audioService;
     protected SharedPlaybackContext SharedContext => _sharedContext;
     protected bool IsPowered { get => _isPowered; set => _isPowered = value; }
@@ -76,6 +96,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     public RelayCommand StopCommand { get; }
     public RelayCommand NextTrackCommand { get; }
     public RelayCommand PreviousTrackCommand { get; }
+    public RelayCommand<TrackItem> PlayTrackCommand { get; }
     public RelayCommand AddFilesCommand { get; }
     public RelayCommand AddFolderCommand { get; }
     public RelayCommand<TrackItem> RemoveTrackCommand { get; }
@@ -86,6 +107,9 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     public RelayCommand SavePlaylistAsCommand { get; }
     public RelayCommand<TrackItem> MoveTrackUpCommand { get; }
     public RelayCommand<TrackItem> MoveTrackDownCommand { get; }
+    public RelayCommand<TrackItem> OpenTrackLocationCommand { get; }
+    public RelayCommand<TrackItem> CopyTrackPathCommand { get; }
+    public RelayCommand ClearSearchCommand { get; }
     public RelayCommand ToggleShuffleCommand { get; }
     public RelayCommand CycleRepeatModeCommand { get; }
     public RelayCommand SortByTitleCommand { get; }
@@ -115,6 +139,10 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     ICommand IPlaylistViewModel.RandomizePlaylistCommand => RandomizePlaylistCommand;
     ICommand IPlaylistViewModel.RemoveDuplicatesCommand => RemoveDuplicatesCommand;
     ICommand IPlaylistViewModel.RemoveMissingTracksCommand => RemoveMissingTracksCommand;
+    ICommand IPlaylistViewModel.ClearSearchCommand => ClearSearchCommand;
+    ICommand IPlaylistViewModel.PlayTrackCommand => PlayTrackCommand;
+    ICommand IPlaylistViewModel.OpenTrackLocationCommand => OpenTrackLocationCommand;
+    ICommand IPlaylistViewModel.CopyTrackPathCommand => CopyTrackPathCommand;
 
     public event Action? RequestClose;
     public event Action? RequestMinimize;
@@ -151,6 +179,10 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         {
             RestorePlaylist(settings);
         }
+        else
+        {
+            ApplyPlaylistFilter();
+        }
 
         _sharedContext.PropertyChanged += OnSharedContextPropertyChanged;
         _sharedContext.PlaylistSummaryChanged += OnSharedPlaylistSummaryChanged;
@@ -162,6 +194,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         StopCommand = new RelayCommand(Stop);
         NextTrackCommand = new RelayCommand(PlayNextTrack);
         PreviousTrackCommand = new RelayCommand(PlayPreviousTrack);
+        PlayTrackCommand = new RelayCommand<TrackItem>(PlayTrack);
         AddFilesCommand = new RelayCommand(PickAndAddFiles);
         AddFolderCommand = new RelayCommand(PickAndAddFolder);
         RemoveTrackCommand = new RelayCommand<TrackItem>(RemoveTrack);
@@ -172,6 +205,9 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         SavePlaylistAsCommand = new RelayCommand(SavePlaylistAs);
         MoveTrackUpCommand = new RelayCommand<TrackItem>(MoveTrackUp);
         MoveTrackDownCommand = new RelayCommand<TrackItem>(MoveTrackDown);
+        OpenTrackLocationCommand = new RelayCommand<TrackItem>(OpenTrackLocation);
+        CopyTrackPathCommand = new RelayCommand<TrackItem>(CopyTrackPath);
+        ClearSearchCommand = new RelayCommand(ClearSearch);
         ToggleShuffleCommand = new RelayCommand(ToggleShuffle);
         CycleRepeatModeCommand = new RelayCommand(CycleRepeatMode);
         SortByTitleCommand = new RelayCommand(SortByTitle);
@@ -971,6 +1007,47 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         {
             MoveTrack(index, index + 1);
         }
+    }
+
+    private void OpenTrackLocation(TrackItem? track)
+    {
+        TrackItem? target = track ?? _sharedContext.SelectedTrack;
+        if (target is not null && File.Exists(target.FilePath))
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{target.FilePath}\"") { UseShellExecute = true });
+        }
+    }
+
+    private void CopyTrackPath(TrackItem? track)
+    {
+        TrackItem? target = track ?? _sharedContext.SelectedTrack;
+        if (target is not null)
+        {
+            Clipboard.SetText(target.FilePath);
+        }
+    }
+
+    private void ClearSearch() => SearchQuery = string.Empty;
+
+    private void ApplyPlaylistFilter()
+    {
+        ICollectionView? view = CollectionViewSource.GetDefaultView(Playlist);
+        if (view is null)
+        {
+            return;
+        }
+
+        string query = _searchQuery.Trim();
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            view.Filter = null;
+        }
+        else
+        {
+            view.Filter = item => item is TrackItem track && (track.DisplayTitle.Contains(query, StringComparison.OrdinalIgnoreCase) || track.FilePath.Contains(query, StringComparison.OrdinalIgnoreCase));
+        }
+
+        view.Refresh();
     }
 
     private void SortByTitle()

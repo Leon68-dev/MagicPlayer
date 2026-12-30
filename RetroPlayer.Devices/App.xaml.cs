@@ -15,6 +15,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
 
         IDeviceModule[] modules =
         {
@@ -23,9 +24,11 @@ public partial class App : Application
 
         DeviceCatalog catalog = new(modules);
         SharedPlaybackSession session = new();
-        MainShellViewModel shellViewModel = new(catalog, session);
+        WpfDeviceCatalogDialogService catalogDialogService = new();
+        WpfPlaylistWindowService playlistWindowService = new();
+        MainShellViewModel shellViewModel = new(catalog, session, catalogDialogService, playlistWindowService);
 
-        MainWindow window = new(shellViewModel);
+        MainWindow window = new(shellViewModel, playlistWindowService);
         MainWindow = window;
         window.Show();
     }

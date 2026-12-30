@@ -11,6 +11,8 @@ public sealed class MainShellViewModel : ObservableObject, IDisposable
 {
     private readonly IDeviceCatalog _catalog;
     private readonly SharedPlaybackSession _session;
+    private readonly IDeviceCatalogDialogService _catalogDialogService;
+    private readonly IPlaylistWindowService _playlistWindowService;
 
     private IDeviceModule? _activeModule;
     private IDeckHostViewModel? _activeViewModel;
@@ -25,15 +27,16 @@ public sealed class MainShellViewModel : ObservableObject, IDisposable
     public double WindowHeight { get => _windowHeight; private set => SetProperty(ref _windowHeight, value); }
     public string WindowTitle { get => _windowTitle; private set => SetProperty(ref _windowTitle, value); }
     public RelayCommand OpenCatalogCommand { get; }
-
-    public event Action<DeviceCatalogViewModel>? RequestOpenCatalog;
+        
     public event Action? ActiveDeviceChanging;
     public event Action<IDeviceModule, IDeckHostViewModel>? ActiveDeviceChanged;
 
-    public MainShellViewModel(IDeviceCatalog catalog, SharedPlaybackSession session)
+    public MainShellViewModel(IDeviceCatalog catalog, SharedPlaybackSession session, IDeviceCatalogDialogService catalogDialogService, IPlaylistWindowService playlistWindowService)
     {
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         _session = session ?? throw new ArgumentNullException(nameof(session));
+        _catalogDialogService = catalogDialogService ?? throw new ArgumentNullException(nameof(catalogDialogService));
+        _playlistWindowService = playlistWindowService ?? throw new ArgumentNullException(nameof(playlistWindowService));
 
         OpenCatalogCommand = new RelayCommand(OpenCatalog);
     }
@@ -86,8 +89,8 @@ public sealed class MainShellViewModel : ObservableObject, IDisposable
     private void OpenCatalog()
     {
         string activeId = _activeModule?.Descriptor.Id ?? string.Empty;
-        DeviceCatalogViewModel catalogViewModel = new(_catalog, activeId);
-        RequestOpenCatalog?.Invoke(catalogViewModel);
+        IDeviceModule? selectedModule = _catalogDialogService.ShowCatalog(_catalog, activeId);
+        SwitchToDevice(selectedModule);
     }
 
     private void ActivateModule(IDeviceModule module)
@@ -103,6 +106,7 @@ public sealed class MainShellViewModel : ObservableObject, IDisposable
 
         _session.LastDeviceId = descriptor.Id;
         _session.Save();
+        _playlistWindowService.UpdateTitle(descriptor.PlaylistTitle);
 
         IDeckHostViewModel nextViewModel = module.CreateViewModel(_session);
         ActiveViewModel = nextViewModel;

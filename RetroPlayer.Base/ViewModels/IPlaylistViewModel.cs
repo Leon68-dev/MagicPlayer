@@ -30,6 +30,14 @@ public interface IPlaylistViewModel
     PlaylistRepeatMode RepeatMode { get; }
     string PlaylistSummary { get; }
 
+    string SearchQuery { get; set; }
+    bool HasSearchQuery { get; }
+
+    ICommand ClearSearchCommand { get; }
+    ICommand PlayTrackCommand { get; }
+    ICommand OpenTrackLocationCommand { get; }
+    ICommand CopyTrackPathCommand { get; }
+
     ICommand NewPlaylistCommand { get; }
     ICommand OpenPlaylistCommand { get; }
     ICommand SavePlaylistCommand { get; }

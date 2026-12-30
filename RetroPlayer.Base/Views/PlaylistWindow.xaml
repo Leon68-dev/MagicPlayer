@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:RetroPlayer.Base.Views"
+        xmlns:behaviors="clr-namespace:RetroPlayer.Base.Behaviors"
         mc:Ignorable="d"
         Title="Playlist"
         Width="540" Height="600"
@@ -11,12 +12,20 @@
         AllowDrop="True"
         DragOver="OnWindowDragOver"
         Drop="OnWindowDrop"
-        PreviewKeyDown="OnWindowPreviewKeyDown"
         WindowStartupLocation="CenterOwner"
         Background="#1E2024"
         Foreground="#E5E7EB"
         FontFamily="Segoe UI"
         FontSize="12">
+
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SavePlaylistAsCommand}"/>
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewPlaylistCommand}"/>
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenPlaylistCommand}"/>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SavePlaylistCommand}"/>
+        <KeyBinding Key="Up" Modifiers="Alt" Command="{Binding MoveTrackUpCommand}" CommandParameter="{Binding SelectedTrack}"/>
+        <KeyBinding Key="Down" Modifiers="Alt" Command="{Binding MoveTrackDownCommand}" CommandParameter="{Binding SelectedTrack}"/>
+    </Window.InputBindings>
 
     <Window.Resources>
         <local:TrackMatchConverter x:Key="TrackMatchConverter"/>
@@ -123,7 +132,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        
+
         <Style TargetType="MenuItem">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#E5E7EB"/>
@@ -139,6 +148,56 @@
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter TargetName="MenuItemBorder" Property="Background" Value="#3D424E"/>
                                 <Setter Property="Foreground" Value="#E19132"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToolbarDropdownMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Background" Value="#2D3139"/>
+            <Setter Property="Foreground" Value="#F3F4F6"/>
+            <Setter Property="BorderBrush" Value="#4B5262"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="HeaderBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    Padding="{TemplateBinding Padding}"
+                                    CornerRadius="4">
+                                <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Placement="Bottom"
+                                   PopupAnimation="Fade">
+                                <Border Background="#262930"
+                                        BorderBrush="#4B5262"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Padding="3">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HeaderBorder" Property="Background" Value="#3D424E"/>
+                                <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="#E19132"/>
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="HeaderBorder" Property="Background" Value="#22252A"/>
+                                <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="#E19132"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -355,19 +414,17 @@
                 <Button Content="Clear" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding ClearPlaylistCommand}" ToolTip="Clear all tracks" Margin="0,0,8,0"/>
                 <Button Content="▲" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding MoveTrackUpCommand}" CommandParameter="{Binding SelectedTrack}" ToolTip="Move selected track up (Alt+Up)" Padding="7,4" Margin="0,0,4,0"/>
                 <Button Content="▼" Style="{StaticResource CompactToolbarButtonStyle}" Command="{Binding MoveTrackDownCommand}" CommandParameter="{Binding SelectedTrack}" ToolTip="Move selected track down (Alt+Down)" Padding="7,4" Margin="0,0,5,0"/>
-                <Button x:Name="SortMenuButton" Content="List ▾" Style="{StaticResource CompactToolbarButtonStyle}" Click="OnSortMenuButtonClick" ToolTip="Sort &amp; cleanup tools">
-                    <Button.ContextMenu>
-                        <ContextMenu Placement="Bottom">
-                            <MenuItem Header="Sort by Title" Command="{Binding PlacementTarget.DataContext.SortByTitleCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                            <MenuItem Header="Sort by File Path" Command="{Binding PlacementTarget.DataContext.SortByPathCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                            <MenuItem Header="Reverse Order" Command="{Binding PlacementTarget.DataContext.ReversePlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                            <MenuItem Header="Randomize Order" Command="{Binding PlacementTarget.DataContext.RandomizePlaylistCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                            <Separator Background="#3B404D"/>
-                            <MenuItem Header="Remove Duplicates" Command="{Binding PlacementTarget.DataContext.RemoveDuplicatesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                            <MenuItem Header="Remove Missing Files" Command="{Binding PlacementTarget.DataContext.RemoveMissingTracksCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                        </ContextMenu>
-                    </Button.ContextMenu>
-                </Button>
+                <Menu Background="Transparent" BorderThickness="0" VerticalAlignment="Center">
+                    <MenuItem Header="List ▾" Style="{StaticResource ToolbarDropdownMenuItemStyle}" ToolTip="Sort &amp; cleanup tools">
+                        <MenuItem Header="Sort by Title" Command="{Binding SortByTitleCommand}"/>
+                        <MenuItem Header="Sort by File Path" Command="{Binding SortByPathCommand}"/>
+                        <MenuItem Header="Reverse Order" Command="{Binding ReversePlaylistCommand}"/>
+                        <MenuItem Header="Randomize Order" Command="{Binding RandomizePlaylistCommand}"/>
+                        <Separator Background="#3B404D"/>
+                        <MenuItem Header="Remove Duplicates" Command="{Binding RemoveDuplicatesCommand}"/>
+                        <MenuItem Header="Remove Missing Files" Command="{Binding RemoveMissingTracksCommand}"/>
+                    </MenuItem>
+                </Menu>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -390,7 +447,11 @@
                          CaretBrush="#E19132"
                          BorderThickness="0"
                          VerticalContentAlignment="Center"
-                         TextChanged="OnSearchTextChanged"/>
+                         Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
                 <TextBlock Grid.Column="0"
                            Text="Filter tracks..."
                            Foreground="#6B7280"
@@ -408,8 +469,7 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <Button x:Name="ClearSearchButton"
-                        Grid.Column="1"
+                <Button Grid.Column="1"
                         Content="✕"
                         Width="20" Height="20"
                         Padding="0"
@@ -417,34 +477,48 @@
                         BorderThickness="0"
                         Background="Transparent"
                         Foreground="#9CA3AF"
-                        Visibility="Collapsed"
-                        Click="OnClearSearchClicked"
-                        ToolTip="Clear filter"/>
+                        Command="{Binding ClearSearchCommand}"
+                        ToolTip="Clear filter">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasSearchQuery}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
             </Grid>
         </Border>
 
         <!-- Tracks List -->
         <Border Grid.Row="4" Background="#181A1D" BorderBrush="#2F333C" BorderThickness="1" CornerRadius="4">
-            <ListBox x:Name="TracksListBox"
-                     ItemsSource="{Binding Playlist}"
+            <ListBox ItemsSource="{Binding Playlist}"
                      SelectedItem="{Binding SelectedTrack}"
+                     behaviors:ControlDoubleClickBehavior.Command="{Binding PlayTrackCommand}"
+                     behaviors:ControlDoubleClickBehavior.CommandParameter="{Binding SelectedTrack}"
                      Background="Transparent"
                      BorderThickness="0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     MouseDoubleClick="OnTrackDoubleClicked">
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.InputBindings>
+                    <KeyBinding Key="Delete" Command="{Binding RemoveTrackCommand}" CommandParameter="{Binding SelectedTrack}"/>
+                    <KeyBinding Key="Return" Command="{Binding PlayTrackCommand}" CommandParameter="{Binding SelectedTrack}"/>
+                </ListBox.InputBindings>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Grid Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
                             <Grid.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem Header="Play" Click="OnContextMenuPlayClicked"/>
+                                    <MenuItem Header="Play" Command="{Binding PlacementTarget.Tag.PlayTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator Background="#3B404D"/>
                                     <MenuItem Header="Move Up" Command="{Binding PlacementTarget.Tag.MoveTrackUpCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Move Down" Command="{Binding PlacementTarget.Tag.MoveTrackDownCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="Remove" Command="{Binding PlacementTarget.Tag.RemoveTrackCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <Separator Background="#3B404D"/>
-                                    <MenuItem Header="Open File Location" Click="OnContextMenuOpenLocationClicked"/>
-                                    <MenuItem Header="Copy File Path" Click="OnContextMenuCopyPathClicked"/>
+                                    <MenuItem Header="Open File Location" Command="{Binding PlacementTarget.Tag.OpenTrackLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="Copy File Path" Command="{Binding PlacementTarget.Tag.CopyTrackPathCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                 </ContextMenu>
                             </Grid.ContextMenu>
                             <Grid.ColumnDefinitions>
