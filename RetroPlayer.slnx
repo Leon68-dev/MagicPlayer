@@ -8,6 +8,7 @@
   <Project Path="RetroPlayer.Audio.Native/RetroPlayer.Audio.Native.vcxproj" Id="7a4c2e91-3b18-4d6f-9a55-12e8c0b4d701" />
   <Project Path="RetroPlayer.Audio/RetroPlayer.Audio.csproj" Id="ee6988fe-cad3-4e4d-96cc-6554634fce2d" />
   <Project Path="RetroPlayer.Base/RetroPlayer.Base.csproj" Id="8c8a9b5b-ab3c-41b0-bd6a-00445a1e8256" />
+  <Project Path="RetroPlayer.Devices/RetroPlayer.Devices.csproj" Id="4acee537-e56e-4eec-abac-d8447f33f924" />
   <Project Path="RetroPlayer.Elements/RetroPlayer.Elements.csproj" Id="6850f3b1-8401-49d8-9ad0-b810738a72b5" />
   <Project Path="RetroPlayer.Jupiter106/RetroPlayer.Jupiter106.csproj" Id="4e5a615b-af52-4ba5-9a3a-0365b8212d05" />
   <Project Path="RetroPlayer.Jupiter2033D/RetroPlayer.Jupiter2033D.csproj" Id="6a17c859-35d4-43e7-bd44-1154f23ee055" />

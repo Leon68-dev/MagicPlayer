@@ -5,6 +5,7 @@ using RetroPlayer.Elements.Models;
 using RetroPlayer.Elements.Rendering.Abstractions;
 using RetroPlayer.Elements.Rendering.Widgets;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -29,46 +30,41 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     private readonly IDeckSettingsService<TSettings> _settingsService;
     private readonly IAudioPlayerService _audioService;
     private readonly IFilePickerService _filePickerService;
-    private readonly IPlaylistFileService _playlistFileService;
-    private readonly IScreenSaverInhibitor _screenSaverInhibitor;
+    private readonly SharedPlaybackContext _sharedContext;
+    private readonly bool _ownsAudioService;
+    private readonly bool _ownsSharedContext;
     private readonly DispatcherTimer _animationTimer;
-    
+
     private IDeckDefinition _activeDeck;
-    private TrackItem? _currentTrack;
-    private TrackItem? _selectedTrack;
     private DeckRotation _rotation;
     private DeckRenderState _renderState;
 
     private float _reelAngle;
     private int _counterOffset;
     private bool _isPowered = true;
-    private bool _isPlaylistOpen;
     private bool _isDisposed;
-    private string _currentPlaylistPath = string.Empty;
-    private bool _isPlaylistDirty;
-    private bool _isShuffleEnabled;
-    private PlaylistRepeatMode _repeatMode = PlaylistRepeatMode.All;
     private DeckSeekMode _seekMode = DeckSeekMode.None;
     private DateTime _seekEndUtc;
     private const float ReelPlaybackSpeedMultiplier = 1.36f;
     private readonly bool _isReelDeck;
 
-    public ObservableCollection<TrackItem> Playlist { get; } = new();
+    public ObservableCollection<TrackItem> Playlist => _sharedContext.Playlist;
 
     public IDeckDefinition ActiveDeck { get => _activeDeck; protected set => SetProperty(ref _activeDeck, value); }
-    public TrackItem? CurrentTrack { get => _currentTrack; set => SetProperty(ref _currentTrack, value); }
-    public TrackItem? SelectedTrack { get => _selectedTrack; set => SetProperty(ref _selectedTrack, value); }
+    public TrackItem? CurrentTrack { get => _sharedContext.CurrentTrack; set => _sharedContext.CurrentTrack = value; }
+    public TrackItem? SelectedTrack { get => _sharedContext.SelectedTrack; set => _sharedContext.SelectedTrack = value; }
     public DeckRotation Rotation { get => _rotation; set => SetProperty(ref _rotation, value); }
     public DeckRenderState RenderState { get => _renderState; private set => SetProperty(ref _renderState, value); }
-    public bool IsPlaylistOpen { get => _isPlaylistOpen; set => SetProperty(ref _isPlaylistOpen, value); }
-    public string CurrentPlaylistPath { get => _currentPlaylistPath; private set { if (SetProperty(ref _currentPlaylistPath, value)) { OnPropertyChanged(nameof(CurrentPlaylistTitle)); } } }
-    public bool IsPlaylistDirty { get => _isPlaylistDirty; private set { if (SetProperty(ref _isPlaylistDirty, value)) { OnPropertyChanged(nameof(CurrentPlaylistTitle)); } } }
-    public string CurrentPlaylistTitle => $"{(string.IsNullOrWhiteSpace(_currentPlaylistPath) ? "Untitled Playlist" : Path.GetFileName(_currentPlaylistPath))}{(_isPlaylistDirty ? " *" : string.Empty)}";
-    public bool IsShuffleEnabled { get => _isShuffleEnabled; set => SetProperty(ref _isShuffleEnabled, value); }
-    public PlaylistRepeatMode RepeatMode { get => _repeatMode; set => SetProperty(ref _repeatMode, value); }
+    public bool IsPlaylistOpen { get => _sharedContext.IsPlaylistOpen; set => _sharedContext.IsPlaylistOpen = value; }
+    public string CurrentPlaylistPath { get => _sharedContext.CurrentPlaylistPath; private set => _sharedContext.CurrentPlaylistPath = value; }
+    public bool IsPlaylistDirty { get => _sharedContext.IsPlaylistDirty; private set => _sharedContext.IsPlaylistDirty = value; }
+    public string CurrentPlaylistTitle => _sharedContext.CurrentPlaylistTitle;
+    public bool IsShuffleEnabled { get => _sharedContext.IsShuffleEnabled; set => _sharedContext.IsShuffleEnabled = value; }
+    public PlaylistRepeatMode RepeatMode { get => _sharedContext.RepeatMode; set => _sharedContext.RepeatMode = value; }
     public string PlaylistSummary => BuildPlaylistSummary();
 
     protected IAudioPlayerService AudioService => _audioService;
+    protected SharedPlaybackContext SharedContext => _sharedContext;
     protected bool IsPowered { get => _isPowered; set => _isPowered = value; }
     protected DeckSeekMode SeekMode => _seekMode;
     protected virtual bool RequiresPowerForPlayback => true;
@@ -123,15 +119,25 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     public event Action? RequestClose;
     public event Action? RequestMinimize;
     public event Action? RequestTogglePlaylist;
+    public event Action? RequestSwitchDeck;
     public event Action? RenderInvalidated;
 
-    protected DeckMainViewModelBase(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<TSettings> settingsService, IPlaylistFileService? playlistFileService = null, IScreenSaverInhibitor? screenSaverInhibitor = null)
+    protected DeckMainViewModelBase(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<TSettings> settingsService, IPlaylistFileService? playlistFileService = null, IScreenSaverInhibitor? screenSaverInhibitor = null) : this(audioService, filePickerService, settingsService, new SharedPlaybackContext(playlistFileService, screenSaverInhibitor), ownsAudioService: true, ownsSharedContext: true)
+    {
+    }
+
+    protected DeckMainViewModelBase(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<TSettings> settingsService, SharedPlaybackContext sharedContext, bool ownsAudioService = false) : this(audioService, filePickerService, settingsService, sharedContext ?? throw new ArgumentNullException(nameof(sharedContext)), ownsAudioService, ownsSharedContext: false)
+    {
+    }
+
+    private DeckMainViewModelBase(IAudioPlayerService audioService, IFilePickerService filePickerService, IDeckSettingsService<TSettings> settingsService, SharedPlaybackContext sharedContext, bool ownsAudioService, bool ownsSharedContext)
     {
         _audioService = audioService ?? throw new ArgumentNullException(nameof(audioService));
         _filePickerService = filePickerService ?? throw new ArgumentNullException(nameof(filePickerService));
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
-        _playlistFileService = playlistFileService ?? new WinampPlaylistFileService();
-        _screenSaverInhibitor = screenSaverInhibitor ?? new WindowsScreenSaverInhibitor();
+        _sharedContext = sharedContext ?? throw new ArgumentNullException(nameof(sharedContext));
+        _ownsAudioService = ownsAudioService;
+        _ownsSharedContext = ownsSharedContext;
 
         _activeDeck = CreateDeck();
         _isReelDeck = _activeDeck.Elements.OfType<ReelToReelElement>().Any();
@@ -140,8 +146,14 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         TSettings settings = _settingsService.Load();
         ApplyBaseSettings(settings);
         OnSettingsLoaded(settings);
-        RestorePlaylist(settings);
 
+        if (_ownsSharedContext)
+        {
+            RestorePlaylist(settings);
+        }
+
+        _sharedContext.PropertyChanged += OnSharedContextPropertyChanged;
+        _sharedContext.PlaylistSummaryChanged += OnSharedPlaylistSummaryChanged;
         _audioService.PlaybackEnded += OnPlaybackEnded;
         _renderState = BuildRenderState();
 
@@ -233,13 +245,13 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
         ClearSeekMode();
 
-        if (_currentTrack is null && Playlist.Count > 0)
+        if (_sharedContext.CurrentTrack is null && Playlist.Count > 0)
         {
             PlayTrack(Playlist[0]);
             return;
         }
 
-        if (_currentTrack is not null && _audioService.Status != AudioPlaybackStatus.Playing)
+        if (_sharedContext.CurrentTrack is not null && _audioService.Status != AudioPlaybackStatus.Playing)
         {
             _audioService.Play();
         }
@@ -269,9 +281,9 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             return;
         }
 
-        int currentIndex = _currentTrack is null ? -1 : Playlist.IndexOf(_currentTrack);
+        int currentIndex = _sharedContext.CurrentTrack is null ? -1 : Playlist.IndexOf(_sharedContext.CurrentTrack);
         int nextIndex;
-        if (_isShuffleEnabled && Playlist.Count > 1)
+        if (_sharedContext.IsShuffleEnabled && Playlist.Count > 1)
         {
             nextIndex = PickRandomIndex(currentIndex);
         }
@@ -293,9 +305,9 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             return;
         }
 
-        int currentIndex = _currentTrack is null ? -1 : Playlist.IndexOf(_currentTrack);
+        int currentIndex = _sharedContext.CurrentTrack is null ? -1 : Playlist.IndexOf(_sharedContext.CurrentTrack);
         int prevIndex;
-        if (_isShuffleEnabled && Playlist.Count > 1)
+        if (_sharedContext.IsShuffleEnabled && Playlist.Count > 1)
         {
             prevIndex = PickRandomIndex(currentIndex);
         }
@@ -348,7 +360,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             return;
         }
 
-        if (Playlist.Count == 0 && paths.Count == 1 && File.Exists(paths[0]) && _playlistFileService.IsSupportedPlaylistFile(paths[0]))
+        if (Playlist.Count == 0 && paths.Count == 1 && File.Exists(paths[0]) && _sharedContext.PlaylistFileService.IsSupportedPlaylistFile(paths[0]))
         {
             LoadPlaylistFile(paths[0]);
             return;
@@ -366,7 +378,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
                     AddTrackFromFile(nestedFile);
                 }
             }
-            else if (File.Exists(path) && _playlistFileService.IsSupportedPlaylistFile(path))
+            else if (File.Exists(path) && _sharedContext.PlaylistFileService.IsSupportedPlaylistFile(path))
             {
                 AppendPlaylistEntries(path);
             }
@@ -397,7 +409,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             return;
         }
 
-        IReadOnlyList<PlaylistFileEntry> entries = _playlistFileService.Load(playlistFilePath);
+        IReadOnlyList<PlaylistFileEntry> entries = _sharedContext.PlaylistFileService.Load(playlistFilePath);
         Stop();
         Playlist.Clear();
         CurrentTrack = null;
@@ -425,7 +437,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     /// </summary>
     public void RemoveTrack(TrackItem? track)
     {
-        TrackItem? target = track ?? _selectedTrack;
+        TrackItem? target = track ?? _sharedContext.SelectedTrack;
         if (target is null)
         {
             return;
@@ -437,10 +449,10 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             return;
         }
 
-        bool isCurrent = ReferenceEquals(target, _currentTrack);
+        bool isCurrent = ReferenceEquals(target, _sharedContext.CurrentTrack);
         Playlist.RemoveAt(removedIndex);
 
-        if (ReferenceEquals(target, _selectedTrack))
+        if (ReferenceEquals(target, _sharedContext.SelectedTrack))
         {
             SelectedTrack = Playlist.Count > 0 ? Playlist[Math.Clamp(removedIndex, 0, Playlist.Count - 1)] : null;
         }
@@ -479,7 +491,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         Playlist.Clear();
         CurrentTrack = null;
         SelectedTrack = null;
-        NotifyPlaylistChanged(markDirty: !string.IsNullOrWhiteSpace(_currentPlaylistPath));
+        NotifyPlaylistChanged(markDirty: !string.IsNullOrWhiteSpace(_sharedContext.CurrentPlaylistPath));
     }
 
     /// <summary>
@@ -512,13 +524,13 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     /// </summary>
     public void SavePlaylist()
     {
-        if (string.IsNullOrWhiteSpace(_currentPlaylistPath))
+        if (string.IsNullOrWhiteSpace(_sharedContext.CurrentPlaylistPath))
         {
             SavePlaylistAs();
             return;
         }
 
-        _playlistFileService.Save(_currentPlaylistPath, Playlist.ToList());
+        _sharedContext.PlaylistFileService.Save(_sharedContext.CurrentPlaylistPath, Playlist.ToList());
         IsPlaylistDirty = false;
     }
 
@@ -527,13 +539,13 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     /// </summary>
     public void SavePlaylistAs()
     {
-        string? targetPath = _filePickerService.PickSavePlaylistFile(_currentPlaylistPath);
+        string? targetPath = _filePickerService.PickSavePlaylistFile(_sharedContext.CurrentPlaylistPath);
         if (string.IsNullOrWhiteSpace(targetPath))
         {
             return;
         }
 
-        _playlistFileService.Save(targetPath, Playlist.ToList());
+        _sharedContext.PlaylistFileService.Save(targetPath, Playlist.ToList());
         CurrentPlaylistPath = Path.GetFullPath(targetPath);
         IsPlaylistDirty = false;
     }
@@ -548,7 +560,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     /// </summary>
     public void CycleRepeatMode()
     {
-        RepeatMode = _repeatMode switch
+        RepeatMode = _sharedContext.RepeatMode switch
         {
             PlaylistRepeatMode.Off => PlaylistRepeatMode.All,
             PlaylistRepeatMode.All => PlaylistRepeatMode.One,
@@ -701,6 +713,10 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
                 CycleRotation();
                 break;
 
+            case DeckButtonAction.SwitchDeck:
+                RequestSwitchDeck?.Invoke();
+                break;
+
             case DeckButtonAction.MinimizeWindow:
                 RequestMinimize?.Invoke();
                 break;
@@ -786,25 +802,29 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             IsNoiseReductionEnabled = _audioService.IsNoiseReductionEnabled,
             IsMuted = _audioService.IsMuted,
             IsPowered = _isPowered,
-            Rotation = _rotation,
-            CurrentPlaylistPath = _currentPlaylistPath,
-            CurrentTrackIndex = _currentTrack is not null ? Playlist.IndexOf(_currentTrack) : -1,
-            IsShuffleEnabled = _isShuffleEnabled,
-            RepeatMode = _repeatMode,
-            SavedPlaylistTracks = Playlist.Select(t => new SavedPlaylistTrack
+            Rotation = _rotation
+        };
+
+        if (_ownsSharedContext)
+        {
+            settings.CurrentPlaylistPath = _sharedContext.CurrentPlaylistPath;
+            settings.CurrentTrackIndex = _sharedContext.CurrentTrack is not null ? Playlist.IndexOf(_sharedContext.CurrentTrack) : -1;
+            settings.IsShuffleEnabled = _sharedContext.IsShuffleEnabled;
+            settings.RepeatMode = _sharedContext.RepeatMode;
+            settings.SavedPlaylistTracks = Playlist.Select(t => new SavedPlaylistTrack
             {
                 FilePath = t.FilePath,
                 Title = t.Title,
                 DurationSeconds = t.Duration.TotalSeconds
-            }).ToList()
-        };
+            }).ToList();
+        }
 
         OnSavingSettings(settings);
         _settingsService.Save(settings);
     }
 
     /// <summary>
-    /// Disposes ViewModel resources, timers, screensaver inhibition, and playback pipelines.
+    /// Disposes ViewModel resources, saves settings, unsubscribes events, and releases owned shared services.
     /// </summary>
     public void Dispose()
     {
@@ -816,9 +836,20 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         _isDisposed = true;
         SaveSettings();
         _animationTimer.Stop();
-        _screenSaverInhibitor.Dispose();
+        _animationTimer.Tick -= OnAnimationTick;
         _audioService.PlaybackEnded -= OnPlaybackEnded;
-        _audioService.Dispose();
+        _sharedContext.PropertyChanged -= OnSharedContextPropertyChanged;
+        _sharedContext.PlaylistSummaryChanged -= OnSharedPlaylistSummaryChanged;
+
+        if (_ownsSharedContext)
+        {
+            _sharedContext.Dispose();
+        }
+
+        if (_ownsAudioService)
+        {
+            _audioService.Dispose();
+        }
     }
 
     private void ApplyBaseSettings(TSettings settings)
@@ -835,9 +866,13 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
         _audioService.IsNoiseReductionEnabled = settings.IsNoiseReductionEnabled;
         _audioService.IsMono = settings.IsMono;
         _audioService.IsMuted = settings.IsMuted;
-        _isShuffleEnabled = settings.IsShuffleEnabled;
-        _repeatMode = settings.RepeatMode;
-        _currentPlaylistPath = settings.CurrentPlaylistPath ?? string.Empty;
+
+        if (_ownsSharedContext)
+        {
+            _sharedContext.IsShuffleEnabled = settings.IsShuffleEnabled;
+            _sharedContext.RepeatMode = settings.RepeatMode;
+            _sharedContext.CurrentPlaylistPath = settings.CurrentPlaylistPath ?? string.Empty;
+        }
     }
 
     private void RestorePlaylist(TSettings settings)
@@ -899,7 +934,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     private void AppendPlaylistEntries(string playlistFilePath)
     {
-        foreach (PlaylistFileEntry entry in _playlistFileService.Load(playlistFilePath))
+        foreach (PlaylistFileEntry entry in _sharedContext.PlaylistFileService.Load(playlistFilePath))
         {
             if (File.Exists(entry.FilePath))
             {
@@ -910,7 +945,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     private void MoveTrackUp(TrackItem? track)
     {
-        TrackItem? target = track ?? _selectedTrack;
+        TrackItem? target = track ?? _sharedContext.SelectedTrack;
         if (target is null)
         {
             return;
@@ -925,7 +960,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     private void MoveTrackDown(TrackItem? track)
     {
-        TrackItem? target = track ?? _selectedTrack;
+        TrackItem? target = track ?? _sharedContext.SelectedTrack;
         if (target is null)
         {
             return;
@@ -987,8 +1022,8 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     private void ReorderPlaylist(IReadOnlyList<TrackItem> orderedTracks)
     {
-        TrackItem? current = _currentTrack;
-        TrackItem? selected = _selectedTrack;
+        TrackItem? current = _sharedContext.CurrentTrack;
+        TrackItem? selected = _sharedContext.SelectedTrack;
 
         Playlist.Clear();
         foreach (TrackItem track in orderedTracks)
@@ -1034,7 +1069,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
         foreach (TrackItem track in missing)
         {
-            if (ReferenceEquals(track, _currentTrack))
+            if (ReferenceEquals(track, _sharedContext.CurrentTrack))
             {
                 Stop();
                 CurrentTrack = null;
@@ -1043,14 +1078,14 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
             Playlist.Remove(track);
         }
 
-        if (_currentTrack is null)
+        if (_sharedContext.CurrentTrack is null)
         {
             CurrentTrack = Playlist.FirstOrDefault();
         }
 
-        if (_selectedTrack is not null && !Playlist.Contains(_selectedTrack))
+        if (_sharedContext.SelectedTrack is not null && !Playlist.Contains(_sharedContext.SelectedTrack))
         {
-            SelectedTrack = _currentTrack;
+            SelectedTrack = _sharedContext.CurrentTrack;
         }
 
         NotifyPlaylistChanged(markDirty: true);
@@ -1058,15 +1093,20 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     private void NotifyPlaylistChanged(bool markDirty)
     {
-        if (markDirty)
-        {
-            IsPlaylistDirty = true;
-        }
-        else
-        {
-            IsPlaylistDirty = false;
-        }
+        _sharedContext.IsPlaylistDirty = markDirty;
+        _sharedContext.NotifyPlaylistSummaryChanged();
+    }
 
+    private void OnSharedContextPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(e.PropertyName))
+        {
+            OnPropertyChanged(e.PropertyName);
+        }
+    }
+
+    private void OnSharedPlaylistSummaryChanged()
+    {
         OnPropertyChanged(nameof(CurrentPlaylistTitle));
         OnPropertyChanged(nameof(PlaylistSummary));
     }
@@ -1133,13 +1173,13 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
 
     private void OnPlaybackEnded(object? sender, EventArgs e)
     {
-        if (_repeatMode == PlaylistRepeatMode.One && _currentTrack is not null)
+        if (_sharedContext.RepeatMode == PlaylistRepeatMode.One && _sharedContext.CurrentTrack is not null)
         {
-            PlayTrack(_currentTrack);
+            PlayTrack(_sharedContext.CurrentTrack);
             return;
         }
 
-        if (_repeatMode == PlaylistRepeatMode.Off && !_isShuffleEnabled && _currentTrack is not null && Playlist.IndexOf(_currentTrack) >= Playlist.Count - 1)
+        if (_sharedContext.RepeatMode == PlaylistRepeatMode.Off && !_sharedContext.IsShuffleEnabled && _sharedContext.CurrentTrack is not null && Playlist.IndexOf(_sharedContext.CurrentTrack) >= Playlist.Count - 1)
         {
             Stop();
             return;
@@ -1151,7 +1191,7 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
     private void OnAnimationTick(object? sender, EventArgs e)
     {
         bool isActivelyPlaying = (!RequiresPowerForPlayback || _isPowered) && _audioService.Status == AudioPlaybackStatus.Playing;
-        _screenSaverInhibitor.SetPreventScreenSaver(isActivelyPlaying);
+        _sharedContext.ScreenSaverInhibitor.SetPreventScreenSaver(isActivelyPlaying);
 
         if (_seekMode != DeckSeekMode.None)
         {
@@ -1207,9 +1247,9 @@ public abstract class DeckMainViewModelBase<TSettings> : ObservableObject, IDeck
                 _ => PlaybackStatus.Stopped
             },
             IsPowered = _isPowered,
-            HasTrack = _currentTrack is not null,
-            IsPlaylistOpen = _isPlaylistOpen,
-            CurrentTrackTitle = _currentTrack?.DisplayTitle ?? string.Empty,
+            HasTrack = _sharedContext.CurrentTrack is not null,
+            IsPlaylistOpen = _sharedContext.IsPlaylistOpen,
+            CurrentTrackTitle = _sharedContext.CurrentTrack?.DisplayTitle ?? string.Empty,
             DeckDisplayName = _activeDeck.DisplayName,
             Rotation = _rotation,
             Position = pos,

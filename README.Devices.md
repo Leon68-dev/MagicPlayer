@@ -75,9 +75,9 @@ RetroPlayer.slnx
    * `RepeatMode`
    * `SavedPlaylistTracks`
 2. **Індивідуальні налаштування кожної моделі** (`%LocalAppData%\RetroPlayer.Devices\<DeviceId>\settings.json`):
-   * для кожної моделі зберігається останній стан її **гучності, балансу, тембру (`Bass`, `Treble`, `VolumeLeft`, `VolumeRight`, `MasterVolume`), СШП (`IsNoiseReductionEnabled`, `NoiseReductionAmount`), `IsMono`, `IsMuted`, `IsPowered`, `TapeSpeed`, `Rotation`, `ReelStyle`**, 3D-кута (`YawAngleDegrees`) та 5-смугового еквалайзера (для моделей із EQ, як `Jupiter106`);
-   * **під час старту та кожного перемикання** на модель застосовується саме її останній збережений стейт гучності та тембру/EQ;
-   * при переході на модель **без 5-смугового еквалайзера** смуги `IGraphicEqualizerService` (`Eq40Hz`, `Eq125Hz`, `Eq630Hz`, `Eq4kHz`, `Eq14kHz`) скидаються в нейтральний стан **`0.5f` (0 дБ)**, щоб налаштування попередньої моделі не впливали на звук нової.
+   * для кожної моделі зберігається останній стан її **гучності, балансу, тембру (`Bass`, `Treble`, `VolumeLeft`, `VolumeRight`, `MasterVolume`), СШП (`IsNoiseReductionEnabled`, `NoiseReductionAmount`), `IsMono`, `IsMuted`, `IsPowered`, `TapeSpeed`, `Rotation`, `ReelStyle`**, 3D-кута (`YawAngleDegrees`) та 5-смугового еквалайзера (лише для моделей із EQ, як `Jupiter106`);
+   * **під час старту та кожного перемикання** на модель беруться і застосовуються саме її власні збережені налаштування гучності та тембру (а для моделей із EQ — їхні власні збережені значення смуг еквалайзера);
+   * **без скидання еквалайзера:** жодне скидання `IGraphicEqualizerService` у `0.5f` не виконується; еквалайзер існує, зберігається та застосовується виключно в тих моделях магнітофонів, де він передбачений.
 
 ---
 
@@ -87,7 +87,7 @@ RetroPlayer.slnx
    * тримає спільні `Playlist`, `CurrentTrack`, `SelectedTrack`, `CurrentPlaylistPath`, `IsPlaylistDirty`, `IsShuffleEnabled`, `RepeatMode`, `IsPlaylistOpen`, `IScreenSaverInhibitor` та події змін (відповідає **SRP** та **DIP**).
 2. **`DeckMainViewModelBase<TSettings>`:**
    * опційний конструктор/параметр для роботи зі спільним `SharedPlaybackContext` (`ownsAudioService: false`, без повторного завантаження треку в `RestorePlaylist` при перемиканні моделі);
-   * гарантоване застосування `VolumeMode`, гучності та тембру конкретної моделі (та нейтральне скидання `IGraphicEqualizerService` у `0.5f`, якщо модель не використовує 5-смуговий EQ);
+   * гарантоване застосування `VolumeMode`, гучності та власних збережених налаштувань тембру конкретної моделі (без жодного скидання `IGraphicEqualizerService`; еквалайзер завантажують і застосовують тільки ті моделі, де він є);
    * подія `RequestSwitchDeck` та обробка `DeckButtonAction.SwitchDeck` у `HandleDeckAction`;
    * відсутність виклику `Dispose()` для спільного `IAudioPlayerService` та `IScreenSaverInhibitor` при перемиканні деки (збереження налаштувань моделі й відписка від подій залишаються обов'язковими).
 3. **`DeckCanvasView`:**
@@ -165,7 +165,7 @@ RetroPlayer.slnx
 
 ### Етап 1 — Точкові зміни в `RetroPlayer.Base`
 1. Створити `SharedPlaybackContext` у `RetroPlayer.Base/ViewModels/`.
-2. Адаптувати `DeckMainViewModelBase<TSettings>` під спільний контекст, не-власний `IAudioPlayerService`, скидання EQ для моделей без еквалайзера та подію `RequestSwitchDeck`.
+2. Адаптувати `DeckMainViewModelBase<TSettings>` під спільний контекст, не-власний `IAudioPlayerService`, застосування власних збережених налаштувань тембру моделі (без скидання EQ) та подію `RequestSwitchDeck`.
 3. Оновити `IDeckHostViewModel` (додати `RequestSwitchDeck`).
 4. Оновити `DeckCanvasView.xaml.cs` (додати `Detach()`, підтримку зовнішнього `PlaylistWindow`, проброс `RequestSwitchDeck`).
 
@@ -184,7 +184,7 @@ RetroPlayer.slnx
    * **`Vesna211`** (Касетний, 2D, `DualChannels`) — власний `settings.json` у `RetroPlayer.Devices\vesna-211`;
    * **`Jupiter106`** (Котушковий, 2D, `MasterAndBalance` + 5-смуговий EQ) — власний `settings.json` у `RetroPlayer.Devices\jupiter-mk106s`;
    * **`Jupiter2033D`** (Котушковий, 3D, `MasterAndBalance`) — на базі `RetroPlayer.Base3D`, власний `settings.json` у `RetroPlayer.Devices\jupiter-203-3d`.
-6. Зібрати й перевірити плавне перемикання без обриву музики, підміну розміру вікна, збереження/застосування гучності та тембру/EQ кожної моделі.
+6. Зібрати й перевірити плавне перемикання без обриву музики, підміну розміру вікна, збереження/застосування власних налаштувань гучності та тембру/EQ кожної моделі.
 
 ### Етап 4 — Міграція решти моделей (після надання їхніх файлів)
 * Перенести та зареєструвати **`Vesna207`**, **`Mayak205`**, **`Mayak232`**, **`Nota203`**, **`Astra11013D`** (для `Astra11013D` використати спільний `RetroPlayer.Base3D`).

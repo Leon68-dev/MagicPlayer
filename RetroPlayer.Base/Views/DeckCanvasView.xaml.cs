@@ -20,8 +20,11 @@ public partial class DeckCanvasView : UserControl
     private IDeckHostViewModel? _viewModel;
     private WriteableBitmap? _surfaceBitmap;
     private PlaylistWindow? _playlistWindow;
-    private string _playlistTitle = "Reel-to-Reel Tape • Playlist";
-    private string _playlistHeader = "TAPE PLAYLIST";
+    private bool _ownsPlaylistWindow;
+    private string _playlistTitle = "Playlist";
+    private string _playlistHeader = "PLAYLIST";
+
+    public event Action? RequestSwitchDeck;
 
     public DeckCanvasView()
     {
@@ -31,14 +34,28 @@ public partial class DeckCanvasView : UserControl
     /// <summary>
     /// Binds this rendering surface to the host window and deck ViewModel.
     /// </summary>
-    public void Attach(Window hostWindow, IDeckHostViewModel viewModel, string playlistTitle = "Playlist", string playlistHeader = "PLAYLIST")
+    public void Attach(Window hostWindow, IDeckHostViewModel viewModel, string playlistTitle = "Playlist", string playlistHeader = "PLAYLIST", PlaylistWindow? sharedPlaylistWindow = null)
     {
-        _hostWindow = hostWindow ?? throw new ArgumentNullException(nameof(hostWindow));
-        _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        ArgumentNullException.ThrowIfNull(hostWindow);
+        ArgumentNullException.ThrowIfNull(viewModel);
+
+        if (_hostWindow is not null || _viewModel is not null)
+        {
+            Detach(disposeViewModel: false);
+        }
+
+        _hostWindow = hostWindow;
+        _viewModel = viewModel;
         _playlistTitle = playlistTitle;
         _playlistHeader = playlistHeader;
+        _playlistWindow = sharedPlaylistWindow;
+        _ownsPlaylistWindow = sharedPlaylistWindow is null;
 
-        _hostWindow.DataContext = _viewModel;
+        if (_ownsPlaylistWindow)
+        {
+            _hostWindow.DataContext = _viewModel;
+        }
+
         _hostWindow.AllowDrop = true;
         _hostWindow.Loaded += OnHostLoaded;
         _hostWindow.Closed += OnHostClosed;
@@ -46,24 +63,40 @@ public partial class DeckCanvasView : UserControl
         _hostWindow.Drop += OnHostDrop;
         _hostWindow.KeyDown += OnHostKeyDown;
 
+        if (_playlistWindow is not null)
+        {
+            _playlistWindow.DataContext = _viewModel;
+        }
+
         _renderer.SetDeck(_viewModel.ActiveDeck);
         _renderer.ActionTriggered += _viewModel.HandleDeckAction;
         _renderer.ControlValueChanged += _viewModel.HandleControlValueChanged;
 
         _viewModel.RenderInvalidated += OnRenderInvalidated;
         _viewModel.RequestTogglePlaylist += OnTogglePlaylistRequested;
+        _viewModel.RequestSwitchDeck += OnSwitchDeckRequested;
         _viewModel.RequestClose += OnCloseRequested;
         _viewModel.RequestMinimize += OnMinimizeRequested;
+
+        if (_hostWindow.IsLoaded)
+        {
+            EnsureSurfaceBitmap();
+            RenderFrame();
+        }
     }
 
-    private void OnHostLoaded(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Unsubscribes host window, renderer, and ViewModel events without closing the host window or a shared playlist window.
+    /// </summary>
+    public void Detach(bool disposeViewModel = false)
     {
-        EnsureSurfaceBitmap();
-        RenderFrame();
-    }
+        if (DeckDisplayImage.IsMouseCaptured)
+        {
+            DeckDisplayImage.ReleaseMouseCapture();
+        }
 
-    private void OnHostClosed(object? sender, EventArgs e)
-    {
+        _renderer.ClearHover();
+
         if (_hostWindow is not null)
         {
             _hostWindow.Loaded -= OnHostLoaded;
@@ -79,15 +112,38 @@ public partial class DeckCanvasView : UserControl
             _renderer.ControlValueChanged -= _viewModel.HandleControlValueChanged;
             _viewModel.RenderInvalidated -= OnRenderInvalidated;
             _viewModel.RequestTogglePlaylist -= OnTogglePlaylistRequested;
+            _viewModel.RequestSwitchDeck -= OnSwitchDeckRequested;
             _viewModel.RequestClose -= OnCloseRequested;
             _viewModel.RequestMinimize -= OnMinimizeRequested;
-            _viewModel.Dispose();
+
+            if (disposeViewModel)
+            {
+                _viewModel.Dispose();
+            }
         }
 
-        _playlistWindow?.Close();
+        if (_ownsPlaylistWindow)
+        {
+            _playlistWindow?.Close();
+        }
+
+        _playlistWindow = null;
+        _ownsPlaylistWindow = false;
+        _viewModel = null;
+        _hostWindow = null;
     }
 
+    private void OnHostLoaded(object sender, RoutedEventArgs e)
+    {
+        EnsureSurfaceBitmap();
+        RenderFrame();
+    }
+
+    private void OnHostClosed(object? sender, EventArgs e) => Detach(disposeViewModel: true);
+
     private void OnRenderInvalidated() => RenderFrame();
+
+    private void OnSwitchDeckRequested() => RequestSwitchDeck?.Invoke();
 
     private void OnCloseRequested() => _hostWindow?.Close();
 
@@ -290,6 +346,7 @@ public partial class DeckCanvasView : UserControl
                 Owner = _hostWindow,
                 DataContext = _viewModel
             };
+            _ownsPlaylistWindow = true;
         }
 
         if (_viewModel.IsPlaylistOpen)

@@ -14,6 +14,7 @@ public interface IDeckHostViewModel : IPlaylistViewModel, IDisposable
     event Action? RequestClose;
     event Action? RequestMinimize;
     event Action? RequestTogglePlaylist;
+    event Action? RequestSwitchDeck;
     event Action? RenderInvalidated;
 
     void HandleDeckAction(DeckButtonAction action, bool isRightButton);

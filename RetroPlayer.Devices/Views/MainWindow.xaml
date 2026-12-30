@@ -1,0 +1,69 @@
+﻿<Window x:Class="RetroPlayer.Devices.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:baseViews="clr-namespace:RetroPlayer.Base.Views;assembly=RetroPlayer.Base"
+        mc:Ignorable="d"
+        Title="{Binding WindowTitle}"
+        Width="{Binding WindowWidth, Mode=OneWay}"
+        Height="{Binding WindowHeight, Mode=OneWay}"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Window.InputBindings>
+        <KeyBinding Key="D" Modifiers="Control" Command="{Binding OpenCatalogCommand}"/>
+        <KeyBinding Key="F2" Command="{Binding OpenCatalogCommand}"/>
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <Style x:Key="CatalogOverlayButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#CC262930"/>
+            <Setter Property="Foreground" Value="#E5E7EB"/>
+            <Setter Property="BorderBrush" Value="#4B5262"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#E63D424E"/>
+                    <Setter Property="BorderBrush" Value="#E19132"/>
+                    <Setter Property="Foreground" Value="#E19132"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#E622252A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="Transparent">
+        <baseViews:DeckCanvasView x:Name="DeckCanvas"/>
+
+        <Button Style="{StaticResource CatalogOverlayButtonStyle}"
+                Content="⇄ Devices"
+                Command="{Binding OpenCatalogCommand}"
+                ToolTip="Switch device (Ctrl+D / F2)"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,8,10,0"/>
+    </Grid>
+</Window>

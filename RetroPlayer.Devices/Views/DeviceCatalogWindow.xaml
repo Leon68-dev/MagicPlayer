@@ -1,0 +1,210 @@
+﻿<Window x:Class="RetroPlayer.Devices.Views.DeviceCatalogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Select Device"
+        Width="480" Height="460"
+        MinWidth="400" MinHeight="340"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E2024"
+        Foreground="#E5E7EB"
+        FontFamily="Segoe UI"
+        FontSize="12">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}"/>
+        <KeyBinding Key="Return" Command="{Binding SelectCommand}"/>
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2D3139"/>
+            <Setter Property="Foreground" Value="#F3F4F6"/>
+            <Setter Property="BorderBrush" Value="#4B5262"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#3D424E"/>
+                    <Setter Property="BorderBrush" Value="#E19132"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#22252A"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FilterRadioStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="#2D3139"/>
+            <Setter Property="Foreground" Value="#9CA3AF"/>
+            <Setter Property="BorderBrush" Value="#4B5262"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="9,4"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#3D424E"/>
+                    <Setter Property="Foreground" Value="#F3F4F6"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="#333945"/>
+                    <Setter Property="Foreground" Value="#E19132"/>
+                    <Setter Property="BorderBrush" Value="#E19132"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="#282B32"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2A2E37"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#333945"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#262930" BorderBrush="#3B404D" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="DEVICE CATALOG" FontSize="10" FontWeight="Bold" Foreground="#E19132"/>
+                <TextBlock Text="Choose a tape deck model to switch without interrupting playback" FontSize="11.5" Foreground="#9CA3AF" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+            <RadioButton Content="All Types" GroupName="CategoryFilter" Style="{StaticResource FilterRadioStyle}" IsChecked="{Binding IsCategoryAll, Mode=TwoWay}"/>
+            <RadioButton Content="Cassette" GroupName="CategoryFilter" Style="{StaticResource FilterRadioStyle}" IsChecked="{Binding IsCategoryCassette, Mode=TwoWay}"/>
+            <RadioButton Content="Reel-to-Reel" GroupName="CategoryFilter" Style="{StaticResource FilterRadioStyle}" IsChecked="{Binding IsCategoryReel, Mode=TwoWay}" Margin="0,0,14,0"/>
+            <RadioButton Content="All Modes" GroupName="ModeFilter" Style="{StaticResource FilterRadioStyle}" IsChecked="{Binding IsModeAll, Mode=TwoWay}"/>
+            <RadioButton Content="2D" GroupName="ModeFilter" Style="{StaticResource FilterRadioStyle}" IsChecked="{Binding IsMode2D, Mode=TwoWay}"/>
+            <RadioButton Content="3D" GroupName="ModeFilter" Style="{StaticResource FilterRadioStyle}" IsChecked="{Binding IsMode3D, Mode=TwoWay}"/>
+        </WrapPanel>
+
+        <Border Grid.Row="2" Background="#181A1D" BorderBrush="#2F333C" BorderThickness="1" CornerRadius="4">
+            <ListBox ItemsSource="{Binding Items}"
+                     SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.InputBindings>
+                    <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding SelectCommand}"/>
+                </ListBox.InputBindings>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#F3F4F6"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="Foreground" Value="#E19132"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                    <TextBlock Text="{Binding CategoryLabel}" FontSize="11" Foreground="#9CA3AF"/>
+                                    <TextBlock Text=" • " FontSize="11" Foreground="#6B7280"/>
+                                    <TextBlock Text="{Binding RenderModeLabel}" FontSize="11" Foreground="#9CA3AF"/>
+                                    <TextBlock Text=" • " FontSize="11" Foreground="#6B7280"/>
+                                    <TextBlock Text="{Binding DimensionsLabel}" FontSize="11" Foreground="#6B7280"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Border Grid.Column="1"
+                                    Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                    Background="#333945"
+                                    BorderBrush="#E19132"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    Padding="7,2"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="ACTIVE" FontSize="9.5" FontWeight="Bold" Foreground="#E19132"/>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock Text="Tip: Ctrl+D or F2 to open catalog • Double-click to switch" FontSize="10.5" Foreground="#6B7280" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Select" Command="{Binding SelectCommand}" IsDefault="True" MinWidth="78" Margin="0,0,8,0"/>
+                <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" MinWidth="78"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
