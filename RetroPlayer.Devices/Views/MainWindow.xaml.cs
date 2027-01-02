@@ -44,7 +44,24 @@ public partial class MainWindow : Window
     private void OnActiveDeviceChanged(IDeviceModule module, IDeckHostViewModel viewModel)
     {
         DeviceDescriptor descriptor = module.Descriptor;
+        ApplyWindowDimensions(descriptor.WindowWidth, descriptor.WindowHeight);
         DeckCanvas.Attach(this, viewModel, descriptor.PlaylistTitle, descriptor.PlaylistHeader, _playlistWindowService.SharedWindow);
+    }
+
+    private void ApplyWindowDimensions(double targetWidth, double targetHeight)
+    {
+        Width = targetWidth;
+        Height = targetHeight;
+
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        Rect workArea = SystemParameters.WorkArea;
+        Left = Math.Max(workArea.Left, workArea.Left + (workArea.Width - targetWidth) * 0.5);
+        Top = Math.Max(workArea.Top, workArea.Top + (workArea.Height - targetHeight) * 0.5);
+        UpdateLayout();
     }
 
     private void OnRequestSwitchDeck() => _shellViewModel.OpenCatalogCommand.Execute(null);

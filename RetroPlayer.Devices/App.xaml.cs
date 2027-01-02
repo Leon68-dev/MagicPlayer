@@ -1,5 +1,7 @@
 ﻿using System.Windows;
 using RetroPlayer.Devices.Devices.Cassette.Vesna211;
+using RetroPlayer.Devices.Devices.ReelToReel.Jupiter106;
+using RetroPlayer.Devices.Devices.ReelToReel.Jupiter106;
 using RetroPlayer.Devices.Models;
 using RetroPlayer.Devices.Services;
 using RetroPlayer.Devices.ViewModels;
@@ -19,7 +21,8 @@ public partial class App : Application
 
         IDeviceModule[] modules =
         {
-            new Vesna211DeviceModule()
+            new Vesna211DeviceModule(),
+            new Jupiter106DeviceModule()
         };
 
         DeviceCatalog catalog = new(modules);

@@ -29,6 +29,18 @@ public partial class DeckCanvasView : UserControl
     public DeckCanvasView()
     {
         InitializeComponent();
+        SizeChanged += OnCanvasSizeChanged;
+    }
+
+    private void OnCanvasSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_viewModel is null || _hostWindow is null || !_hostWindow.IsLoaded || ActualWidth < 1 || ActualHeight < 1)
+        {
+            return;
+        }
+
+        EnsureSurfaceBitmap();
+        RenderFrame();
     }
 
     /// <summary>
