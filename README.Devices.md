@@ -26,7 +26,7 @@ RetroPlayer.slnx
 │   ├── Core/                      # MeshBuilder3D, SkiaTextureHelper
 │   └── Views/                     # Deck3DViewportView
 │
-└── RetroPlayer.Devices/           # Єдиний WPF-додаток (WinExe) для всієї техніки (СТВОРЕНО КАРКАС + Vesna211)
+└── RetroPlayer.Devices/           # Єдиний WPF-додаток (WinExe) для всієї техніки (2D-моделі перенесено)
     ├── App.xaml(.cs)              # Composition Root (ShutdownMode.OnMainWindowClose, реєстрація IDeviceModule)
     ├── Models/
     │   ├── DeviceEnums.cs         # DeviceCategory, DeviceRenderMode
@@ -50,14 +50,13 @@ RetroPlayer.slnx
     │   └── DeviceCatalogWindow.xaml(.cs) # Модальний каталог пристроїв (без логіки у code-behind)
     └── Devices/
         ├── Cassette/
-        │   ├── Vesna211/          # ГОТОВО: Vesna211ViewModel, Vesna211DeviceModule, Decks/, Services/, Widgets/
-        │   └── Vesna207/          # Очікує перегляду файлів та міграції
-        ├── Cassette/ або ReelToReel/
-        │   └── Mayak232/          # Очікує перегляду файлів та міграції
+        │   ├── Vesna211/          # ГОТОВО: «Весна-211-1 Стерео» (DualChannels)
+        │   ├── Vesna207/          # ГОТОВО: «Весна-207 Стерео» (MasterAndBalance)
+        │   └── Mayak232/          # ГОТОВО: «Маяк-232 Стерео» (DualChannels, VFD)
         ├── ReelToReel/
-        │   ├── Jupiter106/        # Наступний 2D-девайс (5-смуговий EQ)
-        │   ├── Mayak205/          # Очікує перегляду файлів та міграції
-        │   └── Nota203/           # Очікує перегляду файлів та міграції
+        │   ├── Jupiter106/        # ГОТОВО: «Юпітер МК-106С» (MasterAndBalance + 5-смуговий EQ, VFD)
+        │   ├── Mayak205/          # ГОТОВО: «Маяк-205» (MasterAndBalance)
+        │   └── Nota203/           # ГОТОВО: «Нота-203-1 Стерео» (DualChannels)
         └── ReelToReel3D/
             ├── Jupiter2033D/      # Очікує створення RetroPlayer.Base3D
             └── Astra11013D/       # Очікує створення RetroPlayer.Base3D та перегляду файлів
@@ -114,7 +113,7 @@ RetroPlayer.slnx
    * `RepeatMode`
    * `SavedPlaylistTracks`
 2. **Індивідуальні налаштування кожної моделі** (`%LocalAppData%\RetroPlayer.Devices\<DeviceId>\settings.json`):
-   * для кожної моделі ізольовано через `session.CreateDeviceSettingsService<TSettings>(Descriptor.Id)` зберігається останній стан її **гучності, балансу, тембру (`Bass`, `Treble`, `VolumeLeft`, `VolumeRight`, `MasterVolume`), СШП (`IsNoiseReductionEnabled`, `NoiseReductionAmount`), `IsMono`, `IsMuted`, `IsPowered`, `TapeSpeed`, `Rotation`, `ReelStyle`**, 3D-кута (`YawAngleDegrees`) та 5-смугового еквалайзера (лише для моделей із EQ, як `Jupiter106`);
+   * для кожної моделі ізольовано через `session.CreateDeviceSettingsService<TSettings>(Descriptor.Id)` зберігається останній стан її **гучності, балансу, тембру (`Bass`, `Treble`, `VolumeLeft`, `VolumeRight`, `MasterVolume`), СШП (`IsNoiseReductionEnabled`, `NoiseReductionAmount`), `IsMono`, `IsMuted`, `IsPowered`, `TapeSpeed`, `Rotation`, `ReelStyle`**, індивідуальних опцій моделі (`IsBacklightEnabled`, `TapeTypeIndex`, `IsMemoryEnabled`), 3D-кута (`YawAngleDegrees`) та 5-смугового еквалайзера (лише для моделей із EQ, як `Jupiter106`);
    * **під час старту та кожного перемикання** на модель беруться і застосовуються саме її власні збережені налаштування гучності та тембру (а для моделей із EQ — їхні власні збережені значення смуг еквалайзера);
    * **без скидання еквалайзера:** жодне скидання `IGraphicEqualizerService` у `0.5f` не виконується; еквалайзер існує, зберігається та застосовується виключно в тих моделях магнітофонів, де він передбачений.
 
@@ -208,7 +207,75 @@ RetroPlayer.slnx
 
 ---
 
-## 6. Етапи реалізації та поточний статус
+## 6. Перенесені 2D-пристрої (специфікації моделей)
+
+Усі перенесені 2D-моделі побудовані на 100% процедурному векторному рендерингу **SkiaSharp** (усі піктограми на панелях — суто векторні примітиви), працюють через спільний `SharedPlaybackSession` і спільне вікно плейліста `PlaylistWindow`, а власні налаштування кожної деки ізольовано зберігаються у `%LocalAppData%\RetroPlayer.Devices\<DeviceId>\settings.json`.
+
+### 6.1. Зведена таблиця 2D-пристроїв
+
+| Модель | Категорія | Логічні розміри | Орієнтація (`DefaultRotation`) | Режим гучності (`VolumeMode`) | Ключові особливості |
+|---|---|---|---|---|---|
+| **Весна-211-1 Стерео** (`Vesna211`) | `Cassette` | `760 × 525` *(вікно `820 × 580`)* | `Deg180` *(розворот `Tab` / `[R]`)* | `DualChannels` | Карболітові повзунки, 2 VU-метри (режим `БАТ` / активне стерео по кліку), `СШП`, `ГГ` (Mute), 7 клавіш |
+| **Весна-207 Стерео** (`Vesna207`) | `Cassette` | `760 × 540` *(базове `820 × 585`)* | `Deg0` *(фіксована вертикальна)* | `MasterAndBalance` | Верхня темна дека з 5 ручками (`Bass`, `Treble`, `MasterVolume`), `ПОДСВЕТКА` шкали VU, `СШП/МК`, `СТЕРЕО/МОНО`, 3-значний лічильник |
+| **Маяк-232 Стерео** (`Mayak232`) | `Cassette` | `1380 × 430` | `Deg0` *(горизонтальна Hi-Fi)* | `DualChannels` | Люмінесцентний VFD ИЛТ2-22М (`1К`/`2К`, `Fe`/`Cr`/`FeCr`), 6 алюмінієвих ручок, `ПШ`, 3×СГ-5, `СЕТЬ`, `ПАМЯТЬ`, 6 клавіш ЛПМ (2×3) |
+| **Юпітер МК-106С** (`Jupiter106`) | `ReelToReel` | `1120 × 1150` *(базове `940 × 965`)* | `Deg0` | `MasterAndBalance` + **5-смуговий EQ** | 5-смуговий графічний еквалайзер (`40 Гц..14 кГц`, `±12 дБ`), VFD ИЛТ4-30М, селектор `9,5`/`19`/`УСИЛИТЕЛЬ`, важіль ЛПМ, `МОНО I/II`/`СТЕРЕО`, `СЕТЬ`, 4-розрядний лічильник |
+| **Маяк-205** (`Mayak205`) | `ReelToReel` | `1400 × 1136` *(базове `1200 × 974`)* | `Deg0` | `MasterAndBalance` | 2.5D-корпус із дерев'яними боковинами, важелі швидкості (`4`/`9`/`19`) і ЛПМ, 5 ручок (`Bass`, `MasterVolume`, `Treble`, `КАНАЛ 1/2`), 2 циліндричні VU, перемикач доріжок `1-4`/`3-2` і навушники `Стерео` |
+| **Нота-203-1 Стерео** (`Nota203`) | `ReelToReel` | `1100 × 1240` *(базове `880 × 992`)* | `Deg0` | `DualChannels` | Дугоподібна ручка, 5-секційна панель, фактурні клавіші в пазах, швидкості `9`/`19` з підсвічуванням, `СШП МАЯК`, фіксований тембровий профіль (`Bass=0.65`, `Treble=0.95`), `1-4`/`3-2`/`○○`, `СЕТЬ` |
+
+---
+
+### 6.2. Касетні деки (`Devices/Cassette/`)
+
+#### 1) «Весна-211-1 Стерео» (`Vesna211`, ID: `vesna-211`)
+* **Корпус і ергономіка:** `VesnaChassisElement` (прямі кути з боку опорних ніжок 3×2 пкс, темний графіт `SKColor(28, 30, 34)`), `HandleElement` із наскрізним отвором та насічками (`DragMove`), шліфована алюмінієва панель `left_plate` / `vu_bezel` з розміткою `ЛЕВ ПИК ПРАВ`. Підтримує розворот на 180° (`Tab` або прихована кнопка `[R]`).
+* **Регулятори (`VesnaSliderElement`):** конусні карболітові бігунки — роздільна гучність `ГРОМКОСТЬ` (`VolumeLeft`, `VolumeRight`), декоративний `УРОВ ЗАПИСИ`, `ТЕМБР ВЧ` (`Treble`).
+* **Індикація (`VesnaVuMeterElement`):** опукла лінза з розміткою `ЗАПИСЬ` / `▸` / `◂ БАТ`. За замовчуванням лівий індикатор показує напругу живлення `0.60`, а правий неактивний; клік по правому індикатору вмикає активний стереорежим обох стрілок, клік по лівому повертає заводський режим.
+* **Касетоприймач і ЛПМ:** `VesnaCassetteBayElement` (порожній ЛПМ або МК-60 зі зворотним обертанням бобін; клік відкриває `PlaylistWindow`), 7 клавіш `VesnaKeyElement` під планкою `TransportLegendPlateElement` (`OpenPlaylist`, декоративний запис, `◄◄` попередній трек / `-5 с` ПКМ, `Stop`, `Play`, `►►` наступний трек / `+5 с` ПКМ, `Pause`).
+* **Режими та типові налаштування:** `СТЕРЕО`, `МОНО` (гучність регулюється лише лівим повзунком), `СШП` (фільтр `TapeDspSampleProvider`), `ГГ` (Mute). Дефолт: `VolumeLeft = 0.5`, `VolumeRight = 0.5`, `Treble = 0.95`, `IsMono = false`, `IsNoiseReductionEnabled = false`, `IsMuted = false`, `Rotation = 2`.
+
+#### 2) «Весна-207 Стерео» (`Vesna207`)
+* **Корпус і ергономіка:** `Vesna207ChassisElement` — верхня темна дека керування + світло-сірий/бежевий передній корпус, гумові ніжки, верхня ручка `HandleElement` (`DragMove`). Тільки вертикальна орієнтація (`Deg0`, розворот вимкнено).
+* **Регулятори (`Vesna207TopKnobElement`):** 5 верхніх ручок — 2 декоративні (`knob_rec_left`, `knob_rec_right`), `ТЕМБР НЧ` (`Bass`), `ТЕМБР ВЧ` (`Treble`), `ГРОМКОСТЬ` (`MasterVolume`).
+* **ЛПМ і перемикачі:** 6 рифлених клавіш `Vesna207KeyElement` (`Pause`, `◄◄`, `Play`, `►►`, декоративний запис `●`, `⏏` `OpenPlaylist`), 4 круглі перемикачі `Vesna207PushToggleElement` (`СШП/МК`, `СТЕРЕО/МОНО`, декоративні `Fe2O3/CrO2` і `АРУЗ`).
+* **Індикація та вузли:** 2 динамічні стрілочні індикатори `Vesna207VuMeterElement` (`20..+3 дБ`), 2 світлодіоди `ПИК`, кнопка `ПОДСВЕТКА` (лампове підсвічування обох шкал через `Vesna207AuxState`), `Vesna207CassetteBayElement`, 3-значний `MechanicalCounterElement` + `СБРОС`, мікрофонна перфорація `5×3`, шильдик `Vesna207BadgeElement`, `SpeakerGrilleElement` (`4×16`), індикатор `СЕТЬ`, гніздо навушників `Vesna207JackElement`, кнопки `-` та `X`.
+* **Типові налаштування:** `MasterVolume = 0.65`, `Bass = 0.5`, `Treble = 0.65`, `IsMono = false`, `IsNoiseReductionEnabled = false`, `IsBacklightEnabled = false`.
+
+#### 3) «Маяк-232 Стерео» (`Mayak232`)
+* **Корпус і ергономіка:** `Mayak232ChassisElement` — горизонтальна Hi-Fi панель (`1350 × 390` у координатах `1380 × 430`) зі шліфованим графітом, темними торцевими накладками та гумовими ніжками.
+* **VFD-індикатор (`Mayak232VfdElement`):** вакуумно-люмінесцентний ІЛТ2-22М (16 сегментів на канал: зелена зона до `0 dB`, оранжево-червона `+1..+6 dB`, базова мітка при живленні, підсвічування `1К`/`2К` і типу стрічки `Fe`/`Cr`/`FeCr` із `Mayak232AuxState`).
+* **Регулятори, селектори та роз'єми:** 6 точених алюмінієвих ручок `Mayak232KnobElement` (2 декоративні `ЗАПИСЬ`, 2 `ГРОМКОСТЬ` `VolumeLeft`/`VolumeRight`, `НЧ` `Bass`, `ВЧ` `Treble`), 6 кнопок `Mayak232ButtonElement` (Монітор, `ПШ`, селектор `Cr`/`Fe`/`FeCr`, зовнішній вхід), 3 гнізда СГ-5 `Mayak232JackElement`.
+* **Касетоприймач і правий блок:** відкрита ніша `Mayak232CassetteBayElement` (порожній ЛПМ або деталізована касета; клік відкриває `PlaylistWindow`), шильдик `Mayak232BadgeElement` із 5-лопатевою емблемою «Маяк», перемикач `СЕТЬ` (гасить VFD і зупиняє звук), 3-значний `MechanicalCounterElement` + `ПАМЯТЬ` + скидання, 6 клавіш ЛПМ (2 стовпчики по 3 кнопки: `Pause`, `Rewind`, `Stop`, `OpenPlaylist`, `FastForward`, `Play`), кнопки `-` та `X`.
+* **Типові налаштування:** `VolumeLeft = 0.65`, `VolumeRight = 0.65`, `Bass = 0.5`, `Treble = 0.5`, `IsMono = false`, `IsNoiseReductionEnabled = false`, `TapeTypeIndex = 0`, `IsMemoryEnabled = false`.
+
+---
+
+### 6.3. Котушкові деки (`Devices/ReelToReel/`)
+
+Для всіх котушкових моделей дотримано єдине правило тракту стрічки (плівка малюється лише до бічних граней блока головок `TapeGuidePoint` без суцільної лінії всередині паза), а змінні прозорі котушки (`496.0f`) підтримують спільну бібліотеку стилів **`ReelFlangeLibrary`**.
+
+#### 1) «Юпітер МК-106С» (`Jupiter106`, ID: `jupiter-mk106s`)
+* **Корпус і ергономіка:** `Jupiter106ChassisElement` — трисекційний темно-графітовий металізований кабінет із боковими рейками, верхньою планкою та нижніми ніжками.
+* **Аудіо та 5-смуговий еквалайзер:** `MasterAndBalance` + власний 5-смуговий графічний еквалайзер `Jupiter106EqualizerSliderElement` (`40 Гц`, `125 Гц`, `630 Гц`, `4 кГц`, `14 кГц`, `±12 дБ`) на базі `IGraphicEqualizerService` і `GraphicEqualizerSampleProvider` (`BiQuadFilter.PeakingEQ`).
+* **ЛПМ, котушки та блок головок:** `Jupiter106ReelElement : TranslucentReelElementBase`, `Jupiter106HeadBlockElement` (лівий натяжний ролик, логотип `Юпитер`, шильдик `МК-106С`, паз голівок), кнопка `СЕТЬ` (`TogglePower`), селектор `9,5` (`2.8°/кадр`) / `19` (`5.4°/кадр`) / `УСИЛИТЕЛЬ`, важіль ЛПМ `◄◄ / СТОП / ПУСК / ►►` (ЛКМ перемотка з 3-с імітацією обертання, ПКМ стрибок ±5 с), `ПАУЗА`, декоративна кнопка запису.
+* **Керування та індикація:** `Jupiter106KnobElement` (`ГРОМКОСТЬ`, `БАЛАНС`, 2 декоративні `УРОВЕНЬ ЗАПИСИ`), радіо-група `МОНО I` / `МОНО II` / `СТЕРЕО`, декоративна `КОНТРОЛЬ`, 28-сегментний VFD-індикатор ИЛТ4-30М `Jupiter106VfdMeterElement`, 4-розрядний `MechanicalCounterElement`, `Jupiter106SilkscreenElement` (навушники `6.3 мм`), кнопки `-` та `X`.
+* **Типові налаштування:** `Eq40Hz..Eq14kHz = 0.5`, `MasterVolume = 0.7`, `VolumeLeft = 0.75`, `VolumeRight = 0.75`, `Balance = 0.5`, `Bass = 0.5`, `Treble = 0.5`, `NoiseReductionAmount = 0.6`, `TapeSpeed = 19`, `IsMono = false`, `IsNoiseReductionEnabled = false`, `IsMuted = false`, `IsPowered = true`, `Rotation = 0`.
+
+#### 2) «Маяк-205» (`Mayak205`)
+* **Корпус і ергономіка:** `MayakChassisElement` — 2.5D-корпус із верхньою декою, похилою панеллю керування, трапецієподібними дерев'яними боковинами (`WoodColor = SKColor(124, 70, 38)`) та нижньою секцією гучномовця; точний полігональний `HitTest`.
+* **ЛПМ і котушки:** `MayakReelElement`, `MayakHeadBlockElement` (`МАЯК МОДЕЛЬ 205`, квадратна лампа мережі), важіль швидкості `MayakLeverSwitchElement` (`4` / `9` / `19` → `1.4°` / `2.8°` / `5.4°` за кадр) та важіль ЛПМ (`◄◄`, `◎`, `—► ◇`, `►►` із 3-с імітацією перемотки ЛКМ або ±5 с ПКМ; у `Stop` стоїть на `180°`, у `Play`/`Pause` — `142°`).
+* **Регулятори, індикація та перемикачі:** 5 ручок `MayakKnobElement` (`СЕТЬ / ТЕМБР Н.Ч.` `Bass`, `ГРОМКОСТЬ` `MasterVolume`, `ТЕМБР В.Ч.` `Treble`, `КАНАЛ 1` `VolumeLeft`, `КАНАЛ 2` `VolumeRight`), 2 циліндричні індикатори `MayakVuMeterElement`, 3-розрядний `MechanicalCounterElement` + скидання, `MayakSilkscreenElement` + гніздо DIN-5.
+* **Логіка `Стерео / Моно` (`MayakTrackButtonElement`):** лівий блок (`Пауза`, `ToggleMute`, `SetStereo` навушники), червона кнопка плейліста, центральні клавіші `1-4` і `3-2` (клік по одній із доріжок перемикає в `Моно`, повторне увімкнення `Стерео` — через ліву кнопку навушників), кнопки `-` та `X`.
+* **Типові налаштування:** `MasterVolume = 0.7`, `VolumeLeft = 0.75`, `VolumeRight = 0.75`, `Balance = 0.5`, `Bass = 0.5`, `Treble = 0.5`, `TapeSpeed = 9`, `IsMono = false`, `IsNoiseReductionEnabled = false`, `IsMuted = false`, `Rotation = 0`.
+
+#### 3) «Нота-203-1 Стерео» (`Nota203`)
+* **Корпус і ергономіка:** `NotaChassisElement` — вертикальний двоплощинний корпус із верхньою дугоподібною ручкою, ніжками, широким 45°-скосом та нижньою 5-секційною модульною панеллю.
+* **ЛПМ і котушки:** `NotaReelElement`, `NotaHeadBlockElement` (`МОДЕЛЬ 203-1 СТЕРЕО`, логотип `НОТА`), горизонтальна клавіша `Stop`, ліві 4 вертикальні клавіші `NotaKeyElement` (декоративний запис, `◄◄` з 3-с імітацією/±5 с ПКМ, `▲ Play`, `►►`), праві 3 клавіші (`Пауза`, швидкості `9` та `19` з бурштиновим підсвічуванням).
+* **Регулятори, СШП та індикація:** `DualChannels` + фіксований тембровий профіль (`Bass = 0.65`, `Treble = 0.95`), ручки `NotaKnobElement` (`ВОСПРОИЗВЕДЕНИЕ I/II` `VolumeLeft`/`VolumeRight`, 2 декоративні `ЗАПИСЬ`, кнопка + регулятор `СШП МАЯК`), 2 індикатори `NotaVuMeterElement` (`I КАНАЛ`, `II КАНАЛ` з теплим підсвічуванням), кнопка й LED `СЕТЬ` (`TogglePower`), 3-розрядний `MechanicalCounterElement` + скидання, радіо-група `1-4` / `3-2` (`Моно`) / `○○` (`Стерео`), гніздо DIN-5 і 4 декоративні кнопки входів (`NotaSilkscreenElement`), кнопки `-` та `X`.
+* **Типові налаштування:** `VolumeLeft = 0.75`, `VolumeRight = 0.75`, `Bass = 0.65`, `Treble = 0.95`, `NoiseReductionAmount = 0.6`, `TapeSpeed = 9`, `IsMono = false`, `IsNoiseReductionEnabled = false`, `IsPowered = true`, `Rotation = 0`.
+
+---
+
+## 7. Етапи реалізації та поточний статус
 
 ### Етап 1 — Точкові зміни в `RetroPlayer.Base` ✅ (ВИКОНАНО)
 1. ✅ Створено `SharedPlaybackContext` у `RetroPlayer.Base/ViewModels/`.
@@ -225,12 +292,14 @@ RetroPlayer.slnx
 5. ✅ Налаштовано `App.xaml(.cs)` (`ShutdownMode.OnMainWindowClose`).
 6. ✅ Перенесено та зареєстровано **`Vesna211`** (`Devices/Cassette/Vesna211/`: `Vesna211ViewModel`, `Vesna211DeviceModule`, `Decks/`, `Services/`, `Widgets/`) — `"vesna-211"`, `820×580`, `DualChannels`, ізольований `settings.json` у `%LocalAppData%\RetroPlayer.Devices\vesna-211\`.
 
-### Етап 3 — Міграція решти 2D-моделей у `RetroPlayer.Devices` ⏳ (ДАЛІ)
-1. Перенести та зареєструвати **`Jupiter106`** (Котушковий, 2D, `MasterAndBalance` + власний 5-смуговий EQ, власний `settings.json` у `RetroPlayer.Devices\jupiter-mk106s`).
-2. Перевірити перемикання `Vesna211 <-> Jupiter106`: без обриву музики, автоматичний ресайз вікна, збереження/застосування власних налаштувань гучності, тембру та 5-смугового EQ.
-3. Після надання файлів перенести та зареєструвати **`Vesna207`**, **`Mayak205`**, **`Mayak232`**, **`Nota203`**.
+### Етап 3 — Міграція решти 2D-моделей у `RetroPlayer.Devices` ✅ (ВИКОНАНО)
+1. ✅ Перенесено та зареєстровано **`Jupiter106`** (Котушковий, 2D, `MasterAndBalance` + власний 5-смуговий EQ, `RetroPlayer.Devices\jupiter-mk106s`).
+2. ✅ Перенесено та зареєстровано **`Vesna207`** (Касетний, 2D, `MasterAndBalance`).
+3. ✅ Перенесено та зареєстровано **`Mayak232`** (Касетний, 2D, `DualChannels`, VFD ИЛТ2-22М).
+4. ✅ Перенесено та зареєстровано **`Mayak205`** (Котушковий, 2D, `MasterAndBalance`).
+5. ✅ Перенесено та зареєстровано **`Nota203`** (Котушковий, 2D, `DualChannels`).
 
-### Етап 4 — Створення `RetroPlayer.Base3D` та міграція 3D-моделей ⏳
+### Етап 4 — Створення `RetroPlayer.Base3D` та міграція 3D-моделей ⏳ (ДАЛІ)
 1. Створити `RetroPlayer.Base3D.csproj` і додати до `RetroPlayer.slnx`.
 2. Перенести/узагальнити `IDeck3DPart.cs`, `Deck3DHitZone.cs`, `Deck3DHitTarget.cs`, `Deck3DGeometryProfile.cs`, `Deck3DPartBase.cs`, `IDeck3DScene.cs`.
 3. Перенести `MeshBuilder3D.cs` та `SkiaTextureHelper.cs`.

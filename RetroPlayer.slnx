@@ -11,5 +11,4 @@
   <Project Path="RetroPlayer.Devices/RetroPlayer.Devices.csproj" Id="4acee537-e56e-4eec-abac-d8447f33f924" />
   <Project Path="RetroPlayer.Elements/RetroPlayer.Elements.csproj" Id="6850f3b1-8401-49d8-9ad0-b810738a72b5" />
   <Project Path="RetroPlayer.Jupiter2033D/RetroPlayer.Jupiter2033D.csproj" Id="6a17c859-35d4-43e7-bd44-1154f23ee055" />
-  <Project Path="RetroPlayer.Mayak232/RetroPlayer.Mayak232.csproj" Id="7a5aa2e5-c6a2-450f-9854-f73328d8e7ff" />
 </Solution>
