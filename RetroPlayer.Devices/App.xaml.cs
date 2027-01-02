@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using RetroPlayer.Devices.Devices.Cassette.Vesna207;
 using RetroPlayer.Devices.Devices.Cassette.Vesna211;
 using RetroPlayer.Devices.Devices.ReelToReel.Jupiter106;
 using RetroPlayer.Devices.Devices.ReelToReel.Mayak205;
@@ -23,6 +24,7 @@ public partial class App : Application
         IDeviceModule[] modules =
         {
             new Vesna211DeviceModule(),
+            new Vesna207DeviceModule(),
             new Jupiter106DeviceModule(),
             new Mayak205DeviceModule(),
             new Nota203DeviceModule()

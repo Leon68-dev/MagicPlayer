@@ -10,11 +10,6 @@
   <Project Path="RetroPlayer.Base/RetroPlayer.Base.csproj" Id="8c8a9b5b-ab3c-41b0-bd6a-00445a1e8256" />
   <Project Path="RetroPlayer.Devices/RetroPlayer.Devices.csproj" Id="4acee537-e56e-4eec-abac-d8447f33f924" />
   <Project Path="RetroPlayer.Elements/RetroPlayer.Elements.csproj" Id="6850f3b1-8401-49d8-9ad0-b810738a72b5" />
-  <Project Path="RetroPlayer.Jupiter106/RetroPlayer.Jupiter106.csproj" Id="4e5a615b-af52-4ba5-9a3a-0365b8212d05" />
   <Project Path="RetroPlayer.Jupiter2033D/RetroPlayer.Jupiter2033D.csproj" Id="6a17c859-35d4-43e7-bd44-1154f23ee055" />
-  <Project Path="RetroPlayer.Mayak205/RetroPlayer.Mayak205.csproj" Id="4052903a-85d1-49ac-b05d-0af835d1d7ce" />
   <Project Path="RetroPlayer.Mayak232/RetroPlayer.Mayak232.csproj" Id="7a5aa2e5-c6a2-450f-9854-f73328d8e7ff" />
-  <Project Path="RetroPlayer.Nota203/RetroPlayer.Nota203.csproj" Id="4b66181b-b3d5-4cb4-a2eb-a0f26cba75d0" />
-  <Project Path="RetroPlayer.Vesna207/RetroPlayer.Vesna207.csproj" Id="eda6c8a5-4073-4168-9f86-548edece9324" />
-  <Project Path="RetroPlayer.Vesna211/RetroPlayer.Vesna211.csproj" Id="f6a032b2-69a5-4c6a-aa8e-261ca09dfdb8" />
 </Solution>
